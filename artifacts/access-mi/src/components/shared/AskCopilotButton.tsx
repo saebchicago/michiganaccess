@@ -3,8 +3,7 @@ import { useState } from "react";
 import { MessageSquare, Loader2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import ReactMarkdown from "react-markdown";
-
-const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/civic-copilot`;
+import { AiRequestError, CIVIC_COPILOT_URL, postAiStream } from "@/lib/aiStream";
 
 interface Props {
   context: string;
@@ -23,59 +22,25 @@ export default function AskCopilotButton({ context, label = "Ask Access Michigan
 
     const safeContext = context.slice(0, 2000);
     try {
-      const resp = await fetch(CHAT_URL, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
-        },
-        body: JSON.stringify({
+      const full = await postAiStream(
+        CIVIC_COPILOT_URL,
+        {
           messages: [
             {
               role: "user",
               content: `Based on this page context, give me a helpful summary and key takeaways:\n\n${safeContext}`,
             },
           ],
-        }),
-      });
-
-      if (!resp.ok || !resp.body) {
-        setAnswer("Unable to get a response right now. Please try again later.");
-        setLoading(false);
-        return;
-      }
-
-      const reader = resp.body.getReader();
-      const decoder = new TextDecoder();
-      let buf = "";
-      let full = "";
-
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        buf += decoder.decode(value, { stream: true });
-
-        let idx: number;
-        while ((idx = buf.indexOf("\n")) !== -1) {
-          let line = buf.slice(0, idx);
-          buf = buf.slice(idx + 1);
-          if (line.endsWith("\r")) line = line.slice(0, -1);
-          if (!line.startsWith("data: ")) continue;
-          const json = line.slice(6).trim();
-          if (json === "[DONE]") break;
-          try {
-            const parsed = JSON.parse(json);
-            const c = parsed.choices?.[0]?.delta?.content;
-            if (c) {
-              full += c;
-              setAnswer(full);
-            }
-          } catch {}
-        }
-      }
+        },
+        setAnswer,
+      );
       if (!full) setAnswer("No response received.");
-    } catch {
-      setAnswer("Connection error. Please try again.");
+    } catch (err) {
+      setAnswer(
+        err instanceof AiRequestError
+          ? err.message
+          : "Connection error. Please try again.",
+      );
     } finally {
       setLoading(false);
     }

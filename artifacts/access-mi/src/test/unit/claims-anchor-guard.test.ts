@@ -57,11 +57,18 @@ describe("Claims anchor guard  -  VERIFIED rows", () => {
     expect(src).toContain("verified sources. Structured for action.");
   });
 
-  // V-3: AccessChat renders "Ask Access Michigan" and calls chat-mistral
-  it("V-3: AccessChat renders 'Ask Access Michigan' and calls chat-mistral", () => {
+  // V-3: AccessChat renders "Ask Access Michigan" and calls the civic-copilot
+  // Netlify function (via src/lib/aiStream.ts), whose source is deployable.
+  it("V-3: AccessChat renders 'Ask Access Michigan' and calls civic-copilot", () => {
     const src = read("src/components/AccessChat.tsx");
     expect(src).toContain("Ask Access Michigan");
-    expect(src).toContain("chat-mistral");
+    expect(src).toContain("CIVIC_COPILOT_URL");
+    expect(read("src/lib/aiStream.ts")).toContain(
+      '"/.netlify/functions/civic-copilot"',
+    );
+    expect(
+      existsSync(resolve(root, "../../netlify/functions/civic-copilot.mjs")),
+    ).toBe(true);
   });
 
   // V-4: Google Analytics was removed; the Analytics Hub is the only analytics.
