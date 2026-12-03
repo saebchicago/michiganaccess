@@ -13,7 +13,7 @@ Maintenance mode: quarterly data refresh, corrections acknowledged in 7 days and
 | Public address | https://accessmi.org |
 | Hosting | Netlify site `accessmi`; Supabase functions deployed separately (sources in `.migration-backup/`, which must not be deleted) |
 | Source | GitHub `saebchicago/michiganaccess` |
-| Analytics | Analytics Hub (Lovable project `f8e0d78c`), loaded through the same-origin `/_ah/` proxy. |
+| Analytics | Analytics Hub (Lovable project `f8e0d78c`). The tracker script is vendored at `artifacts/access-mi/public/analytics-tracker.js` (served as `/_ah/t.js`, sha256 pinned in `claims-anchor-guard.test.ts`); only the `/_ah/c` collector is proxied. |
 
 ## How production changes
 

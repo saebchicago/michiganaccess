@@ -175,8 +175,8 @@ export default function PrivacyPage() {
             3b. First-Party Analytics
           </h3>
           <p>
-            We run our own analytics. Its
-            script and data requests are sent through this site's own address
+            We run our own analytics. The tracking script is a copy kept on
+            this site, and its data requests are sent through this site's own address
             (paths beginning with{" "}
             <code className="rounded bg-muted px-1.5 py-0.5 text-xs">
               /_ah/
@@ -215,6 +215,12 @@ export default function PrivacyPage() {
             server removes UUIDs, long numbers, and long tokens from page
             paths before storing them.
             Events are retained for 400 days.
+          </p>
+          <p className="mt-3">
+            <strong>Who processes it:</strong> the events are forwarded to
+            Analytics Hub (saeb-analytics-hub), an analytics service the site
+            maintainer runs on Lovable&apos;s hosting platform (lovable.app).
+            The event data is processed and stored there.
           </p>
           <p className="mt-3">
             <strong>Opting out:</strong> set the{" "}
@@ -330,7 +336,7 @@ export default function PrivacyPage() {
               {
                 name: "First-party analytics service",
                 purpose: "Usage measurement (Section 3b)",
-                note: "The site maintainer's own analytics service, reached through this site's own address (/_ah/); events retained 400 days",
+                note: "Analytics Hub (saeb-analytics-hub), the site maintainer's own analytics service hosted on Lovable (lovable.app). Reached through this site's own address (/_ah/); events retained 400 days",
               },
               {
                 name: "Hosting Platform",
