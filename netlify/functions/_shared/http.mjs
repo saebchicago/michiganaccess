@@ -58,6 +58,46 @@ export function clientIp(req) {
   return ip || "unknown";
 }
 
+/**
+ * The subject a per-client rate limit counts against. An IPv4 address is
+ * used as is. An IPv6 address is reduced to its /64 prefix: one subscriber
+ * line or cloud VM is normally given a whole /64, so counting single IPv6
+ * addresses would let one client rotate through billions of them and make
+ * the per-IP limits meaningless. IPv4-mapped IPv6 (::ffff:a.b.c.d) counts as
+ * the IPv4 address. Anything unparseable is returned unchanged.
+ */
+export function rateLimitSubject(ip) {
+  const raw = String(ip || "").trim().toLowerCase();
+  if (!raw.includes(":")) return raw || "unknown";
+  const addr = raw.replace(/^\[|\]$/g, "").split("%")[0];
+  const mapped = /^(?:0{0,4}:){0,5}:?ffff:(\d{1,3}(?:\.\d{1,3}){3})$/.exec(addr);
+  if (mapped) return mapped[1];
+  const halves = addr.split("::");
+  if (halves.length > 2) return raw;
+  const toHextets = (part) => {
+    if (!part) return [];
+    const out = [];
+    for (const piece of part.split(":")) {
+      if (/^\d{1,3}(\.\d{1,3}){3}$/.test(piece)) {
+        const [a, b, c, d] = piece.split(".").map(Number);
+        out.push(((a << 8) | b).toString(16), ((c << 8) | d).toString(16));
+      } else if (/^[0-9a-f]{1,4}$/.test(piece)) {
+        out.push(piece);
+      } else {
+        return null;
+      }
+    }
+    return out;
+  };
+  const head = toHextets(halves[0]);
+  const tail = halves.length === 2 ? toHextets(halves[1]) : [];
+  if (!head || !tail) return raw;
+  const fill = 8 - head.length - tail.length;
+  if (halves.length === 2 ? fill < 1 : fill !== 0) return raw;
+  const full = [...head, ...Array(fill).fill("0"), ...tail];
+  return `${full.slice(0, 4).map((h) => parseInt(h, 16).toString(16)).join(":")}::/64`;
+}
+
 export function json(status, body, headers = {}) {
   return new Response(JSON.stringify(body), {
     status,

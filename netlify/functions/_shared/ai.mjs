@@ -9,6 +9,7 @@ import {
   clientIp,
   corsHeaders,
   json,
+  rateLimitSubject,
   readBodyCapped,
 } from "./http.mjs";
 import {
@@ -153,7 +154,8 @@ export async function guardAiRequest(req, { name, validate, perMinute, perDay },
   const checked = validate(body);
   if (!checked.ok) return { response: json(400, { error: checked.error }, cors) };
 
-  const ip = clientIp(req);
+  // IPv6 clients are counted per /64 (see rateLimitSubject).
+  const ip = rateLimitSubject(clientIp(req));
   let verdict;
   try {
     verdict = await enforceLimits(

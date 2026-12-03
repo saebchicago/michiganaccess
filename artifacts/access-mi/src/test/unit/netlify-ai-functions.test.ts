@@ -21,6 +21,7 @@ import {
   allowedOriginOf,
   clientIp,
   originPermitted,
+  rateLimitSubject,
 } from "../../../../../netlify/functions/_shared/http.mjs";
 import {
   DAY_MS,
@@ -205,6 +206,17 @@ describe("origin and client IP", () => {
   it("keys on x-nf-client-connection-ip and ignores x-forwarded-for", () => {
     expect(clientIp(r({ "x-nf-client-connection-ip": "198.51.100.1", "x-forwarded-for": "1.2.3.4" }))).toBe("198.51.100.1");
     expect(clientIp(r({ "x-forwarded-for": "1.2.3.4" }))).toBe("unknown");
+  });
+
+  it("counts IPv6 clients per /64 and IPv4 addresses as is", () => {
+    expect(rateLimitSubject("198.51.100.1")).toBe("198.51.100.1");
+    expect(rateLimitSubject("2001:db8:1:2:aaaa::1")).toBe("2001:db8:1:2::/64");
+    expect(rateLimitSubject("2001:0DB8:0001:0002:ffff:ffff:ffff:ffff")).toBe("2001:db8:1:2::/64");
+    expect(rateLimitSubject("2001:db8::1")).toBe("2001:db8:0:0::/64");
+    expect(rateLimitSubject("::ffff:198.51.100.7")).toBe("198.51.100.7");
+    expect(rateLimitSubject("fe80::1%eth0")).toBe("fe80:0:0:0::/64");
+    expect(rateLimitSubject("not:an::ip::addr")).toBe("not:an::ip::addr");
+    expect(rateLimitSubject("")).toBe("unknown");
   });
 });
 

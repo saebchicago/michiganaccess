@@ -1267,7 +1267,7 @@ Owner direction: minimize dependence on Supabase. This pass moves backend FUNCTI
 - `/_ah/t.js` now serves `artifacts/access-mi/public/analytics-tracker.js`, a copy of the reviewed tracker DecisionPlay serves, instead of proxying the analytics host. A change on that host can no longer change code this site runs. Provenance is beside the rule in `netlify.toml`; `claims-anchor-guard.test.ts` pins the sha256. The `/_ah/c` collector is still proxied. The privacy page now names the processor (Analytics Hub on Lovable).
 
 ### AI endpoints
-- `civic-copilot` and `appeal-generator` are Netlify Functions. Key from `MISTRAL_API_KEY` only (no `VITE_` fallback), 503 when unset. Origin allowlist, user/assistant roles only, 20 messages, 4000 chars each, 16000 total, 64 KB body. Durable per-IP limits and a site-wide daily budget on Netlify Blobs, keyed on `x-nf-client-connection-ip` only and failing closed. Bodies are never logged.
+- `civic-copilot` and `appeal-generator` are Netlify Functions. Key from `MISTRAL_API_KEY` only (no `VITE_` fallback), 503 when unset. Origin allowlist, user/assistant roles only, 20 messages, 4000 chars each, 16000 total, 64 KB body. Durable per-IP limits and a site-wide daily budget on Netlify Blobs, keyed on `x-nf-client-connection-ip` only (IPv6 counted per /64) and failing closed. Bodies are never logged.
 - `civic-copilot` used the Lovable AI gateway on Supabase; it now uses Mistral, so one key and one spend cap cover every AI feature.
 - `AIAppealGenerator` said nothing was "stored or transmitted". It is transmitted, to Mistral. The copy now says so, and a visible note asks for no names or member IDs.
 - `AI_CHAT_ENABLED` is unchanged (off). Owner steps before turning it on are in CONTINUITY.md.
