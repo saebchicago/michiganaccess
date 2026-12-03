@@ -14,23 +14,32 @@
  * and "Ask Access Michigan" cannot work. GAPS.md logged this as LOW severity
  * and "out of scope"; it is a broken user-facing feature.
  *
- * Seven Supabase functions the app calls are in the same position
+ * Seven Supabase functions the app calls were in the same position
  * (civic-copilot, arcgis-proxy, airnow-proxy, npi-proxy, gtfs-rt-proxy,
  * cdc-proxy, appeal-generator). Those deploy to Supabase out-of-band rather
- * than from this repo, so they may well be live - but the repo's only record
- * of production code is a directory named `.migration-backup/`, excluded
- * from every other guard. A routine dead-code cleanup would delete it. One
- * nearly did.
+ * than from this repo, so the repo's only record of production code was a
+ * directory named `.migration-backup/`, excluded from every other guard. A
+ * routine dead-code cleanup would delete it. One nearly did.
+ *
+ * 2026-12-03: the backend functions moved to Netlify Functions
+ * (netlify/functions/), which deploy from this repo with every build. The
+ * only Supabase functions the app still calls are the two that write to the
+ * database (resource-submission, send-contact-email); tables move in a
+ * later pass. They are declared in the allowlist.
  *
  * Rules:
  *   1. A `.netlify/functions/<name>` call must resolve to
  *      `netlify/functions/<name>.{js,ts,mjs}` - the directory Netlify
  *      deploys. Unresolved calls fail unless listed in
  *      `backend-function-allowlist.json` with a reason.
- *   2. A `functions/v1/<name>` (Supabase) call must have source somewhere in
+ *   2. A Supabase call - `functions/v1/<name>` or
+ *      `supabase.functions.invoke("<name>")` - must have source somewhere in
  *      the repo. Living only under `.migration-backup/` is tolerated but
  *      must be declared, so the number cannot quietly grow and so the
  *      directory's load-bearing role stays visible.
+ *   3. A Supabase call to a function that now has deployable Netlify source
+ *      fails: call the Netlify endpoint instead, so a migrated function
+ *      cannot quietly regain a Supabase dependency.
  *
  * Run via: node scripts/check-backend-functions.mjs
  */
@@ -98,6 +107,14 @@ for (const f of files) {
     if (!netlifyCalls.has(m[1])) netlifyCalls.set(m[1], rel);
   for (const m of src.matchAll(/functions\/v1\/([a-zA-Z0-9_-]+)/g))
     if (!supabaseCalls.has(m[1])) supabaseCalls.set(m[1], rel);
+  // Live invoke() calls only: skip lines that are comments (TODO notes that
+  // name a future function are not calls).
+  const code = src
+    .split("\n")
+    .filter((line) => !/^\s*(\/\/|\*)/.test(line))
+    .join("\n");
+  for (const m of code.matchAll(/functions\s*\.\s*invoke\s*\(\s*["'`]([a-zA-Z0-9_-]+)["'`]/g))
+    if (!supabaseCalls.has(m[1])) supabaseCalls.set(m[1], rel);
 }
 
 if (netlifyCalls.size === 0 && supabaseCalls.size === 0) {
@@ -134,6 +151,12 @@ for (const [name, caller] of netlifyCalls) {
 // declare the ones that survive only in the backup tree.
 const backupOnly = [];
 for (const [name, caller] of supabaseCalls) {
+  if (hasNetlifySource(name)) {
+    fail(
+      `${caller} calls Supabase function "${name}", but netlify/functions/${name} now exists. Call /.netlify/functions/${name} instead.`,
+    );
+    continue;
+  }
   if (existsSync(path.join(SUPABASE_DIR, name))) continue;
   if (existsSync(path.join(BACKUP_SUPABASE, name))) {
     backupOnly.push(name);

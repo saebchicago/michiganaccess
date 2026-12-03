@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Sparkles, Copy, Check, FileText, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import ReactMarkdown from "react-markdown";
+import { AiRequestError, APPEAL_GENERATOR_URL, postAiStream } from "@/lib/aiStream";
 
 const CARRIERS = [
   { value: "bcbs", label: "Blue Cross Blue Shield of Michigan" },
@@ -56,72 +57,23 @@ const AIAppealGenerator = () => {
     abortRef.current = new AbortController();
 
     try {
-      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-      const supabaseKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || import.meta.env.VITE_SUPABASE_ANON_KEY;
-      if (!supabaseUrl || !supabaseKey) {
-        throw new Error("Service configuration missing. Please contact support.");
-      }
-      const resp = await fetch(
-        `${supabaseUrl}/functions/v1/appeal-generator`,
+      await postAiStream(
+        APPEAL_GENERATOR_URL,
         {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${supabaseKey}`,
-          },
-          body: JSON.stringify({
-            carrier: CARRIERS.find((c) => c.value === carrier)?.label || carrier,
-            denialType: DENIAL_TYPES.find((d) => d.value === denialType)?.label || denialType,
-            appealType: appealType || "internal",
-            serviceDescription,
-            denialReason,
-          }),
-          signal: abortRef.current.signal,
-        }
+          carrier: CARRIERS.find((c) => c.value === carrier)?.label || carrier,
+          denialType: DENIAL_TYPES.find((d) => d.value === denialType)?.label || denialType,
+          appealType: appealType || "internal",
+          serviceDescription,
+          denialReason,
+        },
+        setGeneratedLetter,
+        abortRef.current.signal,
       );
-
-      if (!resp.ok || !resp.body) {
-        const err = await resp.json().catch(() => ({ error: "Unknown error" }));
-        throw new Error(err.error || `Error ${resp.status}`);
-      }
-
-      const reader = resp.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = "";
-      let letter = "";
-
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-
-        let newlineIdx: number;
-        while ((newlineIdx = buffer.indexOf("\n")) !== -1) {
-          let line = buffer.slice(0, newlineIdx);
-          buffer = buffer.slice(newlineIdx + 1);
-          if (line.endsWith("\r")) line = line.slice(0, -1);
-          if (!line.startsWith("data: ")) continue;
-          const jsonStr = line.slice(6).trim();
-          if (jsonStr === "[DONE]") break;
-          try {
-            const parsed = JSON.parse(jsonStr);
-            const content = parsed.choices?.[0]?.delta?.content;
-            if (content) {
-              letter += content;
-              setGeneratedLetter(letter);
-            }
-          } catch {
-            buffer = line + "\n" + buffer;
-            break;
-          }
-        }
-      }
     } catch (e: unknown) {
       if (e instanceof Error && e.name === "AbortError") return;
-      console.error("Appeal generation error:", e);
       toast({
         title: "Generation failed",
-        description: e instanceof Error ? e.message : "Please try again",
+        description: e instanceof AiRequestError ? e.message : "Please try again",
         variant: "destructive",
       });
     } finally {
@@ -143,7 +95,7 @@ const AIAppealGenerator = () => {
           Insurance Appeal Letter Builder
         </h2>
         <p className="mt-2 text-muted-foreground max-w-2xl mx-auto">
-          Describe your denial and we'll generate a professional appeal letter tailored to your Michigan carrier. No personal health information is stored.
+          Describe your denial and we'll draft an appeal letter tailored to your Michigan carrier.
         </p>
       </div>
 
@@ -156,10 +108,19 @@ const AIAppealGenerator = () => {
               Denial Details
             </CardTitle>
             <CardDescription>
-              Use general terms-do not enter any personal identifiers
+              Use general terms. Do not enter any personal identifiers.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
+            <div
+              role="note"
+              className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-100"
+            >
+              <strong>Do not include names, member IDs, claim numbers, dates
+              of birth or other identifiers.</strong> Describe the service and
+              the denial in general terms; the draft uses placeholders you fill
+              in yourself.
+            </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <label className="text-sm font-medium text-foreground mb-1.5 block">Insurance Carrier</label>
@@ -242,8 +203,8 @@ const AIAppealGenerator = () => {
             </Button>
 
             <div className="text-xs text-muted-foreground text-center">
-              <Badge variant="outline" className="text-xs">Privacy First</Badge>{" "}
-              <span>No personal health information is stored or transmitted. Analysis happens in real-time and is not saved.</span>
+              <Badge variant="outline" className="text-xs">How your text is used</Badge>{" "}
+              <span>What you type here is sent to Mistral AI, an AI service provider, to generate the draft. AccessMI does not store it.</span>
             </div>
           </CardContent>
         </Card>

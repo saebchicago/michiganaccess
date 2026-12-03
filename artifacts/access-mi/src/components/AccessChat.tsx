@@ -6,6 +6,13 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase, supabaseConfigured } from "@/integrations/supabase/client";
+import {
+  AiRequestError,
+  CHAT_LIMITS,
+  CIVIC_COPILOT_URL,
+  fitChatHistory,
+  postAiStream,
+} from "@/lib/aiStream";
 
 const MI_COUNTIES = [
   "Alcona",
@@ -173,55 +180,46 @@ export function AccessChat() {
     setLoading(true);
     setError(null);
 
-    // Keep last 20 messages to prevent oversized context payloads
-    const historySlice = nextMessages.slice(-20);
+    // Trim to the endpoint's limits (20 messages, per-message and total caps).
+    const history = fitChatHistory(nextMessages);
 
     try {
-      // RAG: detect county in user message, fetch Supabase context
+      // RAG: detect county in user message, fetch Supabase context. The
+      // endpoint fences it as data inside its fixed system prompt.
       const detectedCounty = detectCounty(trimmed);
-      let dataContext:
-        | { county: string; data: Record<string, unknown> }
-        | undefined;
+      let context: string | undefined;
       if (detectedCounty) {
         const contextStr = await fetchContextForCounty(detectedCounty);
         if (contextStr) {
-          dataContext = {
-            county: detectedCounty,
-            data: { resources: contextStr },
-          };
+          context = `County: ${detectedCounty}\n${contextStr}`.slice(
+            0,
+            CHAT_LIMITS.maxContextChars,
+          );
         }
       }
 
-      const res = await fetch("/.netlify/functions/chat-mistral", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          messages: [
-            {
-              role: "system",
-              content:
-                "You are an assistant for Access Michigan (accessmi.org), a civic platform for all 83 Michigan counties. " +
-                "Only reference resources and programs from the CONTEXT provided. " +
-                "If you don't have specific information, say: 'I don't have that specific data - please call Michigan 211 by dialing 2-1-1 for personalized help.' " +
-                "Never invent facility names, addresses, or phone numbers. Be clear, concise, and helpful.",
-            },
-            ...historySlice,
-          ],
-          ...(dataContext ? { dataContext } : {}),
-        }),
-      });
-
-      if (!res.ok) throw new Error(`Request failed with status ${res.status}`);
-
-      const data = await res.json();
-      const assistantMessage: ChatMessage = {
-        role: "assistant",
-        content: data.reply || "",
-      };
-      setMessages((prev) => [...prev, assistantMessage]);
-    } catch (err: any) {
-      console.error(err);
-      setError("The assistant is temporarily unavailable. Please try again.");
+      let started = false;
+      const reply = await postAiStream(
+        CIVIC_COPILOT_URL,
+        { messages: history, ...(context ? { context } : {}) },
+        (full) => {
+          setMessages((prev) =>
+            started
+              ? prev.map((m, i) =>
+                  i === prev.length - 1 ? { ...m, content: full } : m,
+                )
+              : [...prev, { role: "assistant", content: full }],
+          );
+          started = true;
+        },
+      );
+      if (!reply) throw new Error("empty reply");
+    } catch (err: unknown) {
+      setError(
+        err instanceof AiRequestError
+          ? err.message
+          : "The assistant is temporarily unavailable. Please try again.",
+      );
     } finally {
       setLoading(false);
     }

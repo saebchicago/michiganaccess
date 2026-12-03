@@ -33,13 +33,8 @@ export function useAirQuality(enabled = true) {
   return useQuery({
     queryKey: ["aqi-data"],
     queryFn: async (): Promise<AQIResponse> => {
-      const url = `${import.meta.env.VITE_SUPABASE_URL ?? "https://znahhtdbcgepezrxwnah.supabase.co"}/functions/v1/airnow-proxy`;
-      const response = await fetch(url, {
-        headers: {
-          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
-          apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-        },
-      });
+      const url = "/.netlify/functions/airnow-proxy";
+      const response = await fetch(url);
 
       if (!response.ok) {
         throw new Error(`AQI proxy error: ${response.status}`);

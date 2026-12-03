@@ -180,9 +180,19 @@
 # connect-src 'self' with no CSP change. These MUST stay above the SPA
 # catch-all below or /_ah/* would be answered with index.html.
 # The force flag below stops a future file under dist/_ah/ from shadowing the proxy.
+#
+# The tracker script is vendored, not proxied: /_ah/t.js serves the local copy
+# artifacts/access-mi/public/analytics-tracker.js, so a change on the analytics
+# host cannot change the code this site executes. Provenance: copied on
+# 2026-12-03 from the reviewed copy DecisionPlay serves
+# (saebchicago/decisionplay public/analytics-tracker.js), sha256
+# 50cc015279f33b5f7f00072f6e243063234fb6b38961761219151a1632cfe941.
+# claims-anchor-guard.test.ts pins that hash; to update the tracker, review the
+# new file, replace it and update the pinned hash and this comment together.
+# Only the event collector below is still proxied to the analytics host.
 [[redirects]]
   from = "/_ah/t.js"
-  to = "https://saeb-analytics-hub.lovable.app/tracker.js"
+  to = "/analytics-tracker.js"
   status = 200
   force = true
 [[redirects]]

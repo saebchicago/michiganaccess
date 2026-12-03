@@ -41,13 +41,8 @@ export function useCDCData(
       });
       if (measure) params.set("measure", measure);
 
-      const url = `${import.meta.env.VITE_SUPABASE_URL ?? "https://znahhtdbcgepezrxwnah.supabase.co"}/functions/v1/cdc-proxy?${params.toString()}`;
-      const res = await fetch(url, {
-        headers: {
-          apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-          "Content-Type": "application/json",
-        },
-      });
+      const url = `/.netlify/functions/cdc-proxy?${params.toString()}`;
+      const res = await fetch(url);
       if (!res.ok) {
         throw new Error(`CDC API error: ${res.status}`);
       }
