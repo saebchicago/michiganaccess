@@ -288,7 +288,9 @@
     "greatLakesMonitoring": "Monitoreo de los Grandes Lagos",
     "envJusticeAreas": "Áreas Prioritarias de Justicia Ambiental",
     "liveData": "Datos en vivo de CDC PLACES",
-    "fallbackData": "Lecturas de estaciones de monitoreo EPA (datos de respaldo)"
+    "loadingData": "Cargando datos...",
+    "dataUnavailable": "Datos no disponibles",
+    "dataUnavailableDetail": "Los datos en vivo de CDC PLACES no están disponibles ahora. No se muestran valores sustitutos. Inténtelo más tarde."
   },
   "civic": {
     "badge": "Datos Cívicos y Gobierno Abierto",

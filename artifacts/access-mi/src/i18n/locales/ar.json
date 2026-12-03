@@ -288,7 +288,9 @@
     "greatLakesMonitoring": "مراقبة البحيرات العظمى",
     "envJusticeAreas": "مناطق أولوية العدالة البيئية",
     "liveData": "بيانات مباشرة من CDC PLACES",
-    "fallbackData": "قراءات محطات المراقبة EPA (بيانات احتياطية)"
+    "loadingData": "جارٍ تحميل البيانات...",
+    "dataUnavailable": "البيانات غير متاحة",
+    "dataUnavailableDetail": "بيانات CDC PLACES المباشرة غير متاحة الآن. لا تُعرض أي قيم بديلة. حاول لاحقًا."
   },
   "civic": {
     "badge": "البيانات المدنية والحكومة المفتوحة",

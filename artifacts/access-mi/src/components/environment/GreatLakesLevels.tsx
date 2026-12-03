@@ -7,12 +7,7 @@ import { Badge } from "@/components/ui/badge";
 
 // NOAA Great Lakes water levels via CO-OPS API
 // Station IDs for Michigan Great Lakes gauges
-// Fallback levels (ft IGLD) if NOAA API is unavailable - from USACE monthly bulletins
-const FALLBACK_LEVELS: Record<string, number> = {
-  "9075014": 578.8, // Michigan-Huron
-  "9099064": 601.9, // Superior
-  "9063020": 571.6, // Erie
-};
+// No hardcoded stand-in levels: when NOAA returns nothing, the card says so.
 
 const LAKES = [
   { name: "Michigan-Huron", stationId: "9075014", avgFt: 578.5 },
@@ -28,15 +23,16 @@ async function fetchLakeLevel(stationId: string): Promise<number | null> {
     if (!res.ok) return null;
     const data = await res.json();
     const latest = data?.data?.[data.data.length - 1];
-    return latest ? parseFloat(latest.v) : (FALLBACK_LEVELS[stationId] ?? null);
+    const value = latest ? parseFloat(latest.v) : NaN;
+    return Number.isFinite(value) ? value : null;
   } catch {
-    return FALLBACK_LEVELS[stationId] ?? null;
+    return null;
   }
 }
 
 export default function GreatLakesLevels() {
   const [expanded, setExpanded] = useState(false);
-  const { data, isLoading } = useQuery({
+  const { data: lakes, isLoading } = useQuery({
     queryKey: ["great-lakes-levels"],
     queryFn: async () => {
       const results = await Promise.all(
@@ -49,6 +45,11 @@ export default function GreatLakesLevels() {
     },
     staleTime: 60 * 60 * 1000,
   });
+
+  // Show the readings only if NOAA returned at least one; otherwise the
+  // explicit unavailable state below replaces them.
+  const data = lakes?.some((l) => l.currentFt != null) ? lakes : undefined;
+  const unavailable = !isLoading && !data;
 
   return (
     <motion.div
@@ -71,6 +72,17 @@ export default function GreatLakesLevels() {
                 Fetching NOAA data...
               </span>
             </div>
+          )}
+
+          {unavailable && (
+            <p
+              role="status"
+              data-testid="great-lakes-unavailable"
+              className="py-4 text-center text-xs text-muted-foreground"
+            >
+              Data unavailable: NOAA CO-OPS returned no current water-level
+              readings. No substitute values are shown.
+            </p>
           )}
 
           {/* Level 1: Key KPI - Michigan-Huron level prominently */}
@@ -140,7 +152,7 @@ export default function GreatLakesLevels() {
                             <p className="text-lg font-bold text-primary">
                               {lake.currentFt != null
                                 ? `${lake.currentFt.toFixed(1)} ft`
-                                : "-"}
+                                : "Unavailable"}
                             </p>
                             {diff != null && (
                               <Badge

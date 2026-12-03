@@ -1281,3 +1281,10 @@ Owner direction: minimize dependence on Supabase. This pass moves backend FUNCTI
 - `useAQSMonitors` (CHNA map) fell back to four hard-coded, undated AQI readings under a VERIFIED badge whenever airnow-proxy failed. The fallback is now empty and the legend shows "data unavailable", like every other CHNA layer.
 - `readSseText` re-queued a complete line that failed JSON parsing, which silently dropped the rest of a reply. It now skips the line.
 - Privacy page: the federal and state data entry said no request forwards the visitor's IP. Several public APIs are fetched directly from the browser; the note now says so.
+
+### Hard-coded fallback data under live-source attribution (2026-12-03)
+- `GreatLakesLevels`: three hard-coded lake levels (578.8, 601.9, 571.6 ft) replaced the NOAA CO-OPS reading on any error or empty response, under a "Source: NOAA CO-OPS" line. They are removed; the card now shows "Data unavailable" and never renders a stand-in level. Test added.
+- `EnvironmentPage` `fallbackAQI`: six invented city AQI values were charted whenever the CDC PLACES feed failed, labelled "fallback data" (and the chart is asthma prevalence in percent, not AQI, so the numbers did not even match the live series). Removed; the card shows "Data unavailable".
+- `EnvironmentPage` `envJusticeAreas` (population, priority) has no source or data year anywhere in the code, so it now carries a PENDING badge. Numbers unchanged, nothing claimed verified.
+- Left as is, needs an owner decision: `eiaSEDS` states source and 1990-2023 range in the card text but the values are hand-typed with no ingest script; `recyclingBreakdown` carries a VERIFIED badge for Michigan EGLE with no data year; the Great Lakes long-term averages (`avgFt`) are hard-coded without a cited period.
+- `useOutageData` already discards every response whose `meta.source` is not "live" (demo included) and has a test for it; no change.

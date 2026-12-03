@@ -289,7 +289,9 @@
     "greatLakesMonitoring": "Great Lakes Monitoring",
     "envJusticeAreas": "Environmental Justice Priority Areas",
     "liveData": "Live data from CDC PLACES",
-    "fallbackData": "EPA monitoring station readings (fallback data)"
+    "loadingData": "Loading data...",
+    "dataUnavailable": "Data unavailable",
+    "dataUnavailableDetail": "Live CDC PLACES data is unavailable right now. No substitute values are shown. Try again later."
   },
   "civic": {
     "badge": "Civic Data & Open Government",
