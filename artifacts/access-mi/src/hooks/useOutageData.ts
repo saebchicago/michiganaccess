@@ -1,5 +1,4 @@
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
 
 export interface OutageZone {
   county: string;
@@ -16,7 +15,7 @@ export interface OutageZone {
 interface OutageResponse {
   zones: OutageZone[];
   meta: {
-    source: "live" | "demo" | "aggregated";
+    source: "live" | "demo" | "aggregated" | "unavailable";
     timestamp: string;
     totalAffected: number;
     activeOutageCount: number;
@@ -28,9 +27,9 @@ export function useOutageData(enabled = true) {
   return useQuery({
     queryKey: ["outage-data"],
     queryFn: async (): Promise<OutageResponse | null> => {
-      const { data, error } = await supabase.functions.invoke("outage-proxy");
-      if (error) throw error;
-      const response = data as OutageResponse | null;
+      const res = await fetch("/.netlify/functions/outage-proxy");
+      if (!res.ok) throw new Error(`outage-proxy ${res.status}`);
+      const response = (await res.json()) as OutageResponse | null;
       return response?.meta?.source === "live" &&
         Array.isArray(response.zones)
         ? response

@@ -3,23 +3,13 @@ import type { DataMode, IntegrityLabel } from "@/types/chna";
 import { ACS5_PERIOD } from "@/config/acsVintage";
 import { parseAcsEstimate } from "@/lib/censusValue";
 
-const PROXY_BASE =
-  (import.meta.env.VITE_SUPABASE_URL ??
-    "https://znahhtdbcgepezrxwnah.supabase.co") +
-  "/functions/v1/chna-data-proxy";
-
-const AUTH_HEADERS = {
-  Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? ""}`,
-  apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? "",
-};
+const PROXY_BASE = "/.netlify/functions/chna-data-proxy";
 
 async function fetchCHNA<T>(
   source: string,
   transform: (raw: unknown) => T[],
 ): Promise<T[]> {
-  const resp = await fetch(`${PROXY_BASE}?source=${source}`, {
-    headers: AUTH_HEADERS,
-  });
+  const resp = await fetch(`${PROXY_BASE}?source=${encodeURIComponent(source)}`);
   if (!resp.ok) throw new Error(`chna-data-proxy ${resp.status} for ${source}`);
   const json = await resp.json();
   return transform(json.data);
@@ -165,11 +155,7 @@ export function useAQSMonitors(enabled = true): {
   const { data, isError } = useQuery({
     queryKey: ["chna-aqs-monitors"],
     queryFn: async (): Promise<AQSMonitor[]> => {
-      const url =
-        (import.meta.env.VITE_SUPABASE_URL ??
-          "https://znahhtdbcgepezrxwnah.supabase.co") +
-        "/functions/v1/airnow-proxy";
-      const resp = await fetch(url, { headers: AUTH_HEADERS });
+      const resp = await fetch("/.netlify/functions/airnow-proxy");
       if (!resp.ok) throw new Error(`airnow-proxy ${resp.status}`);
       const json = await resp.json();
       return (json.stations ?? []).map(

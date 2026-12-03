@@ -77,14 +77,8 @@ async function fetchPillarData(
 
     case "arcgis-proxy": {
       const layer = config.ingestionTarget;
-      const url = `${import.meta.env.VITE_SUPABASE_URL ?? "https://znahhtdbcgepezrxwnah.supabase.co"}/functions/v1/arcgis-proxy?layer=${layer}`;
-      const res = await fetch(url, {
-        headers: {
-          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
-          apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-        },
-        signal: AbortSignal.timeout(15000),
-      });
+      const url = `/.netlify/functions/arcgis-proxy?layer=${encodeURIComponent(layer)}`;
+      const res = await fetch(url, { signal: AbortSignal.timeout(15000) });
       if (!res.ok) throw new Error(`ArcGIS proxy: ${res.status}`);
       const json = await res.json();
       // An upstream outage must not read as "no sites in this county".
