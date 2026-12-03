@@ -331,7 +331,7 @@ export default function PrivacyPage() {
               {
                 name: "Federal & State Data APIs",
                 purpose: "CMS, HRSA, CDC, EPA, NWS data",
-                note: "Requests routed through our secure proxy functions; your IP is not forwarded",
+                note: "Some requests go through this site's own server functions, which do not pass your IP address to the agency. Others go directly from your browser to the agency's public API (for example CMS, CDC, Census and the National Weather Service), and that agency receives your IP address as it would for any website visit",
               },
               {
                 name: "First-party analytics service",
