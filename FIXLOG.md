@@ -1258,3 +1258,21 @@ Stacked on PR #268 (lockfile resync). Details and evidence: the PR description, 
 - The `/domain-dashboard` contrast failure was a test timing bug: axe scanned while the header and main fade-ins were running. The spec now waits for animations to finish.
 - `docs/proposals/civic-insight-score.md`: two different formulas share the name "Civic Insight Score"; proposal to retire it. Not implemented.
 - CI fix (2026-11-22): `pnpm/action-setup@v4` refuses to run when both its `version` input and `packageManager` in `package.json` are set. The 11 workflow steps no longer pass `version`; the pnpm version comes from `packageManager` only.
+
+## Backend functions moved from Supabase to Netlify (2026-12-03)
+
+Owner direction: minimize dependence on Supabase. This pass moves backend FUNCTIONS only. Database tables and auth stay on Supabase for a later pass.
+
+### Analytics tracker vendored
+- `/_ah/t.js` now serves `artifacts/access-mi/public/analytics-tracker.js`, a copy of the reviewed tracker DecisionPlay serves, instead of proxying the analytics host. A change on that host can no longer change code this site runs. Provenance is beside the rule in `netlify.toml`; `claims-anchor-guard.test.ts` pins the sha256. The `/_ah/c` collector is still proxied. The privacy page now names the processor (Analytics Hub on Lovable).
+
+### AI endpoints
+- `civic-copilot` and `appeal-generator` are Netlify Functions. Key from `MISTRAL_API_KEY` only (no `VITE_` fallback), 503 when unset. Origin allowlist, user/assistant roles only, 20 messages, 4000 chars each, 16000 total, 64 KB body. Durable per-IP limits and a site-wide daily budget on Netlify Blobs, keyed on `x-nf-client-connection-ip` only and failing closed. Bodies are never logged.
+- `civic-copilot` used the Lovable AI gateway on Supabase; it now uses Mistral, so one key and one spend cap cover every AI feature.
+- `AIAppealGenerator` said nothing was "stored or transmitted". It is transmitted, to Mistral. The copy now says so, and a visible note asks for no names or member IDs.
+- `AI_CHAT_ENABLED` is unchanged (off). Owner steps before turning it on are in CONTINUITY.md.
+
+### Data proxies
+- Ported: arcgis-proxy, airnow-proxy, cdc-proxy, npi-proxy, gtfs-rt-proxy, census-acs-proxy, chna-data-proxy, dual-eligible-exposure, outage-proxy. Host allowlists, manual redirects re-validated per hop, size caps, timeouts.
+- Fabrication found in two originals and not ported: `airnow-proxy` invented AQI values with `Math.random()` for stations without a reading (its reporting-area parser reads the wrong field, so that was likely every fallback station); `outage-proxy` always served a simulated outage map labelled "demo". The ports omit stations without a real value and serve no simulated outages.
+- Not moved: `resource-submission`, `send-contact-email` (both write to tables). `check-backend-functions` now sees `supabase.functions.invoke()` calls, which it had missed, and fails a Supabase call to anything that has a Netlify port.

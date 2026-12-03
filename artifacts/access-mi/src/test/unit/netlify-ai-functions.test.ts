@@ -7,6 +7,9 @@
  * The Blobs store is replaced by an in-memory fake with the same
  * list / set(onlyIfNew) / delete contract; the provider is a fake fetch.
  */
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, it, expect, vi } from "vitest";
 
 import {
@@ -397,5 +400,32 @@ describe("appeal-generator handler", () => {
     for (let i = 0; i < 3; i++)
       expect((await appealGenerator(req({ serviceDescription: "MRI" }), deps)).status).toBe(200);
     expect((await appealGenerator(req({ serviceDescription: "MRI" }), deps)).status).toBe(429);
+  });
+});
+
+describe("no client-exposed provider key", () => {
+  // VITE_-prefixed variables are compiled into public JavaScript when code
+  // references them. The provider key must be read server-side only, from
+  // MISTRAL_API_KEY. .migration-backup/ is archived source and out of scope.
+  const repo = resolve(dirname(fileURLToPath(import.meta.url)), "../../../../..");
+  const walk = (dir: string, out: string[] = []): string[] => {
+    for (const n of readdirSync(dir)) {
+      const p = join(dir, n);
+      if (statSync(p).isDirectory()) walk(p, out);
+      else out.push(p);
+    }
+    return out;
+  };
+
+  it("nothing outside .migration-backup reads VITE_MISTRAL_API_KEY", () => {
+    const files = [
+      ...walk(join(repo, "netlify")),
+      ...walk(join(repo, "artifacts/access-mi/src")).filter((f) => !/\.test\.|__tests__/.test(f)),
+    ].filter((f) => /\.(m?js|tsx?)$/.test(f));
+    expect(files.length).toBeGreaterThan(20);
+    const readers = files.filter((f) =>
+      /(env|process\.env|import\.meta\.env)\s*(\.|\[\s*["'])\s*VITE_MISTRAL_API_KEY/.test(readFileSync(f, "utf8")),
+    );
+    expect(readers).toEqual([]);
   });
 });
