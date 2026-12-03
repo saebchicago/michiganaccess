@@ -419,6 +419,7 @@ export function CHNATractMap({ priorityId, domains }: CHNATractMapProps) {
       label: "AQS PM2.5 Monitors",
       ...AQS_META,
       dataMode: aqs.dataMode,
+      empty: aqs.data.length === 0,
       visible: visible.aqs ?? false,
       symbol: "◉",
     },

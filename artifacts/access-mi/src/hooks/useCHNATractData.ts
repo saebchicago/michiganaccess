@@ -95,48 +95,11 @@ export interface AQSMonitor {
   city?: string;
 }
 
-const AQS_FALLBACK: AQSMonitor[] = [
-  {
-    id: "261630001-aqs",
-    name: "Detroit East 7 Mile",
-    lat: 42.4074,
-    lng: -82.9965,
-    pm25: 9.2,
-    aqi: 38,
-    provisional: false,
-    city: "Detroit",
-  },
-  {
-    id: "261630002-aqs",
-    name: "Detroit Southwestern HS",
-    lat: 42.3148,
-    lng: -83.1191,
-    pm25: 11.4,
-    aqi: 47,
-    provisional: false,
-    city: "Detroit",
-  },
-  {
-    id: "261250001-aqs",
-    name: "Pontiac",
-    lat: 42.6389,
-    lng: -83.2911,
-    pm25: 7.8,
-    aqi: 32,
-    provisional: false,
-    city: "Pontiac",
-  },
-  {
-    id: "260990001-aqs",
-    name: "Macomb Township",
-    lat: 42.6703,
-    lng: -82.9136,
-    pm25: 8.1,
-    aqi: 34,
-    provisional: false,
-    city: "Macomb Twp",
-  },
-];
+// No static stand-in. AQI is a live measurement: undated sample numbers shown
+// when the feed fails would read as current readings, so an outage renders
+// as an empty layer with the "data unavailable" badge, like every other
+// layer in this file.
+const AQS_FALLBACK: AQSMonitor[] = [];
 
 export const AQS_META: {
   integrityLabel: IntegrityLabel;
