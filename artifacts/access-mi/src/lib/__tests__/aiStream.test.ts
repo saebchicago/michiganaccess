@@ -49,6 +49,12 @@ describe("readSseText", () => {
     expect(text).toBe("Hello");
     expect(seen.at(-1)).toBe("Hello");
   });
+
+  it("skips a line that is not JSON and keeps reading", async () => {
+    const full = delta("A") + "data: {not json\n\n" + delta("B") + "data: [DONE]\n\n";
+    const text = await readSseText(stream([full]), () => {});
+    expect(text).toBe("AB");
+  });
 });
 
 describe("postAiStream", () => {

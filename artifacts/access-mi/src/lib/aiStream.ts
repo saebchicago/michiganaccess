@@ -75,9 +75,10 @@ export async function readSseText(
           onText(full);
         }
       } catch {
-        // A partial line: wait for the rest of it.
-        buffer = line + "\n" + buffer;
-        break;
+        // Lines are split on "\n", so this line is complete. A line that is
+        // not JSON is skipped; pushing it back into the buffer would retry
+        // it forever and silently drop every delta after it.
+        continue;
       }
     }
   }
