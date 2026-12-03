@@ -288,7 +288,9 @@
     "greatLakesMonitoring": "গ্রেট লেকস পর্যবেক্ষণ",
     "envJusticeAreas": "পরিবেশগত ন্যায়বিচারের অগ্রাধিকার এলাকা",
     "liveData": "CDC PLACES থেকে লাইভ তথ্য",
-    "fallbackData": "EPA পর্যবেক্ষণ কেন্দ্রের রিডিং (ব্যাকআপ তথ্য)"
+    "loadingData": "তথ্য লোড হচ্ছে...",
+    "dataUnavailable": "তথ্য পাওয়া যাচ্ছে না",
+    "dataUnavailableDetail": "CDC PLACES-এর লাইভ তথ্য এখন পাওয়া যাচ্ছে না। কোনো বিকল্প মান দেখানো হচ্ছে না। পরে আবার চেষ্টা করুন।"
   },
   "civic": {
     "badge": "নাগরিক তথ্য ও উন্মুক্ত সরকার",

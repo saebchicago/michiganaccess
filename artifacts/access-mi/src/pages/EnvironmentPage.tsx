@@ -81,54 +81,6 @@ const stagger = {
   show: { transition: { staggerChildren: 0.1 } },
 };
 
-// @fabrication-allow: explicit fallback path, used only when the live CDC
-// API is unavailable - not primary data. Fallback data used when CDC API
-// is unavailable.
-const fallbackAQI = [
-  {
-    city: "Detroit",
-    aqi: 62,
-    status: "Moderate",
-    color: "hsl(27, 87%, 67%)",
-    measure: "Current asthma prevalence",
-  },
-  {
-    city: "Grand Rapids",
-    aqi: 38,
-    status: "Good",
-    color: "hsl(145, 32%, 30%)",
-    measure: "Current asthma prevalence",
-  },
-  {
-    city: "Lansing",
-    aqi: 42,
-    status: "Good",
-    color: "hsl(145, 32%, 30%)",
-    measure: "Current asthma prevalence",
-  },
-  {
-    city: "Flint",
-    aqi: 55,
-    status: "Moderate",
-    color: "hsl(27, 87%, 67%)",
-    measure: "Current asthma prevalence",
-  },
-  {
-    city: "Ann Arbor",
-    aqi: 35,
-    status: "Good",
-    color: "hsl(145, 32%, 30%)",
-    measure: "Current asthma prevalence",
-  },
-  {
-    city: "Traverse City",
-    aqi: 22,
-    status: "Good",
-    color: "hsl(145, 32%, 30%)",
-    measure: "Current asthma prevalence",
-  },
-];
-
 // EIA SEDS - Michigan vs National residential electricity price & consumption (1990–2023)
 // Source: EIA State Energy Data System (SEDS), 1990-2023
 const eiaSEDS = [
@@ -317,11 +269,12 @@ const EnvironmentPage = () => {
     isError: cdcError,
   } = useCDCData("places-county", "", 50);
 
-  // Use live CDC data when available, fallback otherwise
+  // Live CDC data only. When the feed fails or is empty the chart shows an
+  // explicit "data unavailable" state; no stand-in numbers are rendered.
   const aqiData =
     cdcData?.results && cdcData.results.length > 0
       ? transformPlacesToAQI(cdcData.results)
-      : fallbackAQI;
+      : [];
 
   const isLiveData =
     cdcData?.results && cdcData.results.length > 0 && !cdcError;
@@ -480,9 +433,7 @@ const EnvironmentPage = () => {
                     <CardHeader>
                       <CardTitle className="flex items-center gap-2">
                         <Wind className="h-5 w-5 text-michigan-sky" />
-                        {isLiveData
-                          ? t("environment.asthmaPrevalence")
-                          : t("environment.aqiByCity")}
+                        {t("environment.asthmaPrevalence")}
                         {cdcLoading && (
                           <Loader2 className="ml-2 h-4 w-4 animate-spin text-muted-foreground" />
                         )}
@@ -490,85 +441,69 @@ const EnvironmentPage = () => {
                       <CardDescription>
                         {isLiveData
                           ? `${t("environment.liveData")} - ${cdcData?.source || "CDC Open Data"}`
-                          : t("environment.fallbackData")}
+                          : cdcLoading
+                            ? t("environment.loadingData")
+                            : t("environment.dataUnavailable")}
                       </CardDescription>
                     </CardHeader>
                     <CardContent>
-                      <ResponsiveContainer width="100%" height={300}>
-                        <BarChart
-                          data={aqiData}
-                          layout="vertical"
-                          margin={{ left: 20 }}
-                        >
-                          <CartesianGrid
-                            strokeDasharray="3 3"
-                            stroke="hsl(214, 20%, 90%)"
-                          />
-                          <XAxis
-                            type="number"
-                            domain={[0, isLiveData ? "auto" : 100]}
-                          />
-                          <YAxis
-                            dataKey="city"
-                            type="category"
-                            width={100}
-                            tick={{ fontSize: 12 }}
-                          />
-                          <Tooltip
-                            formatter={(value: number) => [
-                              isLiveData ? `${value}%` : `AQI: ${value}`,
-                              isLiveData ? "Prevalence" : "Air Quality Index",
-                            ]}
-                          />
-                          <Bar dataKey="aqi" radius={[0, 4, 4, 0]}>
-                            {aqiData.map((entry, i) => (
-                              <Cell key={i} fill={entry.color} />
-                            ))}
-                          </Bar>
-                        </BarChart>
-                      </ResponsiveContainer>
-                      <div className="mt-4 flex flex-wrap items-center gap-3 text-xs">
-                        {isLiveData ? (
-                          <Badge
-                            variant="outline"
-                            className="border-michigan-forest/30 text-michigan-forest-deep"
-                          >
-                            ✓ Live data from CDC PLACES · Updated{" "}
-                            {cdcData?.cached_at
-                              ? new Date(cdcData.cached_at).toLocaleDateString()
-                              : "recently"}
-                          </Badge>
-                        ) : (
-                          <>
+                      {isLiveData ? (
+                        <>
+                          <ResponsiveContainer width="100%" height={300}>
+                            <BarChart
+                              data={aqiData}
+                              layout="vertical"
+                              margin={{ left: 20 }}
+                            >
+                              <CartesianGrid
+                                strokeDasharray="3 3"
+                                stroke="hsl(214, 20%, 90%)"
+                              />
+                              <XAxis type="number" domain={[0, "auto"]} />
+                              <YAxis
+                                dataKey="city"
+                                type="category"
+                                width={100}
+                                tick={{ fontSize: 12 }}
+                              />
+                              <Tooltip
+                                formatter={(value: number) => [
+                                  `${value}%`,
+                                  "Prevalence",
+                                ]}
+                              />
+                              <Bar dataKey="aqi" radius={[0, 4, 4, 0]}>
+                                {aqiData.map((entry, i) => (
+                                  <Cell key={i} fill={entry.color} />
+                                ))}
+                              </Bar>
+                            </BarChart>
+                          </ResponsiveContainer>
+                          <div className="mt-4 flex flex-wrap items-center gap-3 text-xs">
                             <Badge
                               variant="outline"
                               className="border-michigan-forest/30 text-michigan-forest-deep"
                             >
-                              0-50: Good
+                              ✓ Live data from CDC PLACES · Updated{" "}
+                              {cdcData?.cached_at
+                                ? new Date(
+                                    cdcData.cached_at,
+                                  ).toLocaleDateString()
+                                : "recently"}
                             </Badge>
-                            <Badge
-                              variant="outline"
-                              className="border-michigan-gold/30 text-michigan-gold-deep"
-                            >
-                              51-100: Moderate
-                            </Badge>
-                            <Badge
-                              variant="outline"
-                              className="border-michigan-coral/30 text-michigan-coral-deep"
-                            >
-                              101+: Unhealthy
-                            </Badge>
-                            {cdcError && (
-                              <Badge
-                                variant="outline"
-                                className="border-michigan-coral/30 text-michigan-coral-deep"
-                              >
-                                ⚠ Data loading… using cached values
-                              </Badge>
-                            )}
-                          </>
-                        )}
-                      </div>
+                          </div>
+                        </>
+                      ) : (
+                        <p
+                          role="status"
+                          data-testid="cdc-places-unavailable"
+                          className="py-12 text-center text-sm text-muted-foreground"
+                        >
+                          {cdcLoading
+                            ? t("environment.loadingData")
+                            : t("environment.dataUnavailableDetail")}
+                        </p>
+                      )}
                     </CardContent>
                   </Card>
                 </motion.div>
@@ -1768,8 +1703,13 @@ const EnvironmentPage = () => {
                 <motion.div variants={fadeUp}>
                   <Card>
                     <CardHeader>
-                      <CardTitle>
+                      <CardTitle className="flex flex-wrap items-center gap-2">
                         Priority Environmental Justice Communities
+                        <ProvenanceTag
+                          label="PENDING"
+                          source="Editorial list; no source or data year recorded"
+                          className="align-middle"
+                        />
                       </CardTitle>
                       <CardDescription>
                         Areas identified for enhanced monitoring, remediation,
@@ -2121,10 +2061,9 @@ const EnvironmentPage = () => {
               EPA EJScreen
             </a>
           </p>
-          {!isLiveData && (
+          {!isLiveData && !cdcLoading && (
             <p className="mt-2 text-xs text-muted-foreground">
-              ⚠ Some charts display cached reference values while live data
-              sources load.
+              {t("environment.dataUnavailableDetail")}
             </p>
           )}
         </div>
