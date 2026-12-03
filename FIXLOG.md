@@ -1276,3 +1276,8 @@ Owner direction: minimize dependence on Supabase. This pass moves backend FUNCTI
 - Ported: arcgis-proxy, airnow-proxy, cdc-proxy, npi-proxy, gtfs-rt-proxy, census-acs-proxy, chna-data-proxy, dual-eligible-exposure, outage-proxy. Host allowlists, manual redirects re-validated per hop, size caps, timeouts.
 - Fabrication found in two originals and not ported: `airnow-proxy` invented AQI values with `Math.random()` for stations without a reading (its reporting-area parser reads the wrong field, so that was likely every fallback station); `outage-proxy` always served a simulated outage map labelled "demo". The ports omit stations without a real value and serve no simulated outages.
 - Not moved: `resource-submission`, `send-contact-email` (both write to tables). `check-backend-functions` now sees `supabase.functions.invoke()` calls, which it had missed, and fails a Supabase call to anything that has a Netlify port.
+
+### Review follow-ups (2026-12-03)
+- `useAQSMonitors` (CHNA map) fell back to four hard-coded, undated AQI readings under a VERIFIED badge whenever airnow-proxy failed. The fallback is now empty and the legend shows "data unavailable", like every other CHNA layer.
+- `readSseText` re-queued a complete line that failed JSON parsing, which silently dropped the rest of a reply. It now skips the line.
+- Privacy page: the federal and state data entry said no request forwards the visitor's IP. Several public APIs are fetched directly from the browser; the note now says so.
