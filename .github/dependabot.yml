@@ -1,0 +1,35 @@
+# Dependency update PRs. Monthly and grouped so updates arrive as a few
+# reviewable PRs rather than a stream. Every Dependabot PR still has to pass
+# CI (typecheck, unit tests, a11y gate, integrity guards) before merge.
+version: 2
+updates:
+  # pnpm workspace root: pnpm-lock.yaml covers every workspace package.
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 3
+    groups:
+      npm-security:
+        applies-to: security-updates
+        patterns:
+          - "*"
+      npm-minor-and-patch:
+        applies-to: version-updates
+        update-types:
+          - "minor"
+          - "patch"
+        patterns:
+          - "*"
+
+  # Workflow actions are pinned to commit SHAs with a "# vX" comment;
+  # Dependabot updates the SHA and the comment together.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 3
+    groups:
+      github-actions:
+        patterns:
+          - "*"
