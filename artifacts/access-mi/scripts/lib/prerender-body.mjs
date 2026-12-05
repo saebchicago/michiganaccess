@@ -129,18 +129,38 @@ export function relatedProjectsNav() {
 }
 
 /**
- * @param {{h1: string, paragraphs: string[], sections?: {heading: string, links: {href: string, label: string}[]}[], attrs?: string}} body
+ * Plain record list (for example the verified care sites in one county).
+ * Text only: every item is copied from a governed dataset by the caller, and
+ * `note` names that dataset so the source travels with the list in raw HTML.
+ */
+function recordList(list) {
+  if (!list || !list.items || list.items.length === 0) return "";
+  const items = list.items
+    .map((item) => {
+      const tel = item.tel
+        ? ` <a href="tel:${escapeHtml(item.tel.replace(/[^0-9+]/g, ""))}">${escapeHtml(item.tel)}</a>`
+        : "";
+      return `<li>${escapeHtml(item.text)}${tel}</li>`;
+    })
+    .join("");
+  const note = list.note ? `<p>${escapeHtml(list.note)}</p>` : "";
+  return `<section><h2>${escapeHtml(list.heading)}</h2><ul>${items}</ul>${note}</section>`;
+}
+
+/**
+ * @param {{h1: string, paragraphs: string[], lists?: {heading: string, items: {text: string, tel?: string | null}[], note?: string}[], sections?: {heading: string, links: {href: string, label: string}[]}[], attrs?: string}} body
  */
 export function buildArticle(body) {
   const paras = (body.paragraphs ?? [])
     .filter((p) => p && String(p).trim())
     .map((p) => `<p>${escapeHtml(p)}</p>`)
     .join("");
+  const lists = (body.lists ?? []).map(recordList).join("");
   const navs = (body.sections ?? []).map((s) => linkList(s.heading, s.links)).join("");
   const attrs = body.attrs ? ` ${body.attrs}` : "";
   return (
     `${ARTICLE_START}<article id="prerender-content"${attrs} style="${ARTICLE_STYLE}">` +
-    `<h1>${escapeHtml(body.h1)}</h1>${paras}${navs}${relatedProjectsNav()}</article>${ARTICLE_END}`
+    `<h1>${escapeHtml(body.h1)}</h1>${paras}${lists}${navs}${relatedProjectsNav()}</article>${ARTICLE_END}`
   );
 }
 
