@@ -195,16 +195,16 @@ export default function BehavioralHealthPage() {
       />
 
       {/* Hero */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-purple-500/10 via-primary/5 to-background py-16 md:py-20">
+      <section className="relative overflow-hidden bg-gradient-to-br from-primary/10 via-michigan-teal/5 to-background py-16 md:py-20">
         <div className="container max-w-3xl text-center">
           <motion.div initial="hidden" animate="visible">
             <motion.div
               variants={fadeUp}
               custom={0}
-              className="mb-4 inline-flex items-center gap-2 rounded-full bg-purple-500/10 px-4 py-1.5"
+              className="mb-4 inline-flex items-center gap-2 rounded-full bg-primary/10 px-4 py-1.5"
             >
-              <Brain className="h-4 w-4 text-purple-600" />
-              <span className="text-sm font-medium text-purple-600">
+              <Brain className="h-4 w-4 text-primary" />
+              <span className="text-sm font-medium text-primary">
                 Michigan's #1 CHNA-Identified Need
               </span>
             </motion.div>
