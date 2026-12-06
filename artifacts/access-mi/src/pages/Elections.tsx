@@ -56,7 +56,8 @@ export default function Elections() {
                 2026 Michigan Election Calendar
               </h2>
               <p className="text-muted-foreground">
-                Official election dates for 2026
+                Official election dates for 2026. All 2026 elections listed
+                below have been held.
               </p>
             </div>
 
@@ -68,10 +69,10 @@ export default function Elections() {
                     <div>
                       <CardTitle>Statewide Primary</CardTitle>
                       <CardDescription className="text-base font-semibold text-foreground">
-                        Tuesday, August 4, 2026
+                        Held Tuesday, August 4, 2026
                       </CardDescription>
                     </div>
-                    <Badge variant="outline">Primary</Badge>
+                    <Badge variant="outline">Held</Badge>
                   </div>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -91,6 +92,18 @@ export default function Elections() {
                       Governor, U.S. Senate, State Legislature, Congress
                     </p>
                   </div>
+                  <div className="space-y-1">
+                    <h4 className="font-semibold mb-2">Results</h4>
+                    <a
+                      href="https://www.michigan.gov/sos/elections/election-results-and-data"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-michigan-blue hover:underline flex items-center gap-1 text-sm"
+                    >
+                      Official results, Michigan Secretary of State{" "}
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
+                  </div>
                 </CardContent>
               </Card>
 
@@ -101,11 +114,11 @@ export default function Elections() {
                     <div>
                       <CardTitle>General Election</CardTitle>
                       <CardDescription className="text-base font-semibold text-foreground">
-                        Tuesday, November 3, 2026
+                        Held Tuesday, November 3, 2026
                       </CardDescription>
                     </div>
                     <Badge variant="outline" className="bg-michigan-gold/10">
-                      General
+                      Held
                     </Badge>
                   </div>
                 </CardHeader>
@@ -126,6 +139,18 @@ export default function Elections() {
                       Governor, Attorney General, Secretary of State, State
                       Legislature, Congress, 2 Michigan Supreme Court Justices
                     </p>
+                  </div>
+                  <div className="space-y-1">
+                    <h4 className="font-semibold mb-2">Results</h4>
+                    <a
+                      href="https://www.michigan.gov/sos/elections/election-results-and-data"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-michigan-blue hover:underline flex items-center gap-1 text-sm"
+                    >
+                      Official results, Michigan Secretary of State{" "}
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
                   </div>
                 </CardContent>
               </Card>
