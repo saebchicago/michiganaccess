@@ -1301,27 +1301,16 @@ function ActiveTransportationTab() {
                 <p className="text-xs text-muted-foreground leading-relaxed">
                   {cta.description}
                 </p>
-                {cta.link !== "#" ? (
-                  <a href={cta.link} target="_blank" rel="noopener noreferrer">
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="h-7 text-xs mt-1"
-                    >
-                      <ExternalLink className="mr-1 h-3 w-3" />
-                      Learn More
-                    </Button>
-                  </a>
-                ) : (
+                <a href={cta.link} target="_blank" rel="noopener noreferrer">
                   <Button
                     size="sm"
                     variant="outline"
                     className="h-7 text-xs mt-1"
-                    disabled
                   >
-                    Coming Soon
+                    <ExternalLink className="mr-1 h-3 w-3" />
+                    Learn More
                   </Button>
-                )}
+                </a>
               </CardContent>
             </Card>
           </motion.div>
