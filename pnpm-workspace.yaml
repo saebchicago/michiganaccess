@@ -165,7 +165,8 @@ overrides:
   # CVE: dompurify <3.4.11 has multiple XSS/prototype-pollution advisories
   # (GHSA-76mc-f452-cxcm and related). Pulled in transitively by jspdf for the
   # access-mi PDF export path, so this is a production-facing fix.
-  dompurify: ">=3.4.11"
+  # Raised to >=3.5.0 for GHSA-hrxw-jjj6-2g2j (SAFE_FOR_TEMPLATES bypass).
+  dompurify: ">=3.5.0"
   # CVE: qs 6.11.1-6.15.1 has a remotely triggerable DoS in qs.stringify
   # (GHSA-q8mj-m7cp-5q26). Reaches the api-server via express 5.
   "express>qs": ">=6.15.2"
