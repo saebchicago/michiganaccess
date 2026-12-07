@@ -87,7 +87,7 @@ export default function IRSIncomeCard({ zip }: Props) {
         </div>
 
         <p className="text-[9px] text-muted-foreground">
-          Source: IRS Statistics of Income, Tax Year 2021. irs.gov/statistics/soi-tax-stats
+          Source: IRS Statistics of Income, Tax Year 2021. irs.gov/statistics/soi-tax-stats-statistics-of-income
         </p>
       </CardContent>
     </Card>
