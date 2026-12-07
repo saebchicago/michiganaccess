@@ -49,6 +49,56 @@ const countyProfilesPath = path.join(
   "src/data/michigan-county-profiles.ts",
 );
 
+const facilitiesPath = path.join(
+  projectRoot,
+  "src/data/verifiedHealthFacilities.json",
+);
+const regionsPath = path.join(projectRoot, "src/data/michigan-regions.ts");
+
+/**
+ * Verified care sites (CMS-certified hospitals + HRSA-active health center
+ * sites) grouped by county, name-sorted like facilitiesInCounty() in
+ * src/data/verifiedHealthFacilities.ts. Read-only: this script never edits
+ * the extract, it only repeats rows the county help page already renders.
+ */
+async function loadFacilitiesByCounty() {
+  const payload = JSON.parse(await readFile(facilitiesPath, "utf8"));
+  const byCounty = new Map();
+  for (const f of payload.facilities) {
+    if (!byCounty.has(f.county)) byCounty.set(f.county, []);
+    byCounty.get(f.county).push(f);
+  }
+  for (const list of byCounty.values()) {
+    list.sort((a, b) => a.name.localeCompare(b.name));
+  }
+  const verified = new Date(payload.provenance.fetched_at)
+    .toISOString()
+    .slice(0, 10);
+  return {
+    byCounty,
+    // Same wording as VERIFIED_FACILITY_SOURCE_LABEL in the TS module.
+    sourceLabel: `CMS Hospital General Information + HRSA Health Center Sites [verified ${verified}]`,
+  };
+}
+
+/** Lift id/name/description/counties out of MICHIGAN_REGIONS. */
+async function loadRegions() {
+  const src = await readFile(regionsPath, "utf8");
+  const re =
+    /id:\s*"([^"]+)",\s*name:\s*"([^"]+)",\s*description:\s*"([^"]+)",\s*counties:\s*\[([^\]]*)\]/g;
+  const out = [];
+  let m;
+  while ((m = re.exec(src)) !== null) {
+    out.push({
+      id: m[1],
+      name: m[2],
+      description: m[3],
+      counties: [...m[4].matchAll(/"([^"]+)"/g)].map((c) => c[1]),
+    });
+  }
+  return out;
+}
+
 /** Mirrors countyToSlug in src/utils/countyUtils.ts and generate-sitemap.mjs. */
 function countyToSlug(county) {
   return county.toLowerCase().replace(/\s+/g, "-").replace(/\./g, "");
@@ -153,39 +203,191 @@ function countyRouteMeta(profile) {
  * deliberately about how to get help, not about the statistics, because that
  * is what this URL is for.
  */
-function countyHelpRouteMeta(profile) {
+function plural(n, one, many) {
+  return `${n} ${n === 1 ? one : many}`;
+}
+
+/**
+ * Title, description and care-site phrase for /county/<slug>/help. Mirrors
+ * countyHelpSeo() in src/utils/placeSeo.ts (what the page sets after
+ * hydration); keep the two in step. The title only names a kind of care site
+ * when the verified extract holds one in that county, and it never names an
+ * MDHHS office or health department: the repo holds no verified record of
+ * either, so the page points to the official channels instead.
+ */
+function countyHelpSeo(name, sites) {
+  const hospitals = sites.filter((f) => f.type === "hospital").length;
+  const centers = sites.filter((f) => f.type === "fqhc").length;
+  const kinds = [];
+  if (hospitals > 0) kinds.push("hospitals");
+  if (centers > 0) kinds.push("health centers");
+  const counts = [];
+  if (hospitals > 0) counts.push(plural(hospitals, "hospital", "hospitals"));
+  if (centers > 0) counts.push(plural(centers, "health center site", "health center sites"));
+  const title = kinds.length
+    ? `${name} County, MI local help: ${kinds.join(", ")} and benefits | Access Michigan`
+    : `${name} County, MI local help: benefits and assistance programs | Access Michigan`;
+  const description = counts.length
+    ? `${name} County, Michigan local help: ${counts.join(" and ")} with addresses and phone numbers (CMS, HRSA), ` +
+      "assistance programs, and how to reach MDHHS benefits. Call 2-1-1 anytime."
+    : `${name} County, Michigan local help: assistance programs matched to measured local needs, ` +
+      "nearby care options, and how to reach MDHHS benefits. Call 2-1-1 anytime.";
+  return { title, description };
+}
+
+function countyHelpRouteMeta(profile, sites, sourceLabel) {
   const slug = countyToSlug(profile.name);
+  const { title, description } = countyHelpSeo(profile.name, sites);
+  const page = {
+    "@context": "https://schema.org",
+    "@type": "GovernmentService",
+    name: `${profile.name} County assistance programs`,
+    serviceType: "Health, housing, food and coverage assistance",
+    serviceArea: {
+      "@type": "AdministrativeArea",
+      name: `${profile.name} County, Michigan`,
+    },
+    provider: {
+      "@type": "Organization",
+      name: "Access Michigan",
+      description:
+        "Independent civic data and education project. Not affiliated with the State of Michigan or any government agency.",
+      url: SITE_URL,
+    },
+    url: `${SITE_URL}/county/${slug}/help/`,
+  };
+  // Third-party care sites, each row copied from the verified extract. No
+  // GovernmentOffice / GovernmentOrganization node: the repo holds no
+  // verified MDHHS office or health department record to describe.
+  const careSites = sites.length
+    ? {
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        name: `Hospitals and health center sites in ${profile.name} County, Michigan`,
+        description: `Source: ${sourceLabel}`,
+        numberOfItems: sites.length,
+        itemListElement: sites.map((f, i) => ({
+          "@type": "ListItem",
+          position: i + 1,
+          item: {
+            "@type": f.type === "hospital" ? "Hospital" : "MedicalClinic",
+            name: f.name,
+            ...(f.phone ? { telephone: f.phone } : {}),
+            address: {
+              "@type": "PostalAddress",
+              ...(f.address ? { streetAddress: f.address } : {}),
+              ...(f.city ? { addressLocality: f.city } : {}),
+              addressRegion: "MI",
+              ...(f.zip ? { postalCode: f.zip } : {}),
+              addressCountry: "US",
+            },
+          },
+        })),
+      }
+    : null;
   return {
     path: `/county/${slug}/help`,
-    title: `Get help in ${profile.name} County, MI | Access Michigan`,
-    description:
-      `Health, housing, food and coverage programs serving ${profile.name} County, Michigan, ` +
-      `matched to the shortages measured in this county, with how to apply.`,
+    title,
+    description,
     h1: `Get help in ${profile.name} County, Michigan`,
     summary:
       `Every shortage measured in ${profile.name} County with the programs that answer it: ` +
       "CMS-certified hospitals and HRSA health center sites located in the county, " +
       "community resource directory listings for the county, and assistance programs " +
       "labelled with their coverage area. Call 2-1-1 for a live referral at any time.",
+    officeNote:
+      `Looking for the ${profile.name} County MDHHS office or the local health department? ` +
+      "Access Michigan does not hold a verified office-by-office listing, so no office address or phone number is shown here. " +
+      "Apply for or manage Medicaid, food and cash assistance at newmibridges.michigan.gov, " +
+      "find MDHHS at michigan.gov/mdhhs, or call 2-1-1 for the office that serves this county.",
+    sites,
+    sourceLabel,
+    jsonLd: careSites ? [page, careSites] : page,
+  };
+}
+
+function siteLine(f) {
+  const kind = f.type === "fqhc" ? "health center" : "hospital";
+  const where = [f.address, f.city].filter(Boolean).join(", ");
+  return { text: `${f.name} (${kind})${where ? ` - ${where}` : ""}`, tel: f.phone };
+}
+
+/** "Southeast Michigan" stays as is; "Upper Peninsula" gains "of Michigan". */
+function regionLabel(name) {
+  return /michigan/i.test(name) ? `${name} region` : `${name} region of Michigan`;
+}
+
+/**
+ * /region/<id>. Six pages that Search Console shows ranking but that used to
+ * be served from the canonical-less SPA shell. Mirrors regionSeo() in
+ * src/utils/placeSeo.ts. Text only: the region record, its county list and
+ * links. No figure is introduced here.
+ */
+function regionRouteMeta(region) {
+  const n = region.counties.length;
+  const lead = region.counties.slice(0, 5).join(", ");
+  const label = regionLabel(region.name);
+  return {
+    path: `/region/${region.id}`,
+    title: `${label}: ${n} counties, health data and local help | Access Michigan`,
+    description:
+      `${label}: ${n} counties including ${lead}. Health benchmarks against state and national averages, ` +
+      "hospitals and community resources, and a local help page for every county.",
+    h1: region.name,
+    summary: region.description,
     jsonLd: {
       "@context": "https://schema.org",
-      "@type": "GovernmentService",
-      name: `${profile.name} County assistance programs`,
-      serviceType: "Health, housing, food and coverage assistance",
-      serviceArea: {
+      "@type": "WebPage",
+      name: `${label}: counties, health data and local help`,
+      url: `${SITE_URL}/region/${region.id}/`,
+      about: {
         "@type": "AdministrativeArea",
-        name: `${profile.name} County, Michigan`,
+        name: /michigan/i.test(region.name) ? region.name : `${region.name}, Michigan`,
+        containsPlace: region.counties.map((c) => ({
+          "@type": "AdministrativeArea",
+          name: `${c} County, Michigan`,
+          url: `${SITE_URL}/county/${countyToSlug(c)}/`,
+        })),
       },
-      provider: {
-        "@type": "Organization",
-        name: "Access Michigan",
-        description:
-          "Independent civic data and education project. Not affiliated with the State of Michigan or any government agency.",
-        url: SITE_URL,
-      },
-      url: `${SITE_URL}/county/${slug}/help/`,
+      isPartOf: { "@type": "WebSite", name: "Access Michigan", url: SITE_URL },
     },
   };
+}
+
+function regionArticle(ctx, meta, region) {
+  return buildArticle({
+    h1: meta.h1,
+    paragraphs: [
+      meta.summary,
+      `Counties in this region: ${region.counties.map((c) => `${c} County`).join(", ")}.`,
+    ],
+    sections: [
+      {
+        heading: `Counties in ${region.name}`,
+        links: region.counties.map((c) => ({
+          href: `/county/${countyToSlug(c)}/`,
+          label: `${c} County`,
+        })),
+      },
+      {
+        heading: "Local help by county",
+        links: region.counties.map((c) => ({
+          href: `/county/${countyToSlug(c)}/help/`,
+          label: `Get help in ${c} County`,
+        })),
+      },
+      {
+        heading: "Michigan regions",
+        links: [
+          { href: "/regions/", label: "All Michigan regions" },
+          ...ctx.regions
+            .filter((r) => r.id !== region.id)
+            .map((r) => ({ href: `/region/${r.id}/`, label: r.name })),
+        ],
+      },
+      hubSection(ctx, null),
+    ],
+  });
 }
 
 
@@ -558,9 +760,20 @@ function countyArticle(ctx, meta, profile, kind) {
           { href: `/brief?county=${slug}`, label: `${profile.name} County brief` },
           { href: "/regions/", label: "Michigan regions" },
         ];
+  const lists =
+    kind === "help" && meta.sites.length > 0
+      ? [
+          {
+            heading: `Hospitals and health centers in ${profile.name} County`,
+            items: meta.sites.map(siteLine),
+            note: `Source: ${meta.sourceLabel}`,
+          },
+        ]
+      : [];
   return buildArticle({
     h1: meta.h1,
-    paragraphs: [meta.summary],
+    paragraphs: kind === "help" ? [meta.summary, meta.officeNote] : [meta.summary],
+    lists,
     sections: [
       { heading: `${profile.name} County`, links: related },
       hubSection(ctx, null),
@@ -628,7 +841,9 @@ async function main() {
 
   const indexHtml = await readFile(indexPath, "utf8");
   const countyProfiles = await loadCountyProfiles();
-  const ctx = buildLinkContext(routeMeta, countyProfiles);
+  const facilities = await loadFacilitiesByCounty();
+  const regions = await loadRegions();
+  const ctx = { ...buildLinkContext(routeMeta, countyProfiles), regions };
 
   // Always rewrite dist/index.html in place for the home route so the
   // homepage shell itself ships the canonical / og / twitter tags.
@@ -666,7 +881,11 @@ async function main() {
   let helpWritten = 0;
   let briefsWritten = 0;
   for (const profile of countyProfiles) {
-    for (const meta of [countyRouteMeta(profile), countyHelpRouteMeta(profile)]) {
+    const sites = facilities.byCounty.get(profile.name) ?? [];
+    for (const meta of [
+      countyRouteMeta(profile),
+      countyHelpRouteMeta(profile, sites, facilities.sourceLabel),
+    ]) {
       const kind = meta.path.endsWith("/help") ? "help" : "county";
       const routeDir = path.join(distDir, meta.path.replace(/^\/+/, ""));
       await mkdir(routeDir, { recursive: true });
@@ -701,6 +920,34 @@ async function main() {
     process.exit(1);
   }
 
+  // /region/<id>: one file per region in MICHIGAN_REGIONS. Netlify serves an
+  // existing file before the `/region/:regionId -> /spa-shell.html` rewrite,
+  // so these six URLs get a self canonical while unknown ids keep the shell.
+  if (regions.length < 6) {
+    console.error(
+      `[prerender-meta] expected 6 regions, parsed ${regions.length}. ` +
+        "MICHIGAN_REGIONS in src/data/michigan-regions.ts may have changed shape.",
+    );
+    process.exit(1);
+  }
+  for (const region of regions) {
+    const meta = regionRouteMeta(region);
+    const routeDir = path.join(distDir, meta.path.replace(/^\/+/, ""));
+    await mkdir(routeDir, { recursive: true });
+    const html = injectArticle(
+      injectRouteJsonLd(
+        injectNoscript(rewriteHead(indexHtml, meta), meta),
+        meta.path,
+        meta.jsonLd,
+      ),
+      regionArticle(ctx, meta, region),
+    );
+    await writeFile(path.join(routeDir, "index.html"), html, "utf8");
+  }
+
+  console.log(
+    `[prerender-meta] wrote ${regions.length} region per-route HTML files into dist/.`,
+  );
   console.log(
     `[prerender-meta] wrote ${written} static + ${countiesWritten} county + ${helpWritten} county help + ${briefsWritten} county brief per-route HTML files into dist/.`,
   );

@@ -1,12 +1,8 @@
 /**
- * React hook for live Census Bureau ACS data via the census-acs-proxy edge function.
+ * React hook for live Census Bureau ACS data via the census-acs-proxy Netlify function (netlify/functions/census-acs-proxy.mjs).
  */
 import { useQuery } from "@tanstack/react-query";
 import { ACS5_YEAR } from "@/config/acsVintage";
-import {
-  SUPABASE_URL,
-  SUPABASE_ANON_KEY as SUPABASE_KEY,
-} from "@/integrations/supabase/client";
 
 export type GeoType = "state" | "county" | "place" | "tract" | "zcta";
 
@@ -73,13 +69,7 @@ export function useCensusACS(options: UseCensusACSOptions) {
 
       try {
         const res = await fetch(
-          `${SUPABASE_URL}/functions/v1/census-acs-proxy?${params}`,
-          {
-            headers: {
-              apikey: SUPABASE_KEY,
-              "Content-Type": "application/json",
-            },
-          },
+          `/.netlify/functions/census-acs-proxy?${params}`,
         );
 
         // Read the body once so we can inspect both shape and content type

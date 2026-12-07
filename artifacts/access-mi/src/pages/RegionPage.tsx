@@ -20,6 +20,7 @@ import ResourceGapAnalysis from "@/components/region/ResourceGapAnalysis";
 import MarketIntelligence from "@/components/region/MarketIntelligence";
 import SnapshotCard from "@/components/shared/SnapshotCard";
 import { buildRegionSnapshotMetrics } from "@/utils/snapshotMetrics";
+import { regionSeo } from "@/utils/placeSeo";
 
 const EmbeddedMap = lazy(() => import("@/components/map/EmbeddedMap"));
 
@@ -73,9 +74,10 @@ export default function RegionPage() {
   const region = MICHIGAN_REGIONS.find(r => r.id === regionId);
 
   usePageMeta({
-    title: region ? `${region.name} - Regional Overview` : "Region Not Found",
-    description: region ? region.description : "Region not found.",
+    title: region ? regionSeo(region).title : "Region Not Found",
+    description: region ? regionSeo(region).description : "Region not found.",
     path: `/region/${regionId}`,
+    noindex: !region,
   });
 
   const { totalPop, avgMetrics } = useMemo(() => region ? aggregateRegionMetrics(region) : { totalPop: 0, avgMetrics: [] }, [region]);
@@ -222,6 +224,23 @@ export default function RegionPage() {
               </motion.div>
             ))}
           </div>
+        </section>
+
+        {/* Local help by county */}
+        <section>
+          <h2 className="mb-2 text-xl font-bold text-foreground">Local Help by County</h2>
+          <p className="mb-3 text-sm text-muted-foreground">
+            Hospitals, health centers and assistance programs for each county in {region.name}.
+          </p>
+          <ul className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
+            {countyBreakdown.map((item) => (
+              <li key={item.county}>
+                <Link to={`/county/${countyToSlug(item.county)}/help`} className="text-primary underline">
+                  Get help in {item.county} County
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
 
         {/* Market Intelligence (all regions) */}

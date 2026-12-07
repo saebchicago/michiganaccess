@@ -7,6 +7,7 @@
  * Mutation-proven: mutating any anchor text below causes exit 1 in the suite.
  */
 
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -56,11 +57,18 @@ describe("Claims anchor guard  -  VERIFIED rows", () => {
     expect(src).toContain("verified sources. Structured for action.");
   });
 
-  // V-3: AccessChat renders "Ask Access Michigan" and calls chat-mistral
-  it("V-3: AccessChat renders 'Ask Access Michigan' and calls chat-mistral", () => {
+  // V-3: AccessChat renders "Ask Access Michigan" and calls the civic-copilot
+  // Netlify function (via src/lib/aiStream.ts), whose source is deployable.
+  it("V-3: AccessChat renders 'Ask Access Michigan' and calls civic-copilot", () => {
     const src = read("src/components/AccessChat.tsx");
     expect(src).toContain("Ask Access Michigan");
-    expect(src).toContain("chat-mistral");
+    expect(src).toContain("CIVIC_COPILOT_URL");
+    expect(read("src/lib/aiStream.ts")).toContain(
+      '"/.netlify/functions/civic-copilot"',
+    );
+    expect(
+      existsSync(resolve(root, "../../netlify/functions/civic-copilot.mjs")),
+    ).toBe(true);
   });
 
   // V-4: Google Analytics was removed; the Analytics Hub is the only analytics.
@@ -88,9 +96,10 @@ describe("Claims anchor guard  -  VERIFIED rows", () => {
     expect(iCollect).toBeGreaterThan(-1);
     expect(iSpa).toBeGreaterThan(iCollect);
     expect(iCollect).toBeGreaterThan(iScript);
-    expect(toml).toContain(
-      'to = "https://saeb-analytics-hub.lovable.app/tracker.js"',
-    );
+    // The tracker is vendored and served from this site; only the collector
+    // is proxied to the analytics host.
+    expect(toml).toContain('to = "/analytics-tracker.js"');
+    expect(toml).not.toContain("saeb-analytics-hub.lovable.app/tracker.js");
     expect(toml).toContain(
       'to = "https://saeb-analytics-hub.lovable.app/api/public/collect"',
     );
@@ -104,6 +113,20 @@ describe("Claims anchor guard  -  VERIFIED rows", () => {
       expect(l).not.toContain("lovable.app");
       expect(l).not.toMatch(/googletagmanager|google-analytics|analytics\.google/);
     }
+  });
+
+  // V-4c: the vendored tracker is byte-for-byte the reviewed copy. Its
+  // provenance (source, date, hash) is recorded beside the /_ah/t.js rule in
+  // netlify.toml. Changing the file without re-review and a new pin fails here.
+  it("V-4c: vendored analytics tracker matches its pinned sha256", () => {
+    const PINNED_TRACKER_SHA256 =
+      "50cc015279f33b5f7f00072f6e243063234fb6b38961761219151a1632cfe941";
+    const bytes = readFileSync(resolve(root, "public/analytics-tracker.js"));
+    expect(createHash("sha256").update(bytes).digest("hex")).toBe(
+      PINNED_TRACKER_SHA256,
+    );
+    const toml = readFileSync(resolve(root, "../../netlify.toml"), "utf8");
+    expect(toml).toContain(PINNED_TRACKER_SHA256);
   });
 
   // V-5: No ad network scripts in index.html

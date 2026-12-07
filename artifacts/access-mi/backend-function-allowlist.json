@@ -1,12 +1,11 @@
 {
-  "_comment": "Declared exceptions for scripts/check-backend-functions.mjs. Every entry states why the endpoint's source is not where you would expect it. Prefer promoting source into netlify/functions/ or supabase/functions/ over adding an entry here.",
-  "_migrationBackupIsLoadBearing": "IMPORTANT: .migration-backup/ is NOT dead weight. It holds the only in-repo source for the functions declared below. It is excluded from every other guard, so a routine dead-code sweep will delete it - one nearly did on 2026-08-17. Do not remove it without first promoting these functions into supabase/functions/.",
+  "_comment": "Declared exceptions for scripts/check-backend-functions.mjs. Every entry states why the endpoint's source is not where you would expect it. Prefer promoting source into netlify/functions/ over adding an entry here.",
+  "_migrationBackupIsLoadBearing": "IMPORTANT: .migration-backup/ is NOT dead weight. It holds the only in-repo source for the Supabase functions declared below, and the original source of every function ported to netlify/functions/ on 2026-12-03 (each port's header names its original). It is excluded from every other guard, so a routine dead-code sweep will delete it - one nearly did on 2026-08-17. Do not remove it.",
   "netlify": {},
   "supabaseBackupOnly": {
-    "airnow-proxy": "Deployed to Supabase out-of-band; backup tree is the authoritative repo record. Powers real-time AQI on /environment/air.",
-    "cdc-proxy": "Deployed to Supabase out-of-band; backup tree is the authoritative repo record. Powers CDC data reads.",
-    "gtfs-rt-proxy": "Deployed to Supabase out-of-band; backup tree is the authoritative repo record. Powers realtime transit feeds.",
-    "npi-proxy": "Deployed to Supabase out-of-band; backup tree is the authoritative repo record. Powers NPPES provider search."
+    "resource-submission": "Writes community resource submissions to a Supabase table. Deliberately NOT moved in the 2026-12-03 functions migration: database tables stay on Supabase until a later pass, and moving the writer without its table would split the data path. Deployed to Supabase out-of-band; the backup tree is the authoritative repo record.",
+    "send-contact-email": "Writes contact-form messages to the contact_messages Supabase table before emailing. Deliberately NOT moved in the 2026-12-03 functions migration for the same reason as resource-submission (tables are a later pass). Deployed to Supabase out-of-band; the backup tree is the authoritative repo record."
   },
-  "_netlifyNote": "Empty by design. chat-mistral was promoted from .migration-backup/netlify/functions/ into netlify/functions/ on 2026-08-17 so Netlify actually deploys it; its catch block was malformed and leaked err.message to the client, and was fixed in the same change. Every Netlify endpoint the app calls now has deployable source."
+  "_supabaseNote": "Called through supabase.functions.invoke(), which the guard scans since 2026-12-03 (it previously saw only functions/v1/ URLs, so these two were invisible to it). sheps-closures, usda-snap-county and snap-coverage-at-risk appear only in TODO comments, have no source anywhere and are not called, so they are not listed.",
+  "_netlifyNote": "Empty by design. chat-mistral was promoted from .migration-backup/netlify/functions/ into netlify/functions/ on 2026-08-17 (it is now a 503 stub pending the AI re-enable). On 2026-12-03 civic-copilot, appeal-generator, arcgis-proxy, airnow-proxy, cdc-proxy, npi-proxy, gtfs-rt-proxy, census-acs-proxy, chna-data-proxy, dual-eligible-exposure and outage-proxy were ported from Supabase into netlify/functions/. Every Netlify endpoint the app calls has deployable source."
 }

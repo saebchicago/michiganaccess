@@ -2,14 +2,18 @@ import { useState, useRef, useEffect, forwardRef } from "react";
 import { Send, Bot, X, MessageSquare, Loader2, Phone, MessageCircle } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { useCounty } from "@/contexts/CountyContext";
+import {
+  AiRequestError,
+  CIVIC_COPILOT_URL,
+  fitChatHistory,
+  postAiStream,
+} from "@/lib/aiStream";
 
 interface Message {
   role: "user" | "assistant";
   content: string;
 }
 
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
-const CHAT_URL = `${SUPABASE_URL}/functions/v1/civic-copilot`;
 
 /** Crisis signal detection - confidence-based, not exact match */
 const CRISIS_SIGNALS = [
@@ -71,74 +75,40 @@ const AIChatWidget = forwardRef<HTMLDivElement>(function AIChatWidget(_props, re
     setLoading(true);
 
     let assistantContent = "";
+    const crisisPrefix = isCrisis ? CRISIS_BANNER : "";
 
     try {
-      const supabaseKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || import.meta.env.VITE_SUPABASE_ANON_KEY || "";
-      const recentMessages = newMessages.slice(-20);
-      const resp = await fetch(CHAT_URL, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...(supabaseKey ? { Authorization: `Bearer ${supabaseKey}` } : {}),
-        },
-        body: JSON.stringify({ messages: recentMessages }),
-      });
-
-      if (!resp.ok) {
-        const err = await resp.json().catch(() => ({ error: "Request failed" }));
-        throw new Error(err.error || `Error ${resp.status}`);
-      }
-
-      if (!resp.body) throw new Error("No response stream");
-
-      const reader = resp.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = "";
-      const crisisPrefix = isCrisis ? CRISIS_BANNER : "";
-      assistantContent = crisisPrefix;
-
       if (crisisPrefix) {
+        assistantContent = crisisPrefix;
         setMessages((prev) => [...prev, { role: "assistant", content: crisisPrefix }]);
       }
 
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
+      // The crisis banner is added on this device; it is not part of what
+      // the model said, so it is not sent back as history.
+      const history = fitChatHistory(
+        newMessages.map((m) =>
+          m.role === "assistant" && m.content.startsWith(CRISIS_BANNER)
+            ? { ...m, content: m.content.slice(CRISIS_BANNER.length) }
+            : m,
+        ),
+      );
 
-        let newlineIdx: number;
-        while ((newlineIdx = buffer.indexOf("\n")) !== -1) {
-          let line = buffer.slice(0, newlineIdx);
-          buffer = buffer.slice(newlineIdx + 1);
-          if (line.endsWith("\r")) line = line.slice(0, -1);
-          if (!line.startsWith("data: ")) continue;
-          const jsonStr = line.slice(6).trim();
-          if (jsonStr === "[DONE]") break;
-          try {
-            const parsed = JSON.parse(jsonStr);
-            const delta = parsed.choices?.[0]?.delta?.content;
-            if (delta) {
-              assistantContent += delta;
-              setMessages((prev) => {
-                const last = prev[prev.length - 1];
-                if (last?.role === "assistant") {
-                  return prev.map((m, i) => i === prev.length - 1 ? { ...m, content: assistantContent } : m);
-                }
-                return [...prev, { role: "assistant", content: assistantContent }];
-              });
-            }
-          } catch {
-            buffer = line + "\n" + buffer;
-            break;
+      await postAiStream(CIVIC_COPILOT_URL, { messages: history }, (full) => {
+        assistantContent = crisisPrefix + full;
+        setMessages((prev) => {
+          const last = prev[prev.length - 1];
+          if (last?.role === "assistant") {
+            return prev.map((m, i) => i === prev.length - 1 ? { ...m, content: assistantContent } : m);
           }
-        }
-      }
+          return [...prev, { role: "assistant", content: assistantContent }];
+        });
+      });
 
       if (!assistantContent || assistantContent === crisisPrefix) {
         setMessages((prev) => [...prev, { role: "assistant", content: (crisisPrefix || "") + "I couldn't get a response. Please try again." }]);
       }
     } catch (err: unknown) {
-      const errorMessage = err instanceof Error ? err.message : "Please try again.";
+      const errorMessage = err instanceof AiRequestError ? err.message : "Please try again.";
       setMessages((prev) => [
         ...prev,
         { role: "assistant", content: `Sorry, I'm having trouble right now. ${errorMessage}` },

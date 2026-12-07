@@ -56,7 +56,8 @@ export default function Elections() {
                 2026 Michigan Election Calendar
               </h2>
               <p className="text-muted-foreground">
-                Official election dates for 2026
+                Official election dates for 2026. All 2026 elections listed
+                below have been held.
               </p>
             </div>
 
@@ -68,10 +69,10 @@ export default function Elections() {
                     <div>
                       <CardTitle>Statewide Primary</CardTitle>
                       <CardDescription className="text-base font-semibold text-foreground">
-                        Tuesday, August 4, 2026
+                        Held Tuesday, August 4, 2026
                       </CardDescription>
                     </div>
-                    <Badge variant="outline">Primary</Badge>
+                    <Badge variant="outline">Held</Badge>
                   </div>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -91,6 +92,18 @@ export default function Elections() {
                       Governor, U.S. Senate, State Legislature, Congress
                     </p>
                   </div>
+                  <div className="space-y-1">
+                    <h4 className="font-semibold mb-2">Results</h4>
+                    <a
+                      href="https://www.michigan.gov/sos/elections/election-results-and-data"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-michigan-blue hover:underline flex items-center gap-1 text-sm"
+                    >
+                      Official results, Michigan Secretary of State{" "}
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
+                  </div>
                 </CardContent>
               </Card>
 
@@ -101,11 +114,11 @@ export default function Elections() {
                     <div>
                       <CardTitle>General Election</CardTitle>
                       <CardDescription className="text-base font-semibold text-foreground">
-                        Tuesday, November 3, 2026
+                        Held Tuesday, November 3, 2026
                       </CardDescription>
                     </div>
                     <Badge variant="outline" className="bg-michigan-gold/10">
-                      General
+                      Held
                     </Badge>
                   </div>
                 </CardHeader>
@@ -127,6 +140,18 @@ export default function Elections() {
                       Legislature, Congress, 2 Michigan Supreme Court Justices
                     </p>
                   </div>
+                  <div className="space-y-1">
+                    <h4 className="font-semibold mb-2">Results</h4>
+                    <a
+                      href="https://www.michigan.gov/sos/elections/election-results-and-data"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-michigan-blue hover:underline flex items-center gap-1 text-sm"
+                    >
+                      Official results, Michigan Secretary of State{" "}
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
+                  </div>
                 </CardContent>
               </Card>
 
@@ -139,11 +164,11 @@ export default function Elections() {
                         Special Election – 35th Senate District
                       </CardTitle>
                       <CardDescription className="text-base font-semibold text-foreground">
-                        2026 (Dates TBD)
+                        Primary: February 3, 2026. General: May 5, 2026
                       </CardDescription>
                     </div>
                     <Badge variant="outline" className="bg-red-50">
-                      Special
+                      Held
                     </Badge>
                   </div>
                 </CardHeader>
@@ -151,18 +176,31 @@ export default function Elections() {
                   <div>
                     <h4 className="font-semibold mb-2">About This Election</h4>
                     <p className="text-sm">
-                      Seat vacated by Rep. Kristen McDonald Rivet
+                      Seat vacated by Rep. Kristen McDonald Rivet. Governor
+                      Whitmer called the special primary for February 3, 2026
+                      and the special general election for May 5, 2026. Both
+                      have been held; the winner serves the remainder of the
+                      term ending January 2027.
                     </p>
                   </div>
-                  <div>
-                    <h4 className="font-semibold mb-2">Details & Updates</h4>
+                  <div className="space-y-1">
+                    <h4 className="font-semibold mb-2">Sources & Results</h4>
                     <a
-                      href="https://www.michigan.gov/sos"
+                      href="https://www.michigan.gov/whitmer/news/press-releases/2025/08/29/governor-whitmer-calls-for-special-election-to-fill-vacant-senate-seat"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-michigan-blue hover:underline flex items-center gap-1 text-sm"
                     >
-                      Michigan Secretary of State{" "}
+                      Governor's call for the special election{" "}
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
+                    <a
+                      href="https://www.michigan.gov/sos/elections/election-results-and-data"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-michigan-blue hover:underline flex items-center gap-1 text-sm"
+                    >
+                      Official results, Michigan Secretary of State{" "}
                       <ExternalLink className="h-3 w-3" />
                     </a>
                   </div>

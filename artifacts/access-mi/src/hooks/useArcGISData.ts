@@ -19,13 +19,8 @@ export function useArcGISData(layer: ArcGISLayer, enabled = true) {
   return useQuery({
     queryKey: ["arcgis", layer],
     queryFn: async (): Promise<ArcGISResponse> => {
-      const url = `${import.meta.env.VITE_SUPABASE_URL ?? "https://znahhtdbcgepezrxwnah.supabase.co"}/functions/v1/arcgis-proxy?layer=${layer}`;
-      const response = await fetch(url, {
-        headers: {
-          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
-          apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-        },
-      });
+      const url = `/.netlify/functions/arcgis-proxy?layer=${encodeURIComponent(layer)}`;
+      const response = await fetch(url);
 
       if (!response.ok) {
         throw new Error(`ArcGIS proxy error: ${response.status}`);

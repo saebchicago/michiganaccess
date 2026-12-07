@@ -1,9 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
 import {
-  SUPABASE_URL,
-  SUPABASE_ANON_KEY as SUPABASE_KEY,
-} from "@/integrations/supabase/client";
-import {
   DUAL_ELIGIBLE_EXPOSURE_FALLBACK,
   type DualEligibleCountyEntry,
 } from "@/data/dualEligibleExposureFallback";
@@ -22,12 +18,7 @@ const EXPECTED_COUNTY_COUNT = DUAL_ELIGIBLE_EXPOSURE_FALLBACK.length;
  */
 async function fetchDualEligibleExposure(): Promise<DualEligibleCountyEntry[]> {
   try {
-    const res = await fetch(
-      `${SUPABASE_URL}/functions/v1/dual-eligible-exposure`,
-      {
-        headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
-      },
-    );
+    const res = await fetch("/.netlify/functions/dual-eligible-exposure");
 
     const contentType = res.headers.get("content-type") ?? "";
     const bodyText = await res.text();

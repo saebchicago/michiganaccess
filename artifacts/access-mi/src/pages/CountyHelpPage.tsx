@@ -5,7 +5,7 @@
  * left thinking an unmeasured need was measured and found absent.
  */
 import { Link, useParams } from "react-router-dom";
-import { LifeBuoy, ArrowLeft, Phone } from "lucide-react";
+import { LifeBuoy, ArrowLeft, Phone, Hospital, Landmark } from "lucide-react";
 import Layout from "@/components/layout/Layout";
 import Breadcrumbs from "@/components/layout/Breadcrumbs";
 import NotFound from "./NotFound";
@@ -13,18 +13,28 @@ import { Card, CardContent } from "@/components/ui/card";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { slugToCounty, countyToSlug } from "@/utils/countyUtils";
 import { detectShortages } from "@/lib/countyShortages";
-import ShortageBlock from "@/components/brief/ShortageBlock";
+import ShortageBlock, { ExtLink } from "@/components/brief/ShortageBlock";
+import {
+  facilitiesInCounty,
+  VERIFIED_FACILITY_SOURCE_LABEL,
+} from "@/data/verifiedHealthFacilities";
+import { IntegrityBadge } from "@/components/chna/IntegrityBadge";
+import { countyHelpSeo } from "@/utils/placeSeo";
 
 export default function CountyHelpPage() {
   const { slug } = useParams<{ slug: string }>();
   const county = slug ? slugToCounty(slug) : null;
 
+  // Verified care sites in this county (CMS + HRSA extract). Listed on every
+  // county's page, not only under a primary care shortage, because finding a
+  // local hospital or health center is what most visitors arrive for.
+  const sites = county ? facilitiesInCounty(county) : [];
+  const seo = county ? countyHelpSeo(county, sites) : null;
+
   usePageMeta({
-    title: county
-      ? `Get help in ${county} County, MI | Access Michigan`
-      : "Get help in your county | Access Michigan",
-    description: county
-      ? `Health, housing, food and coverage programs serving ${county} County, Michigan, matched to the shortages measured in this county, with how to apply.`
+    title: seo ? seo.title : "Get help in your county | Access Michigan",
+    description: seo
+      ? seo.description
       : "Programs serving Michigan counties, matched to measured local shortages.",
     path: county ? `/county/${countyToSlug(county)}/help` : undefined,
   });
@@ -109,6 +119,97 @@ export default function CountyHelpPage() {
             </CardContent>
           </Card>
         )}
+
+        <Card>
+          <CardContent className="py-5 space-y-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-sm font-bold text-foreground flex items-center gap-1.5">
+                <Hospital className="h-4 w-4 text-primary" />
+                Hospitals and health centers in {county} County
+              </h2>
+              {sites.length > 0 && (
+                <IntegrityBadge
+                  label="VERIFIED"
+                  source={VERIFIED_FACILITY_SOURCE_LABEL}
+                />
+              )}
+            </div>
+            {sites.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                No CMS-certified hospital or HRSA health center site is located
+                in this county. The nearest sites are in neighboring counties:
+                use <Link to="/find-care" className="text-primary underline">Find Care</Link>{" "}
+                to sort by distance.
+              </p>
+            ) : (
+              <ul className="space-y-2">
+                {sites.map((f) => (
+                  <li key={f.id} className="text-sm">
+                    <span className="font-medium text-foreground">{f.name}</span>
+                    <span className="text-muted-foreground">
+                      {" "}
+                      ({f.type === "fqhc" ? "health center" : "hospital"})
+                    </span>
+                    <span className="block text-xs text-muted-foreground">
+                      {[f.address, f.city].filter(Boolean).join(", ")}
+                      {f.phone && (
+                        <>
+                          {" - "}
+                          <a
+                            href={`tel:${f.phone.replace(/[^0-9+]/g, "")}`}
+                            className="text-primary underline"
+                          >
+                            {f.phone}
+                          </a>
+                        </>
+                      )}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <p className="text-[11px] text-muted-foreground">
+              Sites: {VERIFIED_FACILITY_SOURCE_LABEL}. Call ahead to confirm
+              hours and services.
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="py-5 space-y-2">
+            <h2 className="text-sm font-bold text-foreground flex items-center gap-1.5">
+              <Landmark className="h-4 w-4 text-primary" />
+              {county} County MDHHS office and health department
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              Access Michigan does not hold a verified office-by-office listing,
+              so no office address or phone number is shown here. Use the
+              official channels below, or call 2-1-1 for the office that serves{" "}
+              {county} County.
+            </p>
+            <ul className="list-disc pl-5 text-sm space-y-1">
+              <li>
+                <ExtLink href="https://newmibridges.michigan.gov">
+                  MI Bridges
+                </ExtLink>
+                <span className="text-muted-foreground">
+                  {" "}
+                  - apply for or manage Medicaid, food and cash assistance
+                </span>
+              </li>
+              <li>
+                <ExtLink href="https://www.michigan.gov/mdhhs">
+                  Michigan Department of Health and Human Services
+                </ExtLink>
+                <span className="text-muted-foreground">
+                  {" "}
+                  - official state site for county offices and local health
+                  departments
+                </span>
+              </li>
+            </ul>
+          </CardContent>
+        </Card>
 
         <div className="flex flex-wrap gap-4 text-sm">
           <Link

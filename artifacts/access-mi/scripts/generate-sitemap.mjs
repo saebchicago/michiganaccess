@@ -5,6 +5,7 @@
  *   - Metadata extensions/overrides in src/config/extraRouteMeta.json
  *   - All 83 Michigan county routes (/county/<slug>)
  *   - All 83 brief?county= canonicals (/brief?county=<slug>)
+ *   - Every region in src/data/michigan-regions.ts (/region/<id>)
  *
  * Metadata overrides may explicitly remove a retired route from the sitemap.
  * lastmod is the build date, never hand-typed.
@@ -18,6 +19,8 @@ const projectRoot = path.resolve(here, "..");
 const OUT = path.join(projectRoot, "public/sitemap.xml");
 const ROUTE_META_PATH = path.join(projectRoot, "src/config/routeMeta.ts");
 const EXTRA_META_PATH = path.join(projectRoot, "src/config/extraRouteMeta.json");
+
+const REGIONS_PATH = path.join(projectRoot, "src/data/michigan-regions.ts");
 
 const SITE_URL = "https://accessmi.org";
 const BUILD_DATE = new Date().toISOString().split("T")[0];
@@ -59,6 +62,14 @@ async function loadRoutePaths() {
     else paths.push(entry.path);
   }
   return [...new Set(paths)].filter((routePath) => !excluded.has(routePath));
+}
+
+/** Region ids from MICHIGAN_REGIONS; prerender-meta.mjs writes a file for each. */
+async function loadRegionIds() {
+  const src = await readFile(REGIONS_PATH, "utf8");
+  const ids = [...src.matchAll(/\bid:\s*"([a-z0-9-]+)",\s*name:/g)].map((m) => m[1]);
+  if (ids.length === 0) throw new Error("no region ids parsed from michigan-regions.ts");
+  return ids;
 }
 
 function trailingSlash(loc) {
@@ -116,6 +127,12 @@ async function main() {
     lines.push(url(`/brief?county=${slug}`, { priority: "0.7", changefreq: "monthly", lastmod: BUILD_DATE }));
   }
 
+  const regionIds = await loadRegionIds();
+  lines.push(`  <!-- Region pages (${regionIds.length}) -->`);
+  for (const id of regionIds) {
+    lines.push(url(`/region/${id}`, { priority: "0.7", changefreq: "weekly", lastmod: BUILD_DATE }));
+  }
+
   lines.push("</urlset>");
   const xml = lines.join("\n") + "\n";
   await writeFile(OUT, xml, "utf8");
@@ -124,7 +141,7 @@ async function main() {
   const countyCount = MI_COUNTIES_83.length;
   console.log(
     `✓ [generate-sitemap] wrote ${OUT.split("/").slice(-3).join("/")} ` +
-    `(${staticCount} static + ${countyCount} county + ${countyCount} help + ${countyCount} brief = ${staticCount + countyCount * 3} URLs, lastmod ${BUILD_DATE})`
+    `(${staticCount} static + ${countyCount} county + ${countyCount} help + ${countyCount} brief + ${regionIds.length} region = ${staticCount + countyCount * 3 + regionIds.length} URLs, lastmod ${BUILD_DATE})`
   );
 }
 
