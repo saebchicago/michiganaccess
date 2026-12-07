@@ -170,7 +170,7 @@ export const SOURCES_BY_CATEGORY: Record<SourceCategory, SourceEntry[]> = {
     {
       name: "HUD PIT Count",
       org: "HUD",
-      url: "https://www.hudexchange.info/",
+      url: "https://www.huduser.gov/portal/datasets/ahar.html",
       powers: "Homelessness data",
       frequency: "Annual",
     },
@@ -191,7 +191,7 @@ export const SOURCES_BY_CATEGORY: Record<SourceCategory, SourceEntry[]> = {
     {
       name: "IRS Statistics of Income",
       org: "IRS",
-      url: "https://www.irs.gov/statistics/soi-tax-stats",
+      url: "https://www.irs.gov/statistics/soi-tax-stats-statistics-of-income",
       powers: "ZIP-level income, EITC claims, charitable giving",
       frequency: "Annual (Tax Year 2021)",
     },
@@ -296,7 +296,7 @@ export const SOURCES_BY_CATEGORY: Record<SourceCategory, SourceEntry[]> = {
     {
       name: "EGLE MiLeadSafe",
       org: "EGLE",
-      url: "https://www.michigan.gov/egle/about/featured/mi-lead-safe",
+      url: "https://www.michigan.gov/egle/about/organization/drinking-water-and-environmental-health/community-water-supply/lead-and-copper-rule/dsmi/dsmi-inventories",
       powers: "Lead service line tracking",
       frequency: "Ongoing",
     },
