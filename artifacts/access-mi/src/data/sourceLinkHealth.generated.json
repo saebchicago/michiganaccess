@@ -1,9 +1,9 @@
 {
   "schema": "sourceLinkHealth.v1",
-  "generated_at": "2026-12-09T13:34:42.175Z",
+  "generated_at": "2026-12-16T13:31:49.488Z",
   "checked": 74,
   "dead": 1,
-  "timed_out": 5,
+  "timed_out": 3,
   "redirected": 0,
   "results": [
     {
@@ -292,10 +292,9 @@
     },
     {
       "url": "https://waterservices.usgs.gov/",
-      "status": "timeout",
-      "httpStatus": null,
+      "status": "ok",
+      "httpStatus": 200,
       "finalUrl": null,
-      "error": "This operation was aborted",
       "contexts": [
         "USGS Water Services"
       ]
@@ -329,10 +328,9 @@
     },
     {
       "url": "https://hazards.fema.gov/nri/",
-      "status": "network-error",
-      "httpStatus": null,
-      "finalUrl": null,
-      "error": "fetch failed",
+      "status": "ok",
+      "httpStatus": 200,
+      "finalUrl": "https://www.fema.gov/emergency-managers/practitioners/resilience-analysis-and-planning-tool",
       "contexts": [
         "FEMA NRI"
       ]
@@ -375,9 +373,10 @@
     },
     {
       "url": "https://www.fema.gov/about/openfema/api",
-      "status": "ok",
-      "httpStatus": 200,
+      "status": "timeout",
+      "httpStatus": null,
       "finalUrl": null,
+      "error": "This operation was aborted",
       "contexts": [
         "FEMA OpenFEMA API"
       ]
@@ -474,10 +473,9 @@
     },
     {
       "url": "https://data.cdc.gov/NCHS/VSRR-Provisional-County-Level-Drug-Overdose-Death-C/gb4e-yj24",
-      "status": "timeout",
-      "httpStatus": null,
-      "finalUrl": null,
-      "error": "This operation was aborted",
+      "status": "ok",
+      "httpStatus": 200,
+      "finalUrl": "https://data.cdc.gov/National-Center-for-Health-Statistics/VSRR-Provisional-County-Level-Drug-Overdose-Death-/gb4e-yj24",
       "contexts": [
         "NCHS Vital Statistics Rapid Release"
       ]
