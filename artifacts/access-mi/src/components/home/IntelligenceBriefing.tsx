@@ -289,7 +289,7 @@ export default function IntelligenceBriefing() {
                 href={story.sourceUrl}
                 className="block bg-background px-5 py-2 text-xs text-primary underline"
               >
-                Read the United For ALICE Michigan report
+                Read the source: {story.source}
               </a>
             )}
           </li>
