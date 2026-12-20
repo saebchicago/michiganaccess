@@ -295,12 +295,10 @@ function countyHelpRouteMeta(profile, sites, sourceLabel, offices = [], officesR
             "@type": "GovernmentOffice",
             name: o.name,
             telephone: o.phone,
-            address: {
-              "@type": "PostalAddress",
-              streetAddress: o.address,
-              addressRegion: "MI",
-              addressCountry: "US",
-            },
+            // The directory prints street and city on one line with no
+            // separator, so the address stays plain text, not a split
+            // PostalAddress that would put the city in streetAddress.
+            address: o.address,
             url: o.sourceUrl,
           },
         })),
