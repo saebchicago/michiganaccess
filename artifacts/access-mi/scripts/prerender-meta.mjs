@@ -53,6 +53,19 @@ const facilitiesPath = path.join(
   projectRoot,
   "src/data/verifiedHealthFacilities.json",
 );
+const mdhhsOfficesPath = path.join(
+  projectRoot,
+  "src/data/mdhhs-county-offices.generated.json",
+);
+
+/** County name -> offices, from the MDHHS county office directory. */
+async function loadMdhhsOffices() {
+  const raw = JSON.parse(await readFile(mdhhsOfficesPath, "utf8"));
+  return {
+    byCounty: new Map(Object.entries(raw.counties ?? {})),
+    readOn: String(raw.provenance?.ingested_at ?? "").slice(0, 10),
+  };
+}
 const regionsPath = path.join(projectRoot, "src/data/michigan-regions.ts");
 
 /**
@@ -211,11 +224,12 @@ function plural(n, one, many) {
  * Title, description and care-site phrase for /county/<slug>/help. Mirrors
  * countyHelpSeo() in src/utils/placeSeo.ts (what the page sets after
  * hydration); keep the two in step. The title only names a kind of care site
- * when the verified extract holds one in that county, and it never names an
- * MDHHS office or health department: the repo holds no verified record of
- * either, so the page points to the official channels instead.
+ * when the verified extract holds one in that county, and it never names a
+ * health department: the repo holds no verified record of one. The title
+ * never names an MDHHS office; the description names one only when the MDHHS
+ * county office directory lists one.
  */
-function countyHelpSeo(name, sites) {
+function countyHelpSeo(name, sites, officeCount = 0) {
   const hospitals = sites.filter((f) => f.type === "hospital").length;
   const centers = sites.filter((f) => f.type === "fqhc").length;
   const kinds = [];
@@ -227,17 +241,24 @@ function countyHelpSeo(name, sites) {
   const title = kinds.length
     ? `${name} County, MI local help: ${kinds.join(", ")} and benefits | Access Michigan`
     : `${name} County, MI local help: benefits and assistance programs | Access Michigan`;
-  const description = counts.length
-    ? `${name} County, Michigan local help: ${counts.join(" and ")} with addresses and phone numbers (CMS, HRSA), ` +
-      "assistance programs, and how to reach MDHHS benefits. Call 2-1-1 anytime."
-    : `${name} County, Michigan local help: assistance programs matched to measured local needs, ` +
-      "nearby care options, and how to reach MDHHS benefits. Call 2-1-1 anytime.";
+  const description =
+    officeCount > 0
+      ? counts.length
+        ? `${name} County, Michigan local help: MDHHS office address and phone, ${counts.join(" and ")} with addresses and phone numbers (CMS, HRSA), ` +
+          "and assistance programs. Call 2-1-1 anytime."
+        : `${name} County, Michigan local help: MDHHS office address and phone, ` +
+          "assistance programs matched to measured local needs, and nearby care options. Call 2-1-1 anytime."
+      : counts.length
+        ? `${name} County, Michigan local help: ${counts.join(" and ")} with addresses and phone numbers (CMS, HRSA), ` +
+          "assistance programs, and how to reach MDHHS benefits. Call 2-1-1 anytime."
+        : `${name} County, Michigan local help: assistance programs matched to measured local needs, ` +
+          "nearby care options, and how to reach MDHHS benefits. Call 2-1-1 anytime.";
   return { title, description };
 }
 
-function countyHelpRouteMeta(profile, sites, sourceLabel) {
+function countyHelpRouteMeta(profile, sites, sourceLabel, offices = [], officesReadOn = "") {
   const slug = countyToSlug(profile.name);
-  const { title, description } = countyHelpSeo(profile.name, sites);
+  const { title, description } = countyHelpSeo(profile.name, sites, offices.length);
   const page = {
     "@context": "https://schema.org",
     "@type": "GovernmentService",
@@ -256,9 +277,35 @@ function countyHelpRouteMeta(profile, sites, sourceLabel) {
     },
     url: `${SITE_URL}/county/${slug}/help/`,
   };
+  // MDHHS offices, each row copied from the MDHHS county office directory
+  // with its own directory URL. Listed by Access Michigan, which is an
+  // independent civic site, not MDHHS.
+  const officeList = offices.length
+    ? {
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        name: `MDHHS offices serving ${profile.name} County, Michigan`,
+        description:
+          "Source: MDHHS county office directory. Listed by Access Michigan, an independent civic site, not part of MDHHS.",
+        numberOfItems: offices.length,
+        itemListElement: offices.map((o, i) => ({
+          "@type": "ListItem",
+          position: i + 1,
+          item: {
+            "@type": "GovernmentOffice",
+            name: o.name,
+            telephone: o.phone,
+            // The directory prints street and city on one line with no
+            // separator, so the address stays plain text, not a split
+            // PostalAddress that would put the city in streetAddress.
+            address: o.address,
+            url: o.sourceUrl,
+          },
+        })),
+      }
+    : null;
   // Third-party care sites, each row copied from the verified extract. No
-  // GovernmentOffice / GovernmentOrganization node: the repo holds no
-  // verified MDHHS office or health department record to describe.
+  // health department node: the repo holds no verified record of one.
   const careSites = sites.length
     ? {
         "@context": "https://schema.org",
@@ -295,14 +342,19 @@ function countyHelpRouteMeta(profile, sites, sourceLabel) {
       "CMS-certified hospitals and HRSA health center sites located in the county, " +
       "community resource directory listings for the county, and assistance programs " +
       "labelled with their coverage area. Call 2-1-1 for a live referral at any time.",
-    officeNote:
-      `Looking for the ${profile.name} County MDHHS office or the local health department? ` +
-      "Access Michigan does not hold a verified office-by-office listing, so no office address or phone number is shown here. " +
-      "Apply for or manage Medicaid, food and cash assistance at newmibridges.michigan.gov, " +
-      "find MDHHS at michigan.gov/mdhhs, or call 2-1-1 for the office that serves this county.",
+    officeNote: offices.length
+      ? `MDHHS ${offices.length > 1 ? "offices" : "office"} for ${profile.name} County: ` +
+        offices.map((o) => `${o.name}, ${o.address}, ${o.phone}`).join("; ") +
+        `. From the MDHHS county office directory, read ${officesReadOn}. ` +
+        "Access Michigan is an independent civic site, not part of MDHHS. Call ahead to confirm hours. " +
+        "Apply for or manage Medicaid, food and cash assistance at newmibridges.michigan.gov, or call 2-1-1."
+      : `Looking for the ${profile.name} County MDHHS office? ` +
+        "No office listing is shown for this county. " +
+        "Apply for or manage Medicaid, food and cash assistance at newmibridges.michigan.gov, " +
+        "find MDHHS at michigan.gov/mdhhs, or call 2-1-1 for the office that serves this county.",
     sites,
     sourceLabel,
-    jsonLd: careSites ? [page, careSites] : page,
+    jsonLd: [page, officeList, careSites].filter(Boolean),
   };
 }
 
@@ -842,6 +894,7 @@ async function main() {
   const indexHtml = await readFile(indexPath, "utf8");
   const countyProfiles = await loadCountyProfiles();
   const facilities = await loadFacilitiesByCounty();
+  const mdhhsOffices = await loadMdhhsOffices();
   const regions = await loadRegions();
   const ctx = { ...buildLinkContext(routeMeta, countyProfiles), regions };
 
@@ -884,7 +937,13 @@ async function main() {
     const sites = facilities.byCounty.get(profile.name) ?? [];
     for (const meta of [
       countyRouteMeta(profile),
-      countyHelpRouteMeta(profile, sites, facilities.sourceLabel),
+      countyHelpRouteMeta(
+        profile,
+        sites,
+        facilities.sourceLabel,
+        mdhhsOffices.byCounty.get(profile.name) ?? [],
+        mdhhsOffices.readOn,
+      ),
     ]) {
       const kind = meta.path.endsWith("/help") ? "help" : "county";
       const routeDir = path.join(distDir, meta.path.replace(/^\/+/, ""));

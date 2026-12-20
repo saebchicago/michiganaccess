@@ -1,0 +1,759 @@
+{
+  "provenance": {
+    "source_name": "Michigan Department of Health and Human Services county office directory",
+    "source_url": "https://mdhhs.michigan.gov/CompositeDirPub/",
+    "ingested_at": "2026-12-20T17:27:43.593Z",
+    "ingest_script": "scripts/refresh-mdhhs-county-offices.mjs",
+    "michigan_county_registry": "src/data/census-geographies.ts",
+    "michigan_county_registry_size": 83,
+    "office_count": 96,
+    "value_label": "VERIFIED",
+    "populated": true,
+    "pending_reason": null,
+    "notes": "Addresses and information phone numbers copied as published in each office's directory entry (sourceUrl). Genesee, Macomb and Oakland list their service districts; Wayne lists its service centers. Children's services and administrative units are excluded."
+  },
+  "counties": {
+    "Alcona": [
+      {
+        "name": "Alcona County",
+        "address": "410 E. Main Street Suite 7 & 7A Harrisville, MI 48740",
+        "phone": "989-724-9000",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=1"
+      }
+    ],
+    "Alger": [
+      {
+        "name": "Alger County",
+        "address": "Alger Parks & Recreation Bldg. 413 Maple St. Munsing, MI 49862",
+        "phone": "906-628-7002",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=114"
+      }
+    ],
+    "Allegan": [
+      {
+        "name": "Allegan County",
+        "address": "3255 122nd Avenue Suite 300 Allegan, MI 49010",
+        "phone": "844-464-3447",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=115"
+      }
+    ],
+    "Alpena": [
+      {
+        "name": "Alpena County",
+        "address": "600 Walnut Street Alpena, MI 49707",
+        "phone": "989-354-7200",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=116"
+      }
+    ],
+    "Antrim": [
+      {
+        "name": "Antrim County",
+        "address": "203 E. Cayuga St. PO Box 316 Bellaire, MI 49615",
+        "phone": "231-533-8664",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=117"
+      }
+    ],
+    "Arenac": [
+      {
+        "name": "Arenac County",
+        "address": "3709 Deep River Road Standish, MI 48658",
+        "phone": "989-846-5500",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=118"
+      }
+    ],
+    "Baraga": [
+      {
+        "name": "Baraga County",
+        "address": "108 Main Street P.O. Box 10 Baraga, MI 49908",
+        "phone": "906-275-5050",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=119"
+      }
+    ],
+    "Barry": [
+      {
+        "name": "Barry County",
+        "address": "430 Barfield Drive Hastings, MI 49058",
+        "phone": "269-948-3200",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=120"
+      }
+    ],
+    "Bay": [
+      {
+        "name": "Bay County",
+        "address": "1399 W. Center Rd. Essexville, MI 48732",
+        "phone": "989-895-2100",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=121"
+      }
+    ],
+    "Benzie": [
+      {
+        "name": "Benzie County",
+        "address": "448 Court Place Govt. Ctr. Suite A Beulah, MI 49617",
+        "phone": "231-882-1330",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=122"
+      }
+    ],
+    "Berrien": [
+      {
+        "name": "Berrien County",
+        "address": "401 Eighth Street P.O. Box 1407 Benton Harbor, MI 49023",
+        "phone": "844-464-3447",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=123"
+      }
+    ],
+    "Branch": [
+      {
+        "name": "Branch County",
+        "address": "388 Keith Wilhelm Dr. Coldwater, MI 49036",
+        "phone": "517-279-4200",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=124"
+      }
+    ],
+    "Calhoun": [
+      {
+        "name": "Calhoun County",
+        "address": "190 E. Michigan Ave. PO Box 490 Battle Creek, MI 49016",
+        "phone": "269-966-1284",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=125"
+      }
+    ],
+    "Cass": [
+      {
+        "name": "Cass County",
+        "address": "325 M-62 Cassopolis, MI 49031",
+        "phone": "269-445-0200",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=126"
+      }
+    ],
+    "Charlevoix": [
+      {
+        "name": "Charlevoix County",
+        "address": "2229 Summit Park Dr. Petoskey, MI 49770",
+        "phone": "231-348-1600",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=127"
+      }
+    ],
+    "Cheboygan": [
+      {
+        "name": "Cheboygan County",
+        "address": "827 S. Huron St. Cheboygan, MI 49721",
+        "phone": "231-627-8500",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=128"
+      }
+    ],
+    "Chippewa": [
+      {
+        "name": "Chippewa County",
+        "address": "463 East 3 Mile Rd. Sault Ste. Marie, MI 49783",
+        "phone": "906-635-4100",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=129"
+      }
+    ],
+    "Clare": [
+      {
+        "name": "Clare County",
+        "address": "725 Richard Dr. Harrison, MI 48625",
+        "phone": "989-539-4260",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=130"
+      }
+    ],
+    "Clinton": [
+      {
+        "name": "Clinton County",
+        "address": "105 W. Tolles Road St. Johns, MI 48879",
+        "phone": "989-224-5500",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=131"
+      }
+    ],
+    "Crawford": [
+      {
+        "name": "Crawford County",
+        "address": "2450 S I-75 Business Loop Grayling, MI 49738",
+        "phone": "989-348-7691",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=132"
+      }
+    ],
+    "Delta": [
+      {
+        "name": "Delta County",
+        "address": "305 Ludington Street Escanaba, MI 49829",
+        "phone": "906-786-5394",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=133"
+      }
+    ],
+    "Dickinson": [
+      {
+        "name": "Dickinson County",
+        "address": "1401 Carpenter Avenue Suite A Iron Mountain, MI 49801",
+        "phone": "906-779-4100",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=134"
+      }
+    ],
+    "Eaton": [
+      {
+        "name": "Eaton County",
+        "address": "1050 Independence Blvd. Charlotte, MI 48813",
+        "phone": "517-543-0860",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=135"
+      }
+    ],
+    "Emmet": [
+      {
+        "name": "Emmet County",
+        "address": "2229 Summit Park Drive Petoskey, MI 49770",
+        "phone": "231-348-1600",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=136"
+      }
+    ],
+    "Genesee": [
+      {
+        "name": "Genesee - Union Street District",
+        "address": "125 East Union Street 7th Floor Flint, MI 48501",
+        "phone": "844-464-3447",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=138"
+      },
+      {
+        "name": "Genesee - Clio Road District",
+        "address": "4809 Clio Road Flint, MI 48501",
+        "phone": "844-464-3447",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=139"
+      }
+    ],
+    "Gladwin": [
+      {
+        "name": "Gladwin County",
+        "address": "675 E. Cedar Ave, Ste 2 Gladwin, MI 48624",
+        "phone": "989-426-3300",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=142"
+      }
+    ],
+    "Gogebic": [
+      {
+        "name": "Gogebic County",
+        "address": "301 E. Lead St. Bessemer, MI 49911",
+        "phone": "906-663-6200",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=143"
+      }
+    ],
+    "Grand Traverse": [
+      {
+        "name": "Grand Traverse County",
+        "address": "701 S. Elmwood Ste. 19 Traverse City, MI 49684",
+        "phone": "231-941-3900",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=144"
+      }
+    ],
+    "Gratiot": [
+      {
+        "name": "Gratiot County",
+        "address": "201 Commerce Drive Ithaca, MI 48847",
+        "phone": "989-875-2811",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=145"
+      }
+    ],
+    "Hillsdale": [
+      {
+        "name": "Hillsdale County",
+        "address": "40 Care Drive Hillsdale, MI 49242",
+        "phone": "517-439-2200",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=146"
+      }
+    ],
+    "Houghton": [
+      {
+        "name": "Houghton County",
+        "address": "47420 State Hwy M26, Ste 62 Houghton, MI 49931",
+        "phone": "906-482-0500",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=147"
+      }
+    ],
+    "Huron": [
+      {
+        "name": "Huron County",
+        "address": "1911 Sand Beach Rd. Bad Axe, MI 48413",
+        "phone": "989-269-9201",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=148"
+      }
+    ],
+    "Ingham": [
+      {
+        "name": "Ingham County",
+        "address": "5303 S. Cedar Street Lansing, MI 48911",
+        "phone": "844-464-3447",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=149"
+      }
+    ],
+    "Ionia": [
+      {
+        "name": "Ionia County",
+        "address": "920 E. Lincoln Ionia, MI 48846",
+        "phone": "616-527-5200",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=150"
+      }
+    ],
+    "Iosco": [
+      {
+        "name": "Iosco County",
+        "address": "2145 E. US 23 HWY. East Tawas, MI 48730",
+        "phone": "989-362-0300",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=151"
+      }
+    ],
+    "Iron": [
+      {
+        "name": "Iron County",
+        "address": "851 Riverside Plaza Iron River, MI 49935",
+        "phone": "906-265-9958",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=152"
+      }
+    ],
+    "Isabella": [
+      {
+        "name": "Isabella County",
+        "address": "1919 Parkland Drive Mt. Pleasant, MI 48858",
+        "phone": "989-772-8400",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=153"
+      }
+    ],
+    "Jackson": [
+      {
+        "name": "Jackson County",
+        "address": "301 E. Louis Glick Hwy. Jackson, MI 49201",
+        "phone": "517-780-7400",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=154"
+      }
+    ],
+    "Kalamazoo": [
+      {
+        "name": "Kalamazoo County",
+        "address": "427 E. Alcott Street Kalamazoo, MI 49001",
+        "phone": "269-337-4900",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=155"
+      }
+    ],
+    "Kalkaska": [
+      {
+        "name": "Kalkaska County",
+        "address": "503 North Birch Street Kalkaska, MI 49646",
+        "phone": "231-258-1200",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=156"
+      }
+    ],
+    "Kent": [
+      {
+        "name": "Kent County",
+        "address": "121 Martin Luther King Jr Street, S.E. Suite 200 Grand Rapids, MI 49507",
+        "phone": "616-248-1000",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=157"
+      }
+    ],
+    "Keweenaw": [
+      {
+        "name": "Keweenaw County",
+        "address": "3616 US Highway 41 PO Box 351 Mohawk, MI 49950",
+        "phone": "906-337-3302",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=158"
+      }
+    ],
+    "Lake": [
+      {
+        "name": "Lake County",
+        "address": "5653 S. M-37 Baldwin, MI 49304",
+        "phone": "231-745-8159",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=159"
+      }
+    ],
+    "Lapeer": [
+      {
+        "name": "Lapeer County",
+        "address": "1022 W. Genesee Street Lapeer, MI 48446",
+        "phone": "810-667-0800",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=160"
+      }
+    ],
+    "Leelanau": [
+      {
+        "name": "Leelanau County",
+        "address": "701 S. Elmwood Ste. 19 Traverse City, MI 49684",
+        "phone": "231-941-3900",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=161"
+      }
+    ],
+    "Lenawee": [
+      {
+        "name": "Lenawee County",
+        "address": "1040 S. Winter St. Suite 3013 Adrian, MI 49221",
+        "phone": "(517) 264-6300",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=162"
+      }
+    ],
+    "Livingston": [
+      {
+        "name": "Livingston County",
+        "address": "2300 E. Grand River, Ste. 1 Howell, MI 48843",
+        "phone": "517-548-0200",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=163"
+      }
+    ],
+    "Luce": [
+      {
+        "name": "Luce County",
+        "address": "500 W. McMillan Ave Newberry, MI 49868",
+        "phone": "906-293-5144",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=164"
+      }
+    ],
+    "Mackinac": [
+      {
+        "name": "Mackinac County",
+        "address": "199 Ferry Lane Saint Ignace, MI 49781",
+        "phone": "906-643-9550",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=165"
+      }
+    ],
+    "Macomb": [
+      {
+        "name": "Macomb - Mt. Clemens District",
+        "address": "44777 North Gratiot Ste. A Clinton Township, MI 48036",
+        "phone": "586-469-7700",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=166"
+      },
+      {
+        "name": "Macomb - Warren District",
+        "address": "13041 E 10 Mile Road Warren, MI 48089",
+        "phone": "586-427-0600",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=167"
+      },
+      {
+        "name": "Macomb - Sterling Heights District",
+        "address": "41227 Mound Road Ste. A Sterling Heights, MI 48314",
+        "phone": "(586) 254-1500",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=168"
+      }
+    ],
+    "Manistee": [
+      {
+        "name": "Manistee County",
+        "address": "MDHHS Manistee County 1475 US 31 South, Suite A Manistee, MI 49660",
+        "phone": "231-723-8375",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=170"
+      }
+    ],
+    "Marquette": [
+      {
+        "name": "Marquette County",
+        "address": "Courthouse Annex 234 W. Baraga Ave. Marquette, MI 49855",
+        "phone": "906-228-9691",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=171"
+      }
+    ],
+    "Mason": [
+      {
+        "name": "Mason County",
+        "address": "915 Diana St. Ludington, MI 49431",
+        "phone": "231-845-7391",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=172"
+      }
+    ],
+    "Mecosta": [
+      {
+        "name": "Mecosta County",
+        "address": "800 Water Tower Rd. Big Rapids, MI 49307",
+        "phone": "(231) 796-4300",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=173"
+      }
+    ],
+    "Menominee": [
+      {
+        "name": "Menominee County",
+        "address": "2612 10th Street Menominee, MI 49858",
+        "phone": "906-863-9965",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=174"
+      }
+    ],
+    "Midland": [
+      {
+        "name": "Midland County",
+        "address": "1509 Washington, Ste. A Midland, MI 48640",
+        "phone": "989-835-7040",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=175"
+      }
+    ],
+    "Missaukee": [
+      {
+        "name": "Missaukee County",
+        "address": "10641 W. Watergate Rd. Cadillac, MI 49601",
+        "phone": "231-779-4500",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=176"
+      }
+    ],
+    "Monroe": [
+      {
+        "name": "Monroe County",
+        "address": "903 S. Telegraph, Ste. A Monroe, MI 48161",
+        "phone": "734-243-7200",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=177"
+      }
+    ],
+    "Montcalm": [
+      {
+        "name": "Montcalm County",
+        "address": "P.O. Box 278 609 N. State Stanton, MI 48888",
+        "phone": "989-831-8400",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=178"
+      }
+    ],
+    "Montmorency": [
+      {
+        "name": "Montmorency County",
+        "address": "13210 M-33 Atlanta, MI 49709",
+        "phone": "989-785-4218",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=179"
+      }
+    ],
+    "Muskegon": [
+      {
+        "name": "Muskegon County",
+        "address": "2700 Baker St. P.O. Box 4290 Muskegon Heights, MI 49444",
+        "phone": "231-733-3700",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=180"
+      }
+    ],
+    "Newaygo": [
+      {
+        "name": "Newaygo County",
+        "address": "1018 Newell White Cloud, MI 49349",
+        "phone": "231-689-5500",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=181"
+      }
+    ],
+    "Oakland": [
+      {
+        "name": "Oakland - Pontiac-Woodward District",
+        "address": "51111 Woodward Ave 5th Floor Pontiac, MI 48342",
+        "phone": "844-464-3447",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=183"
+      },
+      {
+        "name": "Oakland - Southfield District",
+        "address": "25620 W. 8 Mile Rd. Southfield, MI 48033",
+        "phone": "844-464-3447",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=184"
+      },
+      {
+        "name": "Oakland - Madison Heights District",
+        "address": "30755 Montpelier Madison Heights, MI 48071",
+        "phone": "844-464-3447",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=185"
+      }
+    ],
+    "Oceana": [
+      {
+        "name": "Oceana County",
+        "address": "4081 W. Polk Road Hart, MI 49420",
+        "phone": "231-873-7251",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=187"
+      }
+    ],
+    "Ogemaw": [
+      {
+        "name": "Ogemaw County",
+        "address": "2049 Fox Run West Branch, MI 48661",
+        "phone": "989-345-5135",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=188"
+      }
+    ],
+    "Ontonagon": [
+      {
+        "name": "Ontonagon County",
+        "address": "408 Copper St. Ste. B Ontonagon, MI 49953",
+        "phone": "906-813-7006",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=189"
+      }
+    ],
+    "Osceola": [
+      {
+        "name": "Osceola County",
+        "address": "800 Water Tower Rd Big Rapids, MI 49307",
+        "phone": "231-796-4300",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=190"
+      }
+    ],
+    "Oscoda": [
+      {
+        "name": "Oscoda County",
+        "address": "200 W. Fifth St. Mio, MI 48647",
+        "phone": "989-826-4000",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=191"
+      }
+    ],
+    "Otsego": [
+      {
+        "name": "Otsego County",
+        "address": "931 S. Otsego Ave Gaylord, MI 49735",
+        "phone": "989-732-1702",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=192"
+      }
+    ],
+    "Ottawa": [
+      {
+        "name": "Ottawa County",
+        "address": "12185 James St., Ste. 200 Holland, MI 49424",
+        "phone": "616-394-7200",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=193"
+      }
+    ],
+    "Presque Isle": [
+      {
+        "name": "Presque Isle County",
+        "address": "164 N. Fourth St. Rogers City, MI 49779",
+        "phone": "989-734-2108",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=194"
+      }
+    ],
+    "Roscommon": [
+      {
+        "name": "Roscommon County",
+        "address": "715 S. Loxley Rd. Houghton Lake, MI 48629",
+        "phone": "989-366-2300",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=195"
+      }
+    ],
+    "Saginaw": [
+      {
+        "name": "Saginaw County",
+        "address": "411 E. Genesee PO Box 5070 Saginaw, MI 48605",
+        "phone": "989-758-1100",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=196"
+      }
+    ],
+    "Sanilac": [
+      {
+        "name": "Sanilac County",
+        "address": "515 S. Sandusky Rd. Sandusky, MI 48471",
+        "phone": "810-648-4420",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=199"
+      }
+    ],
+    "Schoolcraft": [
+      {
+        "name": "Schoolcraft County",
+        "address": "300 Walnut St Manistque, MI 49854",
+        "phone": "906-341-2114",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=200"
+      }
+    ],
+    "Shiawassee": [
+      {
+        "name": "Shiawassee County",
+        "address": "1720 E. Main Street Ste. 1 Owosso, MI 48867",
+        "phone": "989-725-3200",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=201"
+      }
+    ],
+    "St. Clair": [
+      {
+        "name": "St. Clair County",
+        "address": "1430 Military St Suite 4 Port Huron, MI 48060",
+        "phone": "810-966-2000",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=197"
+      }
+    ],
+    "St. Joseph": [
+      {
+        "name": "St. Joseph County",
+        "address": "692 E. Main St. Centreville, MI 49032",
+        "phone": "269-467-1200",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=198"
+      }
+    ],
+    "Tuscola": [
+      {
+        "name": "Tuscola County",
+        "address": "1365 Cleaver Rd. Caro, MI 48723",
+        "phone": "989-673-9100",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=202"
+      }
+    ],
+    "Van Buren": [
+      {
+        "name": "Van Buren County",
+        "address": "57150 C. R. 681 Hartford, MI 49057",
+        "phone": "269-621-2800",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=203"
+      }
+    ],
+    "Washtenaw": [
+      {
+        "name": "Washtenaw County",
+        "address": "22 Center St. Ypsilanti, MI 48198",
+        "phone": "734-481-2000",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=204"
+      }
+    ],
+    "Wayne": [
+      {
+        "name": "Wayne - Conner Service Center",
+        "address": "4733 Conner Detroit, MI 48215",
+        "phone": "313-926-8600",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=206"
+      },
+      {
+        "name": "Wayne - Southwest Service Center",
+        "address": "2524 Clark Street Detroit, MI 48209",
+        "phone": "313-554-8300",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=207"
+      },
+      {
+        "name": "Wayne - Grandmont Service Center",
+        "address": "17455 Grand River Ave Detroit, MI 48227",
+        "phone": "313-493-7801",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=210"
+      },
+      {
+        "name": "Wayne - Gratiot/Seven Mile",
+        "address": "4733 Conner Suite G 7 Detroit, MI 48215",
+        "phone": "313-372-6200",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=211"
+      },
+      {
+        "name": "Wayne - Greenfield/Joy",
+        "address": "8655 Greenfield Detroit, MI 48228",
+        "phone": "313-943-5200",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=212"
+      },
+      {
+        "name": "Wayne - Greydale/Grand River",
+        "address": "27260 Plymouth Rd. Redford, MI 48239",
+        "phone": "734-762-3900",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=213"
+      },
+      {
+        "name": "Wayne - Hamtramck Woody Plaza",
+        "address": "12140 Joseph Campau St. Hamtramck, MI 48212",
+        "phone": "313-892-0180",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=214"
+      },
+      {
+        "name": "Wayne - Inkster Service Center",
+        "address": "26355 Michigan Avenue Inkster, MI 48141",
+        "phone": "313-792-7700",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=215"
+      },
+      {
+        "name": "Wayne - Taylor Service Center",
+        "address": "25637 Ecorse Rd Taylor, MI 48180",
+        "phone": "313-375-2500",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=221"
+      }
+    ],
+    "Wexford": [
+      {
+        "name": "Wexford County",
+        "address": "10641 W. Watergate Rd Cadillac, MI 49601",
+        "phone": "231-779-4500",
+        "sourceUrl": "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=225"
+      }
+    ]
+  }
+}
