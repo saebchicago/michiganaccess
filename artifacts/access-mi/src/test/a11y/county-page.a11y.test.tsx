@@ -21,7 +21,7 @@ vi.mock("@/hooks/useCommunityEvents", () => ({
   useCommunityEvents: () => ({ data: [], isLoading: false, error: null }),
 }));
 vi.mock("@/hooks/useEPAEcho", () => ({
-  useECHOFacilities: () => ({ data: [], isLoading: false, error: null }),
+  useECHOFacilities: () => ({ data: undefined, isLoading: false, isError: false, error: null }),
 }));
 vi.mock("@/hooks/usePageMeta", () => ({
   usePageMeta: () => {},
