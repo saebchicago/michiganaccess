@@ -100,7 +100,7 @@ export default function EnvironmentalMethodology() {
                 Hook: <code className="bg-muted px-1 rounded text-xs">src/hooks/useEPAEcho.ts</code>.
                 Rendered on <code className="bg-muted px-1 rounded text-xs">/county/:slug</code> (EPA Compliance Overview section)
                 and <code className="bg-muted px-1 rounded text-xs">/environment/air</code>.
-                Live REST query to echodata.epa.gov with 12-hour stale time. Returns up to 50 facilities per county.
+                Two-step query to echodata.epa.gov (All Media Programs search, then the first 100 facility rows), cached for 12 hours. County totals, noncompliance (facilities with 1+ quarters in noncompliance, last 3 years) and formal enforcement (last 5 years) come from ECHO's own county summary, so they are not capped by the row limit.
                 Programs tracked: CAA (air), CWA (water discharge), RCRA (hazardous waste), SDWA (drinking water).
                 Violations counted over trailing 12 months. Falls back to "data temporarily unavailable" message if API returns no results.
                 Primary source:{" "}

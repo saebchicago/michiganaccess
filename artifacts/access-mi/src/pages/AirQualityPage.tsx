@@ -60,18 +60,19 @@ export default function AirQualityPage() {
 
   const [selectedCounty, setSelectedCounty] = useState<string | null>(null);
   const {
-    data: facilities,
+    data: echo,
     isLoading,
     isError,
   } = useECHOFacilities(selectedCounty);
 
 
-  const totalFacilities = facilities?.length ?? 0;
-  const withViolations =
-    facilities?.filter((f) => f.violations12mo > 0).length ?? 0;
-  const triReporters = facilities?.filter((f) => f.triReporter).length ?? 0;
-  const totalEnforcement =
-    facilities?.reduce((s, f) => s + f.formalEnfActions3yr, 0) ?? 0;
+  const facilities = echo?.facilities;
+  const summary = echo?.summary;
+  // County-wide counts from ECHO's own summary; "-" when ECHO omits one.
+  const fmt = (n: number | null | undefined) =>
+    n === null || n === undefined ? "-" : n.toLocaleString();
+  const withNoncompliance = summary?.noncompliance3yr ?? null;
+  const withFormalAction = summary?.formalAction5yr ?? null;
 
   return (
     <Layout>
@@ -190,31 +191,31 @@ export default function AirQualityPage() {
 
 
 
-            {facilities && facilities.length > 0 && (
+            {summary && facilities && summary.total > 0 && (
               <div className="space-y-4">
                 {/* Summary */}
                 <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
                   <div className="rounded-lg border border-border p-3 text-center">
                     <p className="text-2xl font-bold text-foreground tabular-nums">
-                      {totalFacilities}
+                      {fmt(summary.total)}
                     </p>
                     <p className="text-[10px] text-muted-foreground">
-                      Regulated Facilities
+                      Active Regulated Facilities
                     </p>
                   </div>
                   <div className="rounded-lg border border-border p-3 text-center">
                     <p
-                      className={`text-2xl font-bold tabular-nums ${withViolations > 0 ? "text-red-600" : "text-foreground"}`}
+                      className={`text-2xl font-bold tabular-nums ${(withNoncompliance ?? 0) > 0 ? "text-red-600" : "text-foreground"}`}
                     >
-                      {withViolations}
+                      {fmt(withNoncompliance)}
                     </p>
                     <p className="text-[10px] text-muted-foreground">
-                      With Violations (12mo)
+                      In Noncompliance (last 3 yrs)
                     </p>
                   </div>
                   <div className="rounded-lg border border-border p-3 text-center">
                     <p className="text-2xl font-bold text-foreground tabular-nums">
-                      {triReporters}
+                      {fmt(summary.tri)}
                     </p>
                     <p className="text-[10px] text-muted-foreground">
                       TRI Reporters
@@ -222,25 +223,30 @@ export default function AirQualityPage() {
                   </div>
                   <div className="rounded-lg border border-border p-3 text-center">
                     <p
-                      className={`text-2xl font-bold tabular-nums ${totalEnforcement > 0 ? "text-amber-600" : "text-foreground"}`}
+                      className={`text-2xl font-bold tabular-nums ${(withFormalAction ?? 0) > 0 ? "text-amber-600" : "text-foreground"}`}
                     >
-                      {totalEnforcement}
+                      {fmt(withFormalAction)}
                     </p>
                     <p className="text-[10px] text-muted-foreground">
-                      Enforcement Actions (3yr)
+                      With Formal Enforcement (last 5 yrs)
                     </p>
                   </div>
                 </div>
 
                 {/* Top violating facilities */}
-                {withViolations > 0 && (
+                {facilities.some((f) => (f.qtrsNoncompliance3yr ?? 0) > 0) && (
                   <div>
                     <p className="text-xs font-semibold text-foreground mb-2">
-                      Facilities with Recent Violations
+                      Facilities with Quarters in Noncompliance (last 3 yrs)
                     </p>
                     <div className="space-y-2">
                       {facilities
-                        .filter((f) => f.violations12mo > 0)
+                        .filter((f) => (f.qtrsNoncompliance3yr ?? 0) > 0)
+                        .sort(
+                          (a, b) =>
+                            (b.qtrsNoncompliance3yr ?? 0) -
+                            (a.qtrsNoncompliance3yr ?? 0),
+                        )
                         .slice(0, 5)
                         .map((f) => (
                           <div
@@ -257,8 +263,7 @@ export default function AirQualityPage() {
                                 </p>
                               </div>
                               <Badge className="text-[10px] bg-red-100 text-red-700 dark:bg-red-950/30 dark:text-red-400">
-                                {f.violations12mo} violation
-                                {f.violations12mo !== 1 ? "s" : ""}
+                                {f.qtrsNoncompliance3yr} of 12 quarters
                               </Badge>
                             </div>
                             <div className="flex flex-wrap gap-1 mt-2">
@@ -287,12 +292,14 @@ export default function AirQualityPage() {
                 )}
 
                 <p className="text-[9px] text-muted-foreground/60">
-                  Source: EPA ECHO Enforcement & Compliance History Online. Data
-                  is live from EPA API.
+                  Source: EPA ECHO Enforcement & Compliance History Online,
+                  active facilities, refreshed at most every 12 hours. Counts
+                  are county-wide; the list draws on the first{" "}
+                  {facilities.length} facilities ECHO returns.
                 </p>
               </div>
             )}
-            {facilities && facilities.length === 0 && selectedCounty && (
+            {summary && summary.total === 0 && selectedCounty && (
               <p className="text-sm text-muted-foreground py-4">
                 No active regulated facilities found for {selectedCounty} County
                 in EPA ECHO. This may indicate an API limitation - check

@@ -12,28 +12,90 @@ export interface ECHOFacility {
   address: string;
   city: string;
   county: string;
-  lat: number;
-  lon: number;
+  lat: number | null;
+  lon: number | null;
   programs: string[];
-  violations12mo: number;
-  formalEnfActions3yr: number;
-  inspections3yr: number;
+  /** Quarters in noncompliance out of the last 12 (3 years). null = not reported. */
+  qtrsNoncompliance3yr: number | null;
+  /** Formal enforcement actions in the last 5 years. null = not reported. */
+  formalActions5yr: number | null;
+  /** Inspections or evaluations in the last 5 years. null = not reported. */
+  inspections5yr: number | null;
   triReporter: boolean;
-  naicsDescription: string;
+  naicsCodes: string;
   source: string;
 }
 
 /**
- * Throws on any transport or upstream failure. It must never return `[]`
- * for a failed request: an empty array is rendered as "0 facilities,
- * 0 violations, 0 enforcement actions", which reads as a verified finding
- * about the county rather than as missing data. Callers surface
- * `isError` as an explicit unavailable state instead.
+ * County-wide counts from ECHO's own summary, so they are never capped at the
+ * number of facility rows returned. null = ECHO did not report that count.
+ */
+export interface ECHOSummary {
+  total: number;
+  caa: number | null;
+  cwa: number | null;
+  rcra: number | null;
+  tri: number | null;
+  noncompliance3yr: number | null;
+  formalAction5yr: number | null;
+}
+
+export interface ECHOCountyResult {
+  summary: ECHOSummary;
+  /** First page of facility rows (up to 100), not the full county list. */
+  facilities: ECHOFacility[];
+}
+
+function toCount(v: unknown): number | null {
+  if (v === null || v === undefined || v === "") return null;
+  const n = Number.parseInt(String(v), 10);
+  return Number.isFinite(n) ? n : null;
+}
+
+function toCoord(v: unknown): number | null {
+  const n = Number.parseFloat(String(v ?? ""));
+  return Number.isFinite(n) && n !== 0 ? n : null;
+}
+
+/** Map one ECHO All Media facility row. Exported for tests. */
+export function mapECHOFacility(
+  f: Record<string, unknown>,
+  county: string,
+): ECHOFacility {
+  const flag = (k: string) => f[k] === "Y";
+  return {
+    id: String(f.RegistryID ?? ""),
+    name: String(f.FacName ?? ""),
+    address: String(f.FacStreet ?? ""),
+    city: String(f.FacCity ?? ""),
+    county,
+    lat: toCoord(f.FacLat),
+    lon: toCoord(f.FacLong),
+    programs: [
+      ...(flag("AIRFlag") ? ["CAA"] : []),
+      ...(flag("NPDESFlag") ? ["CWA"] : []),
+      ...(flag("RCRAFlag") ? ["RCRA"] : []),
+      ...(flag("SDWISFlag") ? ["SDWA"] : []),
+    ],
+    qtrsNoncompliance3yr: toCount(f.FacQtrsWithNC),
+    formalActions5yr: toCount(f.FacFormalActionCount),
+    inspections5yr: toCount(f.FacInspectionCount),
+    triReporter: flag("TRIFlag"),
+    naicsCodes: String(f.FacNAICSCodes ?? ""),
+    source: "EPA ECHO Enforcement and Compliance History Online",
+  };
+}
+
+/**
+ * Throws on any transport or upstream failure, and on a response without a
+ * county total. It must never return an empty result for a failed request:
+ * zeros would read as a verified finding about the county rather than as
+ * missing data. Callers surface `isError` as an explicit unavailable state.
  */
 export async function fetchECHOFacilities(
   county: string,
   state: string = "MI",
-): Promise<ECHOFacility[]> {
+): Promise<ECHOCountyResult> {
   const url =
     `/.netlify/functions/epa-echo-facilities` +
     `?state=${encodeURIComponent(state)}` +
@@ -48,34 +110,31 @@ export async function fetchECHOFacilities(
     throw new Error("EPA ECHO data is unavailable.");
   }
   const data = await res.json();
-  const results = data.Results?.Facilities || [];
-  return results.slice(0, 50).map((f: Record<string, string>) => ({
-    id: f.RegistryID || f.FacilityID || "",
-    name: f.FacilityName ?? "",
-    address: f.LocationAddress ?? "",
-    city: f.CityName ?? "",
-    county,
-    lat: parseFloat(f.Latitude83 || "0"),
-    lon: parseFloat(f.Longitude83 || "0"),
-    programs: [
-      ...(f.AIRFlag === "Y" ? ["CAA"] : []),
-      ...(f.WATERFlag === "Y" ? ["CWA"] : []),
-      ...(f.HAZWASTEFlag === "Y" ? ["RCRA"] : []),
-      ...(f.DWFlag === "Y" ? ["SDWA"] : []),
-    ],
-    violations12mo: parseInt(f.AllViolations || "0"),
-    formalEnfActions3yr: parseInt(f.AllFormalActions || "0"),
-    inspections3yr: parseInt(f.TotalInspections || "0"),
-    triReporter: f.TRIFlag === "Y",
-    naicsDescription: f.NAICSDescription ?? "",
-    source: "EPA ECHO Enforcement & Compliance History",
-  }));
+  const s = data?.summary;
+  const total = toCount(s?.total);
+  if (total === null || !Array.isArray(data?.facilities)) {
+    throw new Error("EPA ECHO data is unavailable.");
+  }
+  return {
+    summary: {
+      total,
+      caa: toCount(s.caa),
+      cwa: toCount(s.cwa),
+      rcra: toCount(s.rcra),
+      tri: toCount(s.tri),
+      noncompliance3yr: toCount(s.noncompliance3yr),
+      formalAction5yr: toCount(s.formalAction5yr),
+    },
+    facilities: data.facilities.map((f: Record<string, unknown>) =>
+      mapECHOFacility(f, county),
+    ),
+  };
 }
 
 export function useECHOFacilities(county: string | null) {
   return useQuery({
-    queryKey: ["echo-facilities", county],
-    queryFn: () => (county ? fetchECHOFacilities(county) : Promise.resolve([])),
+    queryKey: ["echo-facilities-v2", county],
+    queryFn: () => fetchECHOFacilities(county as string),
     enabled: !!county,
     staleTime: 1000 * 60 * 60 * 12,
     retry: 1,

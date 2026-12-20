@@ -233,22 +233,13 @@ export default function CountyPage() {
   )?.[0];
   const triFacilities = getTRIByCounty(county);
   const {
-    data: echoFacilities,
+    data: echoData,
     isLoading: echoLoading,
     isError: echoError,
   } = useECHOFacilities(county);
 
-  const echoTotal = echoFacilities?.length ?? 0;
-  const echoRCRA =
-    echoFacilities?.filter((f) => f.programs.includes("RCRA")).length ?? 0;
-  const echoCWA =
-    echoFacilities?.filter((f) => f.programs.includes("CWA")).length ?? 0;
-  const echoCAA =
-    echoFacilities?.filter((f) => f.programs.includes("CAA")).length ?? 0;
-  const echoSDWA =
-    echoFacilities?.filter((f) => f.programs.includes("SDWA")).length ?? 0;
-  const echoViolations =
-    echoFacilities?.filter((f) => f.violations12mo > 0).length ?? 0;
+  // County-wide counts from ECHO's own summary, not a capped row count.
+  const echoSummary = echoData?.summary;
 
   return (
     <Layout>
@@ -824,20 +815,26 @@ export default function CountyPage() {
                 </p>
               </CardContent>
             </Card>
-          ) : echoFacilities && echoFacilities.length > 0 ? (
+          ) : echoSummary && echoSummary.total > 0 ? (
             <div className="grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-6">
               {[
-                { label: "Regulated Facilities", value: echoTotal },
-                { label: "Hazardous Waste (RCRA)", value: echoRCRA },
-                { label: "Water Discharge (CWA)", value: echoCWA },
-                { label: "Air Emissions (CAA)", value: echoCAA },
-                { label: "Drinking Water (SDWA)", value: echoSDWA },
-                { label: "Violations (12mo)", value: echoViolations },
+                { label: "Active Regulated Facilities", value: echoSummary.total },
+                { label: "Hazardous Waste (RCRA)", value: echoSummary.rcra },
+                { label: "Water Discharge (CWA)", value: echoSummary.cwa },
+                { label: "Air Emissions (CAA)", value: echoSummary.caa },
+                {
+                  label: "In Noncompliance (last 3 yrs)",
+                  value: echoSummary.noncompliance3yr,
+                },
+                {
+                  label: "Formal Enforcement (last 5 yrs)",
+                  value: echoSummary.formalAction5yr,
+                },
               ].map((stat) => (
                 <Card key={stat.label}>
                   <CardContent className="py-4 text-center">
                     <p className="text-2xl font-bold text-foreground">
-                      {stat.value}
+                      {stat.value === null ? "-" : stat.value.toLocaleString()}
                     </p>
                     <p className="text-[10px] text-muted-foreground">
                       {stat.label}
@@ -893,8 +890,9 @@ export default function CountyPage() {
               rel="noopener noreferrer"
               className="text-primary hover:underline"
             >
-              EPA Enforcement and Compliance History Online (ECHO), live query
+              EPA Enforcement and Compliance History Online (ECHO)
             </a>
+            , active facilities, refreshed at most every 12 hours.
           </p>
         </section>
 
