@@ -23,9 +23,15 @@
  *
  * FAIL-CLOSED
  * -----------
- * Nothing is written unless every one of the 83 counties in
- * src/data/census-geographies.ts resolves to at least one office with an
- * address and a phone number. Values are copied as published, never edited.
+ * Nothing is written unless:
+ * - every directory request succeeded (an HTTP error or network failure
+ *   aborts, so a failed retrieval is never read as a closed office);
+ * - every one of the 83 counties in src/data/census-geographies.ts resolves
+ *   to at least one office with an address and a phone number;
+ * - every configured Genesee, Macomb and Oakland district resolves;
+ * - no office in the published file has disappeared. A real closure is
+ *   accepted only with --allow-removals, after checking the directory.
+ * Values are copied as published, never edited.
  *
  * Run:  node scripts/refresh-mdhhs-county-offices.mjs           (dry run)
  *       node scripts/refresh-mdhhs-county-offices.mjs --apply   (write)
@@ -42,6 +48,7 @@ const registryPath = path.join(projectRoot, "src/data/census-geographies.ts");
 const outPath = path.join(projectRoot, "src/data/mdhhs-county-offices.generated.json");
 
 const APPLY = process.argv.includes("--apply");
+const ALLOW_REMOVALS = process.argv.includes("--allow-removals");
 const DIRECTORY = "https://mdhhs.michigan.gov/CompositeDirPub/VignetteView.aspx?id=";
 const ID_RANGE = [1, 320];
 const DELAY_MS = 250;
@@ -101,15 +108,22 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function fetchAll() {
   const entries = [];
+  const failures = [];
   for (let id = ID_RANGE[0]; id <= ID_RANGE[1]; id++) {
-    const res = await fetch(DIRECTORY + id, { headers: { "User-Agent": "AccessMichigan-data-refresh" } });
-    if (res.ok) {
-      const parsed = parseEntry(toText(await res.text()));
-      if (parsed) entries.push({ ...parsed, sourceUrl: DIRECTORY + id });
+    try {
+      const res = await fetch(DIRECTORY + id, { headers: { "User-Agent": "AccessMichigan-data-refresh" } });
+      if (!res.ok) {
+        failures.push(`id=${id} HTTP ${res.status}`);
+      } else {
+        const parsed = parseEntry(toText(await res.text()));
+        if (parsed) entries.push({ ...parsed, sourceUrl: DIRECTORY + id });
+      }
+    } catch (err) {
+      failures.push(`id=${id} ${err.message}`);
     }
     await sleep(DELAY_MS);
   }
-  return entries;
+  return { entries, failures };
 }
 
 export function selectOffices(entries, counties) {
@@ -118,9 +132,9 @@ export function selectOffices(entries, counties) {
   for (const county of counties) {
     let picked;
     if (DISTRICT_COUNTIES[county]) {
-      picked = DISTRICT_COUNTIES[county]
-        .map((re) => entries.find((e) => re.test(e.name)))
-        .filter(Boolean);
+      const found = DISTRICT_COUNTIES[county].map((re) => entries.find((e) => re.test(e.name)));
+      // Every configured district must resolve, or the county is incomplete.
+      picked = found.every((e) => e && e.address && e.phone) ? found : [];
     } else if (county === "Wayne") {
       picked = entries.filter(
         (e) => /^Wayne - /.test(e.name) && !/CFS|Administration/.test(e.name),
@@ -136,13 +150,40 @@ export function selectOffices(entries, counties) {
   return { offices: out, missing };
 }
 
+/** Offices in the published file that the new read no longer lists. */
+export function removedOffices(previous, offices) {
+  const removed = [];
+  for (const [county, list] of Object.entries(previous ?? {})) {
+    const now = new Set((offices[county] ?? []).map((o) => o.sourceUrl));
+    for (const o of list) if (!now.has(o.sourceUrl)) removed.push(`${county}: ${o.name}`);
+  }
+  return removed;
+}
+
+function publishedCounties() {
+  try {
+    return JSON.parse(readFileSync(outPath, "utf8")).counties;
+  } catch {
+    return null;
+  }
+}
+
 async function main() {
   const counties = registryCounties();
   if (counties.length !== 83) throw new Error(`registry lists ${counties.length} counties, expected 83`);
-  const entries = await fetchAll();
+  const { entries, failures } = await fetchAll();
+  if (failures.length) {
+    console.error(`[mdhhs-offices] FAIL: ${failures.length} directory request(s) failed (${failures.slice(0, 5).join("; ")}). Nothing written.`);
+    process.exit(1);
+  }
   const { offices, missing } = selectOffices(entries, counties);
   if (missing.length) {
-    console.error(`[mdhhs-offices] FAIL: no office with address and phone for ${missing.join(", ")}. Nothing written.`);
+    console.error(`[mdhhs-offices] FAIL: incomplete or missing offices for ${missing.join(", ")}. Nothing written.`);
+    process.exit(1);
+  }
+  const removed = removedOffices(publishedCounties(), offices);
+  if (removed.length && !ALLOW_REMOVALS) {
+    console.error(`[mdhhs-offices] FAIL: ${removed.length} published office(s) not found: ${removed.join("; ")}. Confirm each closure in the directory, then rerun with --allow-removals. Nothing written.`);
     process.exit(1);
   }
   const total = Object.values(offices).reduce((n, list) => n + list.length, 0);
