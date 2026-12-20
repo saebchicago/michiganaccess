@@ -361,6 +361,21 @@ export const DATA_FRESHNESS_SOURCES: DataSource[] = [
     vintageStatus: "current",
   }),
   entry({
+    // Added 2026-12-20 under a named exception. Refreshed by
+    // scripts/refresh-mdhhs-county-offices.mjs, which writes nothing unless
+    // all 83 counties resolve to an office with an address and phone.
+    id: "mdhhs-county-offices",
+    name: "MDHHS County Office Directory",
+    category: "Social",
+    url: "https://mdhhs.michigan.gov/CompositeDirPub/",
+    generatedFrom: "mdhhs-county-offices.generated.json",
+    updateFrequency: "Quarterly",
+    currentVersion: "MDHHS county office directory, read December 2026",
+    nextExpectedUpdate: "2027-03-31",
+    isLive: false,
+    vintageStatus: "current",
+  }),
+  entry({
     // Added 2026-09-02 (tranche 2): provisional county overdose counts.
     // The period is read from the data at ingest time and recorded in
     // provenance.period_ending; this string names the series, not a month.

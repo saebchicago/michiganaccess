@@ -19,6 +19,11 @@ import {
   VERIFIED_FACILITY_SOURCE_LABEL,
 } from "@/data/verifiedHealthFacilities";
 import { IntegrityBadge } from "@/components/chna/IntegrityBadge";
+import {
+  mdhhsOfficesForCounty,
+  MDHHS_OFFICES_READ_ON,
+  MDHHS_OFFICES_SOURCE_LABEL,
+} from "@/data/mdhhsCountyOffices";
 import { countyHelpSeo } from "@/utils/placeSeo";
 
 export default function CountyHelpPage() {
@@ -29,7 +34,8 @@ export default function CountyHelpPage() {
   // county's page, not only under a primary care shortage, because finding a
   // local hospital or health center is what most visitors arrive for.
   const sites = county ? facilitiesInCounty(county) : [];
-  const seo = county ? countyHelpSeo(county, sites) : null;
+  const offices = county ? mdhhsOfficesForCounty(county) : [];
+  const seo = county ? countyHelpSeo(county, sites, offices.length) : null;
 
   usePageMeta({
     title: seo ? seo.title : "Get help in your county | Access Michigan",
@@ -179,13 +185,39 @@ export default function CountyHelpPage() {
           <CardContent className="py-5 space-y-2">
             <h2 className="text-sm font-bold text-foreground flex items-center gap-1.5">
               <Landmark className="h-4 w-4 text-primary" />
-              {county} County MDHHS office and health department
+              MDHHS {offices.length > 1 ? "offices" : "office"} for {county} County
             </h2>
-            <p className="text-sm text-muted-foreground">
-              Access Michigan does not hold a verified office-by-office listing,
-              so no office address or phone number is shown here. Use the
-              official channels below, or call 2-1-1 for the office that serves{" "}
-              {county} County.
+            {offices.length > 0 ? (
+              <ul className="space-y-3 text-sm">
+                {offices.map((o) => (
+                  <li key={o.sourceUrl}>
+                    {o.name !== `${county} County` && (
+                      <p className="font-medium text-foreground">{o.name}</p>
+                    )}
+                    <p className="text-foreground">{o.address}</p>
+                    <p className="flex flex-wrap items-center gap-x-3">
+                      <a
+                        href={`tel:${o.phone.replace(/[^\d]/g, "")}`}
+                        className="inline-flex items-center gap-1 text-primary underline"
+                      >
+                        <Phone className="h-3.5 w-3.5" aria-hidden="true" />
+                        {o.phone}
+                      </a>
+                      <ExtLink href={o.sourceUrl}>State directory entry</ExtLink>
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                No office listing for {county} County. Call 2-1-1 for the
+                office that serves this county.
+              </p>
+            )}
+            <p className="text-[11px] text-muted-foreground">
+              From the {MDHHS_OFFICES_SOURCE_LABEL}, read {MDHHS_OFFICES_READ_ON}.
+              Access Michigan is an independent civic site, not part of MDHHS.
+              Call ahead to confirm hours.
             </p>
             <ul className="list-disc pl-5 text-sm space-y-1">
               <li>

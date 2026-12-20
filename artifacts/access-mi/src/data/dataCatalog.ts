@@ -459,6 +459,24 @@ export const DATA_CATALOG: CatalogEntry[] = [
       "State social determinants of health strategy, regional hubs, and equity indicator definitions.",
     poweredSurfaces: ["/health-equity-atlas", "/methodology"],
   },
+  {
+    // Named exception 2026-12-20 (owner: "exception: MDHHS offices").
+    id: "mdhhs-county-offices",
+    name: "MDHHS County Office Directory",
+    kind: "ingested",
+    registryFeed: "MDHHS Health Data",
+    publisherOrg: "MDHHS",
+    domain: "Social",
+    geography: "County",
+    access: "static",
+    cadence: "Varies",
+    sourceUrl: "https://mdhhs.michigan.gov/CompositeDirPub/",
+    urlNote:
+      "MDHHS publishes its county office directory on the mdhhs.michigan.gov host, part of the same MDHHS web estate the registry entry points at.",
+    description:
+      "Address and information phone number for each county's MDHHS office, copied as published in the state directory. Genesee, Macomb and Oakland list service districts; Wayne lists service centers. Each office links to its own directory entry.",
+    poweredSurfaces: ["/county/:slug/help"],
+  },
 
   // ── Environment ─────────────────────────────────────────────────────
   {

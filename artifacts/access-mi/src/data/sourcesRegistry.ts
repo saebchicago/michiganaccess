@@ -283,7 +283,7 @@ export const SOURCES_BY_CATEGORY: Record<SourceCategory, SourceEntry[]> = {
       name: "MDHHS Health Data",
       org: "MDHHS",
       url: "https://www.michigan.gov/mdhhs",
-      powers: "Vital records, Medicaid, SDOH",
+      powers: "Vital records, Medicaid, SDOH, county office directory",
       frequency: "Varies",
     },
     {

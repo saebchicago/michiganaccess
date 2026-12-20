@@ -169,8 +169,9 @@ export const MONITORED_API_FEEDS_COUNT = 4;
  * SDOH bundle, and MDE county K-12 indicators ingested.
  * 20 -> 22 on 2026-09-02 (tranche 2): CDC/ATSDR SVI county and NCHS
  * provisional county overdose counts ingested.
+ * 24 -> 25 on 2026-12-20: MDHHS county office directory ingested.
  */
-export const FRESHNESS_TRACKED_COUNT = 24;
+export const FRESHNESS_TRACKED_COUNT = 25;
 
 /**
  * Number of sources with live endpoint health checks on the /status page.
