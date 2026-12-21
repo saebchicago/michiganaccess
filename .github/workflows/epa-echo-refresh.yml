@@ -1,0 +1,106 @@
+name: Refresh EPA ECHO county snapshot
+
+# Rolling EPA ECHO snapshot for Michigan's 83 counties.
+# ECHO throttles shared cloud IPs (most calls got HTTP 429 from a GitHub
+# runner on 2026-12-21), so the site serves this snapshot instead of calling
+# ECHO per page view. Each daily run refreshes the ~20 counties with missing
+# or oldest data and keeps every other county's previous record. Each county
+# carries its own fetch date. A run that refreshes nothing writes nothing.
+#
+# On a pull request that changes the script or this workflow, it runs one
+# batch into a temporary file and uploads it as an artifact. Nothing is
+# committed then.
+
+on:
+  schedule:
+    - cron: "41 10 * * *" # daily at 10:41 UTC
+  workflow_dispatch: {}
+  pull_request:
+    paths:
+      - artifacts/access-mi/scripts/refresh-epa-echo.mjs
+      - .github/workflows/epa-echo-refresh.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: epa-echo-refresh
+  cancel-in-progress: true
+
+jobs:
+  refresh-epa-echo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          run_install: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Fetch ECHO snapshot (pull request, not committed)
+        if: github.event_name == 'pull_request'
+        working-directory: artifacts/access-mi
+        run: node scripts/refresh-epa-echo.mjs --out="$RUNNER_TEMP/epa-echo-county.generated.json"
+
+      - name: Upload snapshot for review
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: epa-echo-county-snapshot
+          path: ${{ runner.temp }}/epa-echo-county.generated.json
+
+      - name: Install dependencies
+        if: github.event_name != 'pull_request'
+        run: pnpm install --frozen-lockfile
+
+      - name: Refresh ECHO county snapshot
+        if: github.event_name != 'pull_request'
+        working-directory: artifacts/access-mi
+        run: node scripts/refresh-epa-echo.mjs
+
+      - name: Regenerate provenance index
+        if: github.event_name != 'pull_request'
+        working-directory: artifacts/access-mi
+        run: node scripts/generate-provenance-index.mjs
+
+      - name: Validate generated-data contracts
+        if: github.event_name != 'pull_request'
+        working-directory: artifacts/access-mi
+        run: |
+          set -euo pipefail
+          node scripts/check-dataset-labels.mjs
+          node scripts/check-plausibility.mjs
+          node scripts/check-data-freshness.mjs
+
+      - name: Typecheck and unit tests
+        if: github.event_name != 'pull_request'
+        run: |
+          set -euo pipefail
+          pnpm typecheck
+          pnpm --filter @workspace/access-mi check:tests
+
+      - name: Commit refreshed snapshot only when changed
+        if: github.event_name != 'pull_request'
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- \
+            artifacts/access-mi/src/data/epa-echo-county.generated.json \
+            artifacts/access-mi/src/data/provenance-index.generated.json; then
+            echo "ECHO snapshot is unchanged; nothing to commit."
+            exit 0
+          fi
+          git config user.name "epa-echo-refresh-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add \
+            artifacts/access-mi/src/data/epa-echo-county.generated.json \
+            artifacts/access-mi/src/data/provenance-index.generated.json
+          git commit -m "data: refresh EPA ECHO county snapshot"
+          git push
