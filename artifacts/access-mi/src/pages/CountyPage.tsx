@@ -847,8 +847,9 @@ export default function CountyPage() {
             <Card>
               <CardContent className="py-4">
                 <p className="text-sm text-muted-foreground">
-                  EPA ECHO live data is temporarily unavailable, so no facility
-                  or violation counts are shown for {county} County. View
+                  EPA ECHO counts for {county} County are not in our snapshot
+                  yet; counties are added and refreshed on a rolling basis, so
+                  no facility or violation counts are shown here. View
                   enforcement data directly at{" "}
                   <a
                     href="https://echo.epa.gov/"
@@ -892,7 +893,7 @@ export default function CountyPage() {
             >
               EPA Enforcement and Compliance History Online (ECHO)
             </a>
-            , active facilities, refreshed monthly{echoData ? `, snapshot of ${new Date(echoData.asOf).toLocaleDateString("en-US", { month: "long", year: "numeric" })}` : ""}.
+            , active facilities{echoData ? `, fetched ${new Date(echoData.asOf).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}` : ""}. Counties refresh on a rolling basis.
           </p>
         </section>
 
