@@ -2,14 +2,850 @@
   "provenance": {
     "source_name": "EPA Enforcement and Compliance History Online (ECHO), All Media Programs facility search",
     "source_url": "https://echo.epa.gov/tools/web-services",
-    "ingested_at": null,
+    "ingested_at": "2026-12-21T03:37:14.442Z",
     "ingest_script": "scripts/refresh-epa-echo.mjs",
     "michigan_county_registry": "src/data/census-geographies.ts",
     "michigan_county_registry_size": 83,
-    "value_label": "PENDING",
-    "populated": false,
-    "pending_reason": "Awaiting the first successful run of .github/workflows/epa-echo-refresh.yml. Until then the site shows ECHO data as unavailable.",
-    "notes": "Active facilities only. Counts are ECHO's county-wide summary."
+    "counties_covered": 8,
+    "value_label": "VERIFIED",
+    "populated": true,
+    "pending_reason": "75 counties not yet fetched; they show as unavailable until a run reaches them.",
+    "notes": "Active facilities only. Counts are ECHO's county-wide summary: noncompliance = facilities with 1+ quarters in noncompliance in the last 12 quarters (3 years); formal enforcement = facilities with a formal action in the last 5 years. The facility list is drawn from the first rows ECHO returns (rowsSampled), not every facility. Each county records its own fetchedAt."
   },
-  "counties": {}
+  "counties": {
+    "Alcona": {
+      "summary": {
+        "total": 41,
+        "caa": 9,
+        "cwa": 4,
+        "rcra": 23,
+        "tri": 0,
+        "noncompliance3yr": 6,
+        "formalAction5yr": 0
+      },
+      "rowsSampled": 41,
+      "noncompliant": [
+        {
+          "id": "110071710527",
+          "name": "NATIONAL ENERGY OF LINCOLN",
+          "address": "509 W STATE ST",
+          "city": "LINCOLN",
+          "programs": [],
+          "qtrsNoncompliance3yr": 11,
+          "formalActions5yr": 0,
+          "triReporter": false
+        },
+        {
+          "id": "110009910766",
+          "name": "HARRISVILLE WWSL",
+          "address": "CLARK RD",
+          "city": "HARRISVILLE",
+          "programs": [],
+          "qtrsNoncompliance3yr": 10,
+          "formalActions5yr": 0,
+          "triReporter": false
+        },
+        {
+          "id": "110013088256",
+          "name": "JAMIESON NURSING HOME",
+          "address": "",
+          "city": "",
+          "programs": [
+            "SDWA"
+          ],
+          "qtrsNoncompliance3yr": 5,
+          "formalActions5yr": 0,
+          "triReporter": false
+        },
+        {
+          "id": "110013115734",
+          "name": "LINCOLN MANOR",
+          "address": "",
+          "city": "",
+          "programs": [
+            "SDWA"
+          ],
+          "qtrsNoncompliance3yr": 4,
+          "formalActions5yr": 0,
+          "triReporter": false
+        },
+        {
+          "id": "110013088425",
+          "name": "LINCOLN HAVEN NURSING & REHABILITATION",
+          "address": "",
+          "city": "",
+          "programs": [
+            "SDWA"
+          ],
+          "qtrsNoncompliance3yr": 3,
+          "formalActions5yr": 0,
+          "triReporter": false
+        },
+        {
+          "id": "110013118438",
+          "name": "CITY OF HARRISVILLE",
+          "address": "",
+          "city": "HARRISVILLE",
+          "programs": [
+            "SDWA"
+          ],
+          "qtrsNoncompliance3yr": 2,
+          "formalActions5yr": 0,
+          "triReporter": false
+        }
+      ],
+      "fetchedAt": "2026-12-21T03:37:14.442Z"
+    },
+    "Alger": {
+      "summary": {
+        "total": 54,
+        "caa": 6,
+        "cwa": 5,
+        "rcra": 35,
+        "tri": 1,
+        "noncompliance3yr": 7,
+        "formalAction5yr": 2
+      },
+      "rowsSampled": 54,
+      "noncompliant": [
+        {
+          "id": "110002152802",
+          "name": "LAKE STATES WOOD PRESERVING",
+          "address": "HWY M28 E",
+          "city": "MUNISING",
+          "programs": [],
+          "qtrsNoncompliance3yr": 12,
+          "formalActions5yr": 0,
+          "triReporter": false
+        },
+        {
+          "id": "110006741026",
+          "name": "MUNISING WWTP",
+          "address": "530 E MUNISING AVE",
+          "city": "MUNISING",
+          "programs": [],
+          "qtrsNoncompliance3yr": 12,
+          "formalActions5yr": 0,
+          "triReporter": false
+        },
+        {
+          "id": "110000412447",
+          "name": "NEENAH PAPER MICHIGAN INC",
+          "address": "501 EAST MUNISING AVENUE",
+          "city": "MUNISING",
+          "programs": [],
+          "qtrsNoncompliance3yr": 12,
+          "formalActions5yr": 0,
+          "triReporter": false
+        },
+        {
+          "id": "110013113718",
+          "name": "MATHIAS TOWNSHIP-TREATMENT PLANT",
+          "address": "PO BOX 132",
+          "city": "TRENARY",
+          "programs": [
+            "SDWA"
+          ],
+          "qtrsNoncompliance3yr": 11,
+          "formalActions5yr": 0,
+          "triReporter": false
+        },
+        {
+          "id": "110013128418",
+          "name": "CHATHAM",
+          "address": "",
+          "city": "CHATHAM",
+          "programs": [
+            "SDWA"
+          ],
+          "qtrsNoncompliance3yr": 9,
+          "formalActions5yr": 2,
+          "triReporter": false
+        },
+        {
+          "id": "110013111943",
+          "name": "MUNISING INDUSTRIAL PARK",
+          "address": "",
+          "city": "",
+          "programs": [
+            "SDWA"
+          ],
+          "qtrsNoncompliance3yr": 2,
+          "formalActions5yr": 0,
+          "triReporter": false
+        },
+        {
+          "id": "110042281919",
+          "name": "TIMBER PRODUCTS",
+          "address": "E11256 M 28",
+          "city": "MUNISING",
+          "programs": [],
+          "qtrsNoncompliance3yr": 2,
+          "formalActions5yr": 1,
+          "triReporter": false
+        }
+      ],
+      "fetchedAt": "2026-12-21T03:37:14.442Z"
+    },
+    "Allegan": {
+      "summary": {
+        "total": 435,
+        "caa": 53,
+        "cwa": 102,
+        "rcra": 288,
+        "tri": 19,
+        "noncompliance3yr": 93,
+        "formalAction5yr": 15
+      },
+      "rowsSampled": 100,
+      "noncompliant": [
+        {
+          "id": "110000749691",
+          "name": "A1 DISPOSAL CORP",
+          "address": "400 BROAD ST",
+          "city": "PLAINWELL",
+          "programs": [],
+          "qtrsNoncompliance3yr": 12,
+          "formalActions5yr": 0,
+          "triReporter": false
+        },
+        {
+          "id": "110022920259",
+          "name": "BAY VALLEY FOODS, LLC",
+          "address": "652 W ELM ST",
+          "city": "WAYLAND",
+          "programs": [],
+          "qtrsNoncompliance3yr": 12,
+          "formalActions5yr": 0,
+          "triReporter": false
+        },
+        {
+          "id": "110003577344",
+          "name": "C. STODDARD & SONS INC",
+          "address": "3456 12TH ST",
+          "city": "WAYLAND",
+          "programs": [],
+          "qtrsNoncompliance3yr": 12,
+          "formalActions5yr": 0,
+          "triReporter": false
+        },
+        {
+          "id": "110022306887",
+          "name": "CHALLENGE MFG-HOLLAND",
+          "address": "1401 S WASHINGTON AVE",
+          "city": "HOLLAND",
+          "programs": [],
+          "qtrsNoncompliance3yr": 12,
+          "formalActions5yr": 0,
+          "triReporter": false
+        },
+        {
+          "id": "110043488678",
+          "name": "CONTRACT FINISHERS INC-CAFO",
+          "address": "3675 58TH ST.",
+          "city": "HOLLAND",
+          "programs": [],
+          "qtrsNoncompliance3yr": 12,
+          "formalActions5yr": 0,
+          "triReporter": false
+        },
+        {
+          "id": "110044816820",
+          "name": "ALLEGAN WASTE TREATMENT PLANT",
+          "address": "100 PARK AVE",
+          "city": "ALLEGAN",
+          "programs": [],
+          "qtrsNoncompliance3yr": 10,
+          "formalActions5yr": 0,
+          "triReporter": false
+        },
+        {
+          "id": "110009909411",
+          "name": "ALLEGAN WWTP",
+          "address": "350 NORTH STREET",
+          "city": "ALLEGAN",
+          "programs": [],
+          "qtrsNoncompliance3yr": 10,
+          "formalActions5yr": 0,
+          "triReporter": false
+        },
+        {
+          "id": "110069473000",
+          "name": "ALLEGAN CDC MS4",
+          "address": "113 CHESTNUT STREET",
+          "city": "ALLEGAN",
+          "programs": [],
+          "qtrsNoncompliance3yr": 8,
+          "formalActions5yr": 0,
+          "triReporter": false
+        },
+        {
+          "id": "110069474982",
+          "name": "ALLEGAN CRC MS4",
+          "address": "1308 LINCOLN ROAD",
+          "city": "ALLEGAN",
+          "programs": [],
+          "qtrsNoncompliance3yr": 8,
+          "formalActions5yr": 0,
+          "triReporter": false
+        },
+        {
+          "id": "110070145635",
+          "name": "CITY OF ALLEGAN REGENT THEATER",
+          "address": "231 TROWBRIDGE ST",
+          "city": "ALLEGAN",
+          "programs": [],
+          "qtrsNoncompliance3yr": 7,
+          "formalActions5yr": 0,
+          "triReporter": false
+        }
+      ],
+      "fetchedAt": "2026-12-21T03:37:14.442Z"
+    },
+    "Alpena": {
+      "summary": {
+        "total": 136,
+        "caa": 25,
+        "cwa": 13,
+        "rcra": 107,
+        "tri": 2,
+        "noncompliance3yr": 9,
+        "formalAction5yr": 2
+      },
+      "rowsSampled": 100,
+      "noncompliant": [
+        {
+          "id": "110003578815",
+          "name": "BESSER COMPANY",
+          "address": "801 JOHNSON ST",
+          "city": "ALPENA",
+          "programs": [],
+          "qtrsNoncompliance3yr": 12,
+          "formalActions5yr": 0,
+          "triReporter": false
+        },
+        {
+          "id": "110000412170",
+          "name": "DECORATIVE PANELS INTERNATIONAL, INC.",
+          "address": "416  FORD AVE.",
+          "city": "ALPENA",
+          "programs": [],
+          "qtrsNoncompliance3yr": 12,
+          "formalActions5yr": 2,
+          "triReporter": false
+        },
+        {
+          "id": "110022460512",
+          "name": "GREAT LAKES MARITIME CENTER",
+          "address": "500 WEST FLETCHER STREET",
+          "city": "ALPENA",
+          "programs": [],
+          "qtrsNoncompliance3yr": 12,
+          "formalActions5yr": 0,
+          "triReporter": false
+        },
+        {
+          "id": "110015742605",
+          "name": "HOLCIM USA INC - LAFARGE ALPENA PLANT",
+          "address": "1435 FORD AVE",
+          "city": "ALPENA",
+          "programs": [],
+          "qtrsNoncompliance3yr": 12,
+          "formalActions5yr": 0,
+          "triReporter": false
+        },
+        {
+          "id": "110070383539",
+          "name": "LEES AUTO PARTS-ALPENA",
+          "address": "5221 US 23 NORTH",
+          "city": "ALPENA",
+          "programs": [],
+          "qtrsNoncompliance3yr": 11,
+          "formalActions5yr": 0,
+          "triReporter": false
+        },
+        {
+          "id": "110071322354",
+          "name": "CHEBOYGAN CEMENT-ALPENA BP",
+          "address": "400 COMMERCE DRIVE",
+          "city": "ALPENA",
+          "programs": [],
+          "qtrsNoncompliance3yr": 6,
+          "formalActions5yr": 0,
+          "triReporter": false
+        },
+        {
+          "id": "110009909304",
+          "name": "ALPENA WWTP",
+          "address": "210 HARBOR DR",
+          "city": "ALPENA",
+          "programs": [],
+          "qtrsNoncompliance3yr": 3,
+          "formalActions5yr": 0,
+          "triReporter": false
+        },
+        {
+          "id": "110012973719",
+          "name": "LAKESHORE ESTATES MHP",
+          "address": "",
+          "city": "",
+          "programs": [
+            "SDWA"
+          ],
+          "qtrsNoncompliance3yr": 1,
+          "formalActions5yr": 0,
+          "triReporter": false
+        }
+      ],
+      "fetchedAt": "2026-12-21T03:37:14.442Z"
+    },
+    "Antrim": {
+      "summary": {
+        "total": 101,
+        "caa": 39,
+        "cwa": 11,
+        "rcra": 44,
+        "tri": 2,
+        "noncompliance3yr": 12,
+        "formalAction5yr": 2
+      },
+      "rowsSampled": 100,
+      "noncompliant": [
+        {
+          "id": "110006743097",
+          "name": "ELK RAPIDS WWTP",
+          "address": "8228 HERMAN RD",
+          "city": "ELK RAPIDS",
+          "programs": [],
+          "qtrsNoncompliance3yr": 12,
+          "formalActions5yr": 0,
+          "triReporter": false
+        },
+        {
+          "id": "110071323808",
+          "name": "LUHRS LANDING MARINA",
+          "address": "13707 TORCH RIVER ROAD",
+          "city": "RAPID CITY",
+          "programs": [],
+          "qtrsNoncompliance3yr": 12,
+          "formalActions5yr": 0,
+          "triReporter": false
+        },
+        {
+          "id": "110006740198",
+          "name": "BELLAIRE WWTP",
+          "address": "505 S COURT ST",
+          "city": "BELLAIRE",
+          "programs": [],
+          "qtrsNoncompliance3yr": 11,
+          "formalActions5yr": 1,
+          "triReporter": false
+        },
+        {
+          "id": "110013108163",
+          "name": "SHANTY CREEK - WATARS ASSOCIATION-TREATMENT WELLS 1A-4",
+          "address": "5780 SHANTY CREEK RD",
+          "city": "BELLAIRE",
+          "programs": [
+            "SDWA"
+          ],
+          "qtrsNoncompliance3yr": 7,
+          "formalActions5yr": 0,
+          "triReporter": false
+        },
+        {
+          "id": "110013102926",
+          "name": "SUNSET TORCH ASSOCIATION",
+          "address": "",
+          "city": "",
+          "programs": [
+            "SDWA"
+          ],
+          "qtrsNoncompliance3yr": 4,
+          "formalActions5yr": 0,
+          "triReporter": false
+        },
+        {
+          "id": "110003619718",
+          "name": "LANZEN INC",
+          "address": "611 NE LIMITS RD",
+          "city": "MANCELONA",
+          "programs": [],
+          "qtrsNoncompliance3yr": 3,
+          "formalActions5yr": 0,
+          "triReporter": false
+        },
+        {
+          "id": "110000700778",
+          "name": "LAMINA INC",
+          "address": "3650 S DERENZY RD",
+          "city": "BELLAIRE",
+          "programs": [],
+          "qtrsNoncompliance3yr": 2,
+          "formalActions5yr": 0,
+          "triReporter": false
+        },
+        {
+          "id": "110013088470",
+          "name": "MEADOWBROOK MED CARE FACILITY-TREATMENT PLANT",
+          "address": "4543 M-88",
+          "city": "BELLAIRE",
+          "programs": [
+            "SDWA"
+          ],
+          "qtrsNoncompliance3yr": 2,
+          "formalActions5yr": 0,
+          "triReporter": false
+        },
+        {
+          "id": "110013124840",
+          "name": "ELLSWORTH, VILLAGE OF",
+          "address": "",
+          "city": "",
+          "programs": [
+            "SDWA"
+          ],
+          "qtrsNoncompliance3yr": 1,
+          "formalActions5yr": 0,
+          "triReporter": false
+        },
+        {
+          "id": "110072178614",
+          "name": "FLATS ON BRIDGE - ELK RAPIDS",
+          "address": "401 SOUTH BRIDGE STREET",
+          "city": "ELK RAPIDS",
+          "programs": [],
+          "qtrsNoncompliance3yr": 1,
+          "formalActions5yr": 0,
+          "triReporter": false
+        }
+      ],
+      "fetchedAt": "2026-12-21T03:37:14.442Z"
+    },
+    "Arenac": {
+      "summary": {
+        "total": 90,
+        "caa": 5,
+        "cwa": 29,
+        "rcra": 51,
+        "tri": 0,
+        "noncompliance3yr": 19,
+        "formalAction5yr": 2
+      },
+      "rowsSampled": 90,
+      "noncompliant": [
+        {
+          "id": "110012310971",
+          "name": "AU GRES WWTP",
+          "address": "2750 SOUTH ST",
+          "city": "AU GRES",
+          "programs": [],
+          "qtrsNoncompliance3yr": 12,
+          "formalActions5yr": 0,
+          "triReporter": false
+        },
+        {
+          "id": "110070204665",
+          "name": "GUSHOW-ARMSTRONG SAND PIT",
+          "address": "3631 WORTH ROAD",
+          "city": "PINCONNING",
+          "programs": [],
+          "qtrsNoncompliance3yr": 12,
+          "formalActions5yr": 0,
+          "triReporter": false
+        },
+        {
+          "id": "110067613915",
+          "name": "LUBERDA WOOD PRODUCTS-OMER",
+          "address": "1188 EAST HURON ROAD",
+          "city": "OMER",
+          "programs": [],
+          "qtrsNoncompliance3yr": 12,
+          "formalActions5yr": 0,
+          "triReporter": false
+        },
+        {
+          "id": "110031108575",
+          "name": "OMER WTP",
+          "address": "402 PINE STREET",
+          "city": "OMER",
+          "programs": [],
+          "qtrsNoncompliance3yr": 12,
+          "formalActions5yr": 0,
+          "triReporter": false
+        },
+        {
+          "id": "110070216022",
+          "name": "SIMS WHITNEY WTP",
+          "address": "730 NORTH HURON ROAD",
+          "city": "AU GRES",
+          "programs": [],
+          "qtrsNoncompliance3yr": 12,
+          "formalActions5yr": 0,
+          "triReporter": false
+        },
+        {
+          "id": "110006740553",
+          "name": "STANDISH WWTP",
+          "address": "3311 FOCO RD",
+          "city": "STANDISH",
+          "programs": [],
+          "qtrsNoncompliance3yr": 12,
+          "formalActions5yr": 0,
+          "triReporter": false
+        },
+        {
+          "id": "110006742757",
+          "name": "STERLING WWSL",
+          "address": "1202 E STATE ST",
+          "city": "STERLING",
+          "programs": [],
+          "qtrsNoncompliance3yr": 12,
+          "formalActions5yr": 0,
+          "triReporter": false
+        },
+        {
+          "id": "110009910757",
+          "name": "TWINING WWSL",
+          "address": "AT THE NORTH END OF NORTH YOUNG ROAD",
+          "city": "TWINING",
+          "programs": [],
+          "qtrsNoncompliance3yr": 12,
+          "formalActions5yr": 0,
+          "triReporter": false
+        },
+        {
+          "id": "110067629748",
+          "name": "WOLVERTON AUTO SALVAGE",
+          "address": "2295 ROSEBURGH ROAD",
+          "city": "ALGER",
+          "programs": [],
+          "qtrsNoncompliance3yr": 12,
+          "formalActions5yr": 0,
+          "triReporter": false
+        },
+        {
+          "id": "110003612378",
+          "name": "ATD ENGINEERING AND MACHINE",
+          "address": "533 N COURT ST",
+          "city": "AU GRES",
+          "programs": [],
+          "qtrsNoncompliance3yr": 11,
+          "formalActions5yr": 0,
+          "triReporter": false
+        }
+      ],
+      "fetchedAt": "2026-12-21T03:37:14.442Z"
+    },
+    "Baraga": {
+      "summary": {
+        "total": 56,
+        "caa": 10,
+        "cwa": 7,
+        "rcra": 40,
+        "tri": 1,
+        "noncompliance3yr": 7,
+        "formalAction5yr": 1
+      },
+      "rowsSampled": 56,
+      "noncompliant": [
+        {
+          "id": "110046313155",
+          "name": "LANSE WARDEN ELECTRIC-FUEL AGG",
+          "address": "17696 US HIGHWAY 41",
+          "city": "L'ANSE",
+          "programs": [],
+          "qtrsNoncompliance3yr": 12,
+          "formalActions5yr": 0,
+          "triReporter": false
+        },
+        {
+          "id": "110007583132",
+          "name": "LANSE WWTP",
+          "address": "411 NORTH 4TH STREET",
+          "city": "L ANSE",
+          "programs": [],
+          "qtrsNoncompliance3yr": 11,
+          "formalActions5yr": 0,
+          "triReporter": false
+        },
+        {
+          "id": "110021033077",
+          "name": "BARAGA WWSL",
+          "address": "801 US 41 SOUTH",
+          "city": "BARAGA",
+          "programs": [],
+          "qtrsNoncompliance3yr": 10,
+          "formalActions5yr": 0,
+          "triReporter": false
+        },
+        {
+          "id": "110013130398",
+          "name": "BARAGA",
+          "address": "",
+          "city": "BARAGA",
+          "programs": [
+            "SDWA"
+          ],
+          "qtrsNoncompliance3yr": 2,
+          "formalActions5yr": 0,
+          "triReporter": false
+        },
+        {
+          "id": "110001825231",
+          "name": "CERTAINTEED CEILINGS CORP",
+          "address": "200 SOUTH MAIN STREET",
+          "city": "L ANSE",
+          "programs": [],
+          "qtrsNoncompliance3yr": 1,
+          "formalActions5yr": 0,
+          "triReporter": false
+        },
+        {
+          "id": "110012981336",
+          "name": "LANSE",
+          "address": "",
+          "city": "L'ANSE",
+          "programs": [
+            "SDWA"
+          ],
+          "qtrsNoncompliance3yr": 1,
+          "formalActions5yr": 2,
+          "triReporter": false
+        },
+        {
+          "id": "110012918995",
+          "name": "ZEBA COMMUNITY WATER SYSTEM",
+          "address": "107 BEAR TOWN RD",
+          "city": "BARAGA",
+          "programs": [
+            "SDWA"
+          ],
+          "qtrsNoncompliance3yr": 1,
+          "formalActions5yr": 0,
+          "triReporter": false
+        }
+      ],
+      "fetchedAt": "2026-12-21T03:37:14.442Z"
+    },
+    "Barry": {
+      "summary": {
+        "total": 112,
+        "caa": 14,
+        "cwa": 18,
+        "rcra": 77,
+        "tri": 6,
+        "noncompliance3yr": 27,
+        "formalAction5yr": 3
+      },
+      "rowsSampled": 100,
+      "noncompliant": [
+        {
+          "id": "110000410190",
+          "name": "BRADFORD WHITE CORPORATION",
+          "address": "200 LAFAYETTE STREET",
+          "city": "MIDDLEVILLE",
+          "programs": [],
+          "qtrsNoncompliance3yr": 12,
+          "formalActions5yr": 0,
+          "triReporter": false
+        },
+        {
+          "id": "110058887478",
+          "name": "BROOK VIEW DAIRY LLC",
+          "address": "10560 FREEPORT AVE",
+          "city": "FREEPORT",
+          "programs": [],
+          "qtrsNoncompliance3yr": 12,
+          "formalActions5yr": 0,
+          "triReporter": false
+        },
+        {
+          "id": "110025336580",
+          "name": "CARBON GREEN BIOENERGY",
+          "address": "7795 SADDLEBAG LAKE ROAD",
+          "city": "LAKE ODESSA",
+          "programs": [],
+          "qtrsNoncompliance3yr": 12,
+          "formalActions5yr": 0,
+          "triReporter": false
+        },
+        {
+          "id": "110031271175",
+          "name": "HICKORY GABLES-CAFO",
+          "address": "9175 CRESSEY ROAD",
+          "city": "HICKORY CORNERS",
+          "programs": [],
+          "qtrsNoncompliance3yr": 12,
+          "formalActions5yr": 0,
+          "triReporter": false
+        },
+        {
+          "id": "110041950797",
+          "name": "PRAIRIE VIEW DAIRY LLC-CAFO",
+          "address": "12850 PARKER ROAD",
+          "city": "DELTON",
+          "programs": [],
+          "qtrsNoncompliance3yr": 12,
+          "formalActions5yr": 0,
+          "triReporter": false
+        },
+        {
+          "id": "110041951858",
+          "name": "SAND CREEK DAIRY LLC-CAFO",
+          "address": "1045 SOLOMON RD.",
+          "city": "HASTINGS",
+          "programs": [],
+          "qtrsNoncompliance3yr": 12,
+          "formalActions5yr": 0,
+          "triReporter": false
+        },
+        {
+          "id": "110006649207",
+          "name": "THORNAPPLE TWP-DUNCAN LK WWSL",
+          "address": "11421 WEST PARMALEE ROAD",
+          "city": "MIDDLEVILLE",
+          "programs": [],
+          "qtrsNoncompliance3yr": 12,
+          "formalActions5yr": 0,
+          "triReporter": false
+        },
+        {
+          "id": "110012973746",
+          "name": "BARRY'S RESORT",
+          "address": "2875 S CHARLTON PARK RD,",
+          "city": "HASTINGS",
+          "programs": [
+            "SDWA"
+          ],
+          "qtrsNoncompliance3yr": 11,
+          "formalActions5yr": 0,
+          "triReporter": false
+        },
+        {
+          "id": "110034151450",
+          "name": "CITY ENVIRONMENTAL SERVICES LF, INC. OF HASTINGS",
+          "address": "1869 NORTH BROADWAY",
+          "city": "HASTINGS",
+          "programs": [],
+          "qtrsNoncompliance3yr": 11,
+          "formalActions5yr": 0,
+          "triReporter": false
+        },
+        {
+          "id": "110012973862",
+          "name": "GUERNSEY LAKE MOBILE HOME COMMUNITY",
+          "address": "",
+          "city": "",
+          "programs": [
+            "SDWA"
+          ],
+          "qtrsNoncompliance3yr": 11,
+          "formalActions5yr": 2,
+          "triReporter": false
+        }
+      ],
+      "fetchedAt": "2026-12-21T03:37:14.442Z"
+    }
+  }
 }

@@ -46,9 +46,20 @@ describe("readCountyFromSnapshot", () => {
 
   it("the committed snapshot loads without crashing either way", async () => {
     const mod = await import("@/data/epa-echo-county.generated.json");
-    const snap = mod.default as never as { provenance: { populated: boolean } };
+    const snap = mod.default as never as {
+      provenance: { populated: boolean };
+      counties: Record<string, unknown>;
+    };
     if (snap.provenance.populated) {
-      expect(readCountyFromSnapshot(snap as never, "Bay").summary.total).toBeGreaterThanOrEqual(0);
+      const present = Object.keys(snap.counties);
+      expect(present.length).toBeGreaterThan(0);
+      for (const c of present) {
+        expect(readCountyFromSnapshot(snap as never, c).summary.total).toBeGreaterThanOrEqual(0);
+      }
+      // A county the rolling refresh has not reached reads as unavailable.
+      if (present.length < 83) {
+        expect(() => readCountyFromSnapshot(snap as never, "Not A County")).toThrow(/unavailable/);
+      }
     } else {
       expect(() => readCountyFromSnapshot(snap as never, "Bay")).toThrow(/unavailable/);
     }
