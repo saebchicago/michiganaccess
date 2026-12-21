@@ -119,6 +119,8 @@ export function buildCountyRecord(summaryResults, rows) {
   };
 }
 
+let loggedFields = false;
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function getJson(url) {
@@ -166,6 +168,12 @@ async function fetchCounty(county) {
     );
     rows = page?.Results?.Facilities;
     if (!Array.isArray(rows)) throw new Error("page has no Facilities array");
+    if (!loggedFields && rows[0]) {
+      // ECHO's default columns omit some fields (program flags among them);
+      // log what it returns so a qcolumns list can be pinned from evidence.
+      console.log(`  row fields: ${Object.keys(rows[0]).join(",")}`);
+      loggedFields = true;
+    }
     await sleep(PACE_MS);
   }
   return buildCountyRecord(summary, rows);
