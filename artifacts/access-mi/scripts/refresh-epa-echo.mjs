@@ -4,7 +4,7 @@
  *
  * WHY
  * ---
- * The live proxy (netlify/functions/epa-echo-facilities.js) called ECHO on
+ * The live proxy (netlify/functions/epa-echo-facilities.js, removed) called ECHO on
  * every page view. ECHO throttles shared cloud IPs, and from Netlify's
  * function hosts it answered HTTP 429 for every county on 2026-12-21. A
  * scheduled snapshot makes at most two calls per county per month, paced
@@ -75,6 +75,7 @@ export function trimFacility(f) {
   return {
     id: String(f.RegistryID ?? ""),
     name: String(f.FacName ?? ""),
+    address: String(f.FacStreet ?? ""),
     city: String(f.FacCity ?? ""),
     programs: [
       ...(flag("AIRFlag") ? ["CAA"] : []),
@@ -84,6 +85,7 @@ export function trimFacility(f) {
     ],
     qtrsNoncompliance3yr: toCount(f.FacQtrsWithNC),
     formalActions5yr: toCount(f.FacFormalActionCount),
+    triReporter: flag("TRIFlag"),
   };
 }
 
@@ -179,6 +181,13 @@ async function main() {
     } catch (err) {
       failures.push(`${county}: ${err.message}`);
       console.error(`${i + 1}/${wanted.length} ${county}: FAILED ${err.message}`);
+      // Three counties in a row failing after retries means ECHO is refusing
+      // this host; stop instead of retrying every remaining county.
+      const lastThree = wanted.slice(Math.max(0, i - 2), i + 1);
+      if (lastThree.length === 3 && lastThree.every((c) => !counties[c])) {
+        console.error("Three consecutive counties failed; stopping early.");
+        break;
+      }
     }
   }
 
