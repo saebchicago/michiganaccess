@@ -1,0 +1,224 @@
+#!/usr/bin/env node
+/**
+ * Monthly EPA ECHO county snapshot.
+ *
+ * WHY
+ * ---
+ * The live proxy (netlify/functions/epa-echo-facilities.js) called ECHO on
+ * every page view. ECHO throttles shared cloud IPs, and from Netlify's
+ * function hosts it answered HTTP 429 for every county on 2026-12-21. A
+ * scheduled snapshot makes at most two calls per county per month, paced
+ * well under ECHO's 300 requests/hour, and the site serves the result.
+ *
+ * WHAT
+ * ----
+ * For each of Michigan's 83 counties (census-geographies.ts):
+ *   1. echo_rest_services.get_facilities  -> county summary counts + QueryID
+ *   2. echo_rest_services.get_qid         -> first page of facility rows
+ * Active facilities only (p_act=Y). Totals come from ECHO's summary, so they
+ * are county-wide. The facility list keeps only rows with one or more
+ * quarters in noncompliance, and says how many rows it was drawn from.
+ *
+ * FAIL-CLOSED
+ * -----------
+ * Writes nothing unless every county returns a numeric total. A partial
+ * snapshot would show some counties as current and others silently stale.
+ *
+ * Usage:
+ *   node scripts/refresh-epa-echo.mjs                 # all 83, writes file
+ *   node scripts/refresh-epa-echo.mjs --dry-run       # all 83, writes nothing
+ *   node scripts/refresh-epa-echo.mjs --counties=Bay,Kent --dry-run
+ *   node scripts/refresh-epa-echo.mjs --out=/tmp/x.json   # write elsewhere
+ */
+
+import { readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(here, "..");
+const OUT_DEFAULT = path.join(ROOT, "src/data/epa-echo-county.generated.json");
+const REGISTRY = path.join(ROOT, "src/data/census-geographies.ts");
+
+const BASE = "https://echodata.epa.gov/echo/echo_rest_services";
+const PAGE_SIZE = 100;
+const PACE_MS = Number(process.env.ECHO_PACE_MS ?? 13000); // ~277 calls/hour max
+const RETRY_WAITS_MS = [60000, 180000, 420000];
+const TIMEOUT_MS = 30000;
+
+const args = Object.fromEntries(
+  process.argv.slice(2).map((a) => {
+    const [k, v] = a.replace(/^--/, "").split("=");
+    return [k, v ?? true];
+  }),
+);
+
+/** County names from the 83-county FIPS registry, e.g. "Grand Traverse". */
+export function readCountyNames(src) {
+  const block = src.slice(src.indexOf("MI_COUNTY_FIPS"));
+  const body = block.slice(block.indexOf("{") + 1, block.indexOf("}"));
+  const names = [...body.matchAll(/["']?([A-Za-z .'-]+?)["']?\s*:\s*["']\d{3}["']/g)].map(
+    (m) => m[1].trim(),
+  );
+  return names;
+}
+
+export function toCount(v) {
+  if (v === null || v === undefined || v === "") return null;
+  const n = Number.parseInt(String(v), 10);
+  return Number.isFinite(n) ? n : null;
+}
+
+/** Keep the fields the site renders, for rows with quarters in noncompliance. */
+export function trimFacility(f) {
+  const flag = (k) => f[k] === "Y";
+  return {
+    id: String(f.RegistryID ?? ""),
+    name: String(f.FacName ?? ""),
+    city: String(f.FacCity ?? ""),
+    programs: [
+      ...(flag("AIRFlag") ? ["CAA"] : []),
+      ...(flag("NPDESFlag") ? ["CWA"] : []),
+      ...(flag("RCRAFlag") ? ["RCRA"] : []),
+      ...(flag("SDWISFlag") ? ["SDWA"] : []),
+    ],
+    qtrsNoncompliance3yr: toCount(f.FacQtrsWithNC),
+    formalActions5yr: toCount(f.FacFormalActionCount),
+  };
+}
+
+/** Build one county record from the two ECHO responses. Exported for tests. */
+export function buildCountyRecord(summaryResults, rows) {
+  const total = toCount(summaryResults?.QueryRows);
+  if (total === null) throw new Error("summary has no QueryRows");
+  const noncompliant = (rows ?? [])
+    .map(trimFacility)
+    .filter((f) => (f.qtrsNoncompliance3yr ?? 0) > 0)
+    .sort((a, b) => b.qtrsNoncompliance3yr - a.qtrsNoncompliance3yr)
+    .slice(0, 10);
+  return {
+    summary: {
+      total,
+      caa: toCount(summaryResults.CAARows),
+      cwa: toCount(summaryResults.CWARows),
+      rcra: toCount(summaryResults.RCRRows),
+      tri: toCount(summaryResults.TRIRows),
+      noncompliance3yr: toCount(summaryResults.V3Rows),
+      formalAction5yr: toCount(summaryResults.FEARows),
+    },
+    rowsSampled: (rows ?? []).length,
+    noncompliant,
+  };
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function getJson(url) {
+  for (let attempt = 0; ; attempt++) {
+    let res;
+    try {
+      res = await fetch(url, {
+        headers: { Accept: "application/json", "User-Agent": "accessmi.org data refresh" },
+        signal: AbortSignal.timeout(TIMEOUT_MS),
+      });
+    } catch (err) {
+      if (attempt < RETRY_WAITS_MS.length) {
+        await sleep(RETRY_WAITS_MS[attempt]);
+        continue;
+      }
+      throw err;
+    }
+    if ((res.status === 429 || res.status >= 500) && attempt < RETRY_WAITS_MS.length) {
+      console.warn(`  HTTP ${res.status}; waiting ${RETRY_WAITS_MS[attempt] / 1000}s`);
+      await sleep(RETRY_WAITS_MS[attempt]);
+      continue;
+    }
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    if (data?.Results?.Error) {
+      throw new Error(`ECHO error: ${data.Results.Error.ErrorMessage ?? "unknown"}`);
+    }
+    return data;
+  }
+}
+
+async function fetchCounty(county) {
+  const summary = (
+    await getJson(
+      `${BASE}.get_facilities?output=JSON&p_st=MI&p_co=${encodeURIComponent(county)}` +
+        `&p_act=Y&responseset=${PAGE_SIZE}`,
+    )
+  ).Results;
+  await sleep(PACE_MS);
+  let rows = [];
+  if (toCount(summary?.QueryRows) > 0) {
+    if (!summary.QueryID) throw new Error("summary has no QueryID");
+    const page = await getJson(
+      `${BASE}.get_qid?output=JSON&qid=${encodeURIComponent(summary.QueryID)}&pageno=1`,
+    );
+    rows = page?.Results?.Facilities;
+    if (!Array.isArray(rows)) throw new Error("page has no Facilities array");
+    await sleep(PACE_MS);
+  }
+  return buildCountyRecord(summary, rows);
+}
+
+async function main() {
+  const all = readCountyNames(readFileSync(REGISTRY, "utf8"));
+  if (all.length !== 83) throw new Error(`expected 83 counties, read ${all.length}`);
+  const wanted = args.counties ? String(args.counties).split(",").map((s) => s.trim()) : all;
+  for (const c of wanted) if (!all.includes(c)) throw new Error(`unknown county: ${c}`);
+
+  const counties = {};
+  const failures = [];
+  for (const [i, county] of wanted.entries()) {
+    try {
+      counties[county] = await fetchCounty(county);
+      const s = counties[county].summary;
+      console.log(`${i + 1}/${wanted.length} ${county}: ${s.total} active, ${s.noncompliance3yr ?? "-"} in noncompliance`);
+    } catch (err) {
+      failures.push(`${county}: ${err.message}`);
+      console.error(`${i + 1}/${wanted.length} ${county}: FAILED ${err.message}`);
+    }
+  }
+
+  if (failures.length) {
+    console.error(`\n${failures.length} counties failed; writing nothing.\n${failures.join("\n")}`);
+    process.exit(1);
+  }
+  if (args["dry-run"]) {
+    console.log(`\nDry run: ${wanted.length} counties fetched; nothing written.`);
+    return;
+  }
+  if (wanted.length !== 83) {
+    console.error("Refusing to write a snapshot that does not cover all 83 counties.");
+    process.exit(1);
+  }
+
+  const out = {
+    provenance: {
+      source_name: "EPA Enforcement and Compliance History Online (ECHO), All Media Programs facility search",
+      source_url: "https://echo.epa.gov/tools/web-services",
+      ingested_at: new Date().toISOString(),
+      ingest_script: "scripts/refresh-epa-echo.mjs",
+      michigan_county_registry: "src/data/census-geographies.ts",
+      michigan_county_registry_size: 83,
+      value_label: "VERIFIED",
+      populated: true,
+      pending_reason: null,
+      notes:
+        "Active facilities only. Counts are ECHO's county-wide summary: noncompliance = facilities with 1+ quarters in noncompliance in the last 12 quarters (3 years); formal enforcement = facilities with a formal action in the last 5 years. The facility list is drawn from the first rows ECHO returns (rowsSampled), not every facility.",
+    },
+    counties,
+  };
+  const file = args.out ? path.resolve(String(args.out)) : OUT_DEFAULT;
+  writeFileSync(file, JSON.stringify(out, null, 2) + "\n");
+  console.log(`\nWrote ${file}`);
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}
