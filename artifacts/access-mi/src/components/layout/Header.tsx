@@ -89,7 +89,7 @@ const Header = () => {
                 Access Michigan
               </span>
               <span
-                className="hidden whitespace-nowrap text-[10px] font-medium tracking-[0.01em] text-muted-foreground sm:block"
+                className="hidden whitespace-nowrap text-[10px] font-medium tracking-[0.01em] text-muted-foreground sm:block lg:hidden xl:block"
                 aria-hidden="true"
               >
                 Independent civic intelligence · Michigan-wide
@@ -145,7 +145,7 @@ const Header = () => {
             </div>
             <Link
               to="/compare"
-              className={`hidden lg:inline-flex items-center gap-1 rounded-md px-2.5 py-2 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
+              className={`hidden xl:inline-flex items-center gap-1 rounded-md px-2.5 py-2 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
                 location.pathname === "/compare"
                   ? "text-primary font-bold"
                   : "text-foreground hover:text-primary"
@@ -158,9 +158,9 @@ const Header = () => {
               <BarChart2 className="h-3.5 w-3.5" />
               Compare
             </Link>
-            {/* Below xl, location changes from the context bar under the header and
-                from the menu sheet; this copy would push Menu off-screen. */}
-            <div className="hidden xl:block">
+            {/* Below 2xl, location changes from the context bar under the header and
+                from the menu sheet; this copy would not fit beside the nav. */}
+            <div className="hidden 2xl:block">
               <CountySelector variant="header" />
             </div>
             <MySettingsDrawer />
@@ -262,7 +262,8 @@ const Header = () => {
   );
 };
 
-/** Desktop persistent search input that opens the SiteSearch dialog */
+/** Desktop search button that opens the SiteSearch dialog. Icon only: the
+ * container tops out at 1400px, where a full-width field overlaps the nav. */
 function DesktopSearchTrigger() {
   const { county } = useCounty();
   const placeholder = county
@@ -275,14 +276,11 @@ function DesktopSearchTrigger() {
         onClick={() => {
           commandSiteSearch("open");
         }}
-        className="flex items-center gap-2 rounded-full border border-border bg-muted/50 px-3 py-1.5 text-xs text-muted-foreground hover:bg-muted transition-colors min-w-[200px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         aria-label={`Search site (⌘K). ${placeholder}`}
+        title="Search (⌘K)"
       >
-        <Search className="h-3.5 w-3.5" />
-        <span className="truncate">{placeholder}</span>
-        <kbd className="ml-auto rounded border border-border bg-background px-1 py-0.5 font-mono text-[10px]">
-          ⌘K
-        </kbd>
+        <Search className="h-4 w-4" aria-hidden="true" />
       </button>
     </div>
   );
