@@ -184,8 +184,8 @@ export default function AirQualityPage() {
             {isError && !isLoading && (
               <DataUnavailable
                 variant="error"
-                label="EPA ECHO data is temporarily unavailable"
-                detail="We could not reach the EPA ECHO service, so facility and violation counts are not shown. Check echo.epa.gov directly, or try again in a few minutes."
+                label="EPA ECHO data is not available for this county yet"
+                detail="This county is not in our ECHO snapshot yet; counties are added and refreshed on a rolling basis. Facility and violation counts are not shown. Check echo.epa.gov directly."
               />
             )}
 
@@ -293,12 +293,13 @@ export default function AirQualityPage() {
 
                 <p className="text-[9px] text-muted-foreground/60">
                   Source: EPA ECHO Enforcement & Compliance History Online,
-                  active facilities, snapshot of{" "}
+                  active facilities, fetched{" "}
                   {new Date(echo.asOf).toLocaleDateString("en-US", {
                     month: "long",
+                    day: "numeric",
                     year: "numeric",
                   })}
-                  , refreshed monthly. Counts are county-wide; the list draws
+                  . Counties refresh on a rolling basis. Counts are county-wide; the list draws
                   on the first {echo.rowsSampled} facilities ECHO returns.
                 </p>
               </div>
