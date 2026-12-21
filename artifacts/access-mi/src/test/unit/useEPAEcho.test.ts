@@ -1,102 +1,108 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { fetchECHOFacilities, mapECHOFacility } from "@/hooks/useEPAEcho";
+import { describe, expect, it } from "vitest";
+import { readCountyFromSnapshot } from "@/hooks/useEPAEcho";
+// @ts-expect-error - plain .mjs script without type declarations
+import { buildCountyRecord, mergeSnapshot, orderByStaleness, readCountyNames, trimFacility } from "../../../scripts/refresh-epa-echo.mjs";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 
-function jsonResponse(body: unknown, status = 200) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { "content-type": "application/json" },
-  });
-}
-
-afterEach(() => vi.unstubAllGlobals());
-
-describe("mapECHOFacility", () => {
-  it("maps ECHO All Media fields and keeps unreported counts as null", () => {
-    const f = mapECHOFacility(
-      {
-        RegistryID: "110000000001",
-        FacName: "Example Plant",
-        FacStreet: "1 Main St",
-        FacCity: "Bay City",
-        FacLat: "43.59",
-        FacLong: "-83.88",
-        AIRFlag: "Y",
-        NPDESFlag: "N",
-        RCRAFlag: "Y",
-        SDWISFlag: null,
-        TRIFlag: "Y",
-        FacQtrsWithNC: "4",
-        FacFormalActionCount: "NA",
+const populated = {
+  provenance: { populated: true, ingested_at: "2027-01-03T10:41:00Z" },
+  counties: {
+    Bay: {
+      summary: {
+        total: 812, caa: 90, cwa: 40, rcra: 300, tri: 25,
+        noncompliance3yr: 120, formalAction5yr: 18,
       },
-      "Bay",
-    );
-    expect(f.programs).toEqual(["CAA", "RCRA"]);
-    expect(f.qtrsNoncompliance3yr).toBe(4);
-    expect(f.formalActions5yr).toBeNull();
-    expect(f.inspections5yr).toBeNull();
-    expect(f.triReporter).toBe(true);
-    expect(f.lat).toBeCloseTo(43.59);
+      rowsSampled: 100,
+      fetchedAt: "2027-01-02T10:41:00Z",
+      noncompliant: [
+        {
+          id: "1", name: "A", address: "1 Main St", city: "Bay City",
+          programs: ["CAA"], qtrsNoncompliance3yr: 4, formalActions5yr: 1,
+          triReporter: false,
+        },
+      ],
+    },
+  },
+};
+
+describe("readCountyFromSnapshot", () => {
+  it("returns the county-wide summary and the snapshot date", () => {
+    const r = readCountyFromSnapshot(populated as never, "Bay");
+    expect(r.summary.total).toBe(812);
+    expect(r.rowsSampled).toBe(100);
+    expect(r.facilities).toHaveLength(1);
+    expect(r.asOf).toBe("2027-01-02T10:41:00Z");
   });
 
-  it("treats a 0,0 coordinate as missing, not as a location", () => {
-    const f = mapECHOFacility({ FacLat: "0", FacLong: "0" }, "Bay");
-    expect(f.lat).toBeNull();
-    expect(f.lon).toBeNull();
+  it("throws for a PENDING snapshot instead of returning zeros", () => {
+    const pending = { provenance: { populated: false, ingested_at: null }, counties: {} };
+    expect(() => readCountyFromSnapshot(pending as never, "Bay")).toThrow(/unavailable/);
+  });
+
+  it("throws for a county missing from the snapshot", () => {
+    expect(() => readCountyFromSnapshot(populated as never, "Kent")).toThrow(/unavailable/);
+  });
+
+  it("the committed snapshot loads without crashing either way", async () => {
+    const mod = await import("@/data/epa-echo-county.generated.json");
+    const snap = mod.default as never as { provenance: { populated: boolean } };
+    if (snap.provenance.populated) {
+      expect(readCountyFromSnapshot(snap as never, "Bay").summary.total).toBeGreaterThanOrEqual(0);
+    } else {
+      expect(() => readCountyFromSnapshot(snap as never, "Bay")).toThrow(/unavailable/);
+    }
   });
 });
 
-describe("fetchECHOFacilities", () => {
-  it("returns the county-wide summary, not a count of returned rows", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () =>
-        jsonResponse({
-          summary: {
-            total: 812,
-            caa: 90,
-            cwa: 40,
-            rcra: 300,
-            tri: 25,
-            noncompliance3yr: 120,
-            formalAction5yr: 18,
-          },
-          facilities: [{ RegistryID: "1", FacName: "A" }],
-        }),
-      ),
-    );
-    const r = await fetchECHOFacilities("Bay");
-    expect(r.summary.total).toBe(812);
-    expect(r.summary.noncompliance3yr).toBe(120);
-    expect(r.facilities).toHaveLength(1);
+describe("refresh-epa-echo.mjs", () => {
+  it("reads all 83 counties from the FIPS registry", () => {
+    const src = readFileSync(path.resolve(__dirname, "../../data/census-geographies.ts"), "utf8");
+    const names = readCountyNames(src);
+    expect(names).toHaveLength(83);
+    expect(names).toContain("Grand Traverse");
+    expect(names).toContain("St. Clair");
   });
 
-  it("throws on an upstream error instead of returning zeros", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () => jsonResponse({ error: "EPA ECHO upstream error" }, 502)),
+  it("builds a county record from ECHO's summary, keeping unreported counts null", () => {
+    const rec = buildCountyRecord(
+      { QueryRows: "812", CAARows: "90", V3Rows: "120", FEARows: "", TRIRows: "25" },
+      [
+        { RegistryID: "1", FacName: "A", FacQtrsWithNC: "4", AIRFlag: "Y", TRIFlag: "Y" },
+        { RegistryID: "2", FacName: "B", FacQtrsWithNC: "0" },
+        { RegistryID: "3", FacName: "C", FacQtrsWithNC: "9", RCRAFlag: "Y" },
+      ],
     );
-    await expect(fetchECHOFacilities("Bay")).rejects.toThrow(/unavailable/);
+    expect(rec.summary.total).toBe(812);
+    expect(rec.summary.formalAction5yr).toBeNull();
+    expect(rec.rowsSampled).toBe(3);
+    expect(rec.noncompliant.map((f: { id: string }) => f.id)).toEqual(["3", "1"]);
   });
 
-  it("throws when the response has no county total", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () => jsonResponse({ summary: {}, facilities: [] })),
-    );
-    await expect(fetchECHOFacilities("Bay")).rejects.toThrow(/unavailable/);
+  it("refuses a summary without a total", () => {
+    expect(() => buildCountyRecord({}, [])).toThrow(/QueryRows/);
   });
 
-  it("throws when a 200 carries HTML", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(
-        async () =>
-          new Response("<html></html>", {
-            status: 200,
-            headers: { "content-type": "text/html" },
-          }),
-      ),
+  it("orders missing counties first, then oldest", () => {
+    const order = orderByStaleness(["A", "B", "C"], {
+      A: { fetchedAt: "2027-01-05" },
+      C: { fetchedAt: "2027-01-01" },
+    });
+    expect(order).toEqual(["B", "C", "A"]);
+  });
+
+  it("keeps previous records and dates the snapshot by its oldest county", () => {
+    const m = mergeSnapshot(
+      { counties: { A: { fetchedAt: "2027-01-01T00:00:00Z" }, B: { fetchedAt: "2027-01-03T00:00:00Z" } } },
+      { B: { summary: { total: 5 } } },
+      "2027-01-09T00:00:00Z",
     );
-    await expect(fetchECHOFacilities("Bay")).rejects.toThrow(/unavailable/);
+    expect(m.covered).toBe(2);
+    expect(m.oldest).toBe("2027-01-01T00:00:00Z");
+    expect(m.counties.B.fetchedAt).toBe("2027-01-09T00:00:00Z");
+  });
+
+  it("treats a missing noncompliance field as null, not 0", () => {
+    expect(trimFacility({ RegistryID: "1" }).qtrsNoncompliance3yr).toBeNull();
   });
 });

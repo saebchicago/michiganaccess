@@ -191,7 +191,7 @@ export default function AirQualityPage() {
 
 
 
-            {summary && facilities && summary.total > 0 && (
+            {echo && summary && facilities && summary.total > 0 && (
               <div className="space-y-4">
                 {/* Summary */}
                 <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -293,9 +293,13 @@ export default function AirQualityPage() {
 
                 <p className="text-[9px] text-muted-foreground/60">
                   Source: EPA ECHO Enforcement & Compliance History Online,
-                  active facilities, refreshed at most every 12 hours. Counts
-                  are county-wide; the list draws on the first{" "}
-                  {facilities.length} facilities ECHO returns.
+                  active facilities, snapshot of{" "}
+                  {new Date(echo.asOf).toLocaleDateString("en-US", {
+                    month: "long",
+                    year: "numeric",
+                  })}
+                  , refreshed monthly. Counts are county-wide; the list draws
+                  on the first {echo.rowsSampled} facilities ECHO returns.
                 </p>
               </div>
             )}

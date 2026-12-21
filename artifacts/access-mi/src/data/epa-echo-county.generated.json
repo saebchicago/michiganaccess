@@ -1,0 +1,15 @@
+{
+  "provenance": {
+    "source_name": "EPA Enforcement and Compliance History Online (ECHO), All Media Programs facility search",
+    "source_url": "https://echo.epa.gov/tools/web-services",
+    "ingested_at": null,
+    "ingest_script": "scripts/refresh-epa-echo.mjs",
+    "michigan_county_registry": "src/data/census-geographies.ts",
+    "michigan_county_registry_size": 83,
+    "value_label": "PENDING",
+    "populated": false,
+    "pending_reason": "Awaiting the first successful run of .github/workflows/epa-echo-refresh.yml. Until then the site shows ECHO data as unavailable.",
+    "notes": "Active facilities only. Counts are ECHO's county-wide summary."
+  },
+  "counties": {}
+}

@@ -892,7 +892,7 @@ export default function CountyPage() {
             >
               EPA Enforcement and Compliance History Online (ECHO)
             </a>
-            , active facilities, refreshed at most every 12 hours.
+            , active facilities, refreshed monthly{echoData ? `, snapshot of ${new Date(echoData.asOf).toLocaleDateString("en-US", { month: "long", year: "numeric" })}` : ""}.
           </p>
         </section>
 

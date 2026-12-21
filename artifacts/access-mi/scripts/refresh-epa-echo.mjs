@@ -19,16 +19,21 @@
  * are county-wide. The facility list keeps only rows with one or more
  * quarters in noncompliance, and says how many rows it was drawn from.
  *
- * FAIL-CLOSED
- * -----------
- * Writes nothing unless every county returns a numeric total. A partial
- * snapshot would show some counties as current and others silently stale.
+ * ROLLING, FAIL-SAFE
+ * -------------------
+ * ECHO throttles cloud hosts hard (a 2026-12-21 GitHub run got HTTP 429 on
+ * most calls even at one call every 13 s). So each run refreshes only the
+ * counties with no data or the oldest data, up to --limit, and keeps the
+ * previous record for any county ECHO refuses. Every county carries its own
+ * fetchedAt, and provenance.ingested_at is the OLDEST county's date, so the
+ * freshness registry flags the dataset if any county falls behind.
+ * A run that refreshes no county writes nothing and exits 1.
  *
  * Usage:
- *   node scripts/refresh-epa-echo.mjs                 # all 83, writes file
- *   node scripts/refresh-epa-echo.mjs --dry-run       # all 83, writes nothing
+ *   node scripts/refresh-epa-echo.mjs                  # 20 stalest counties
+ *   node scripts/refresh-epa-echo.mjs --limit=40
  *   node scripts/refresh-epa-echo.mjs --counties=Bay,Kent --dry-run
- *   node scripts/refresh-epa-echo.mjs --out=/tmp/x.json   # write elsewhere
+ *   node scripts/refresh-epa-echo.mjs --out=/tmp/x.json  # write elsewhere
  */
 
 import { readFileSync, writeFileSync } from "node:fs";
@@ -42,8 +47,9 @@ const REGISTRY = path.join(ROOT, "src/data/census-geographies.ts");
 
 const BASE = "https://echodata.epa.gov/echo/echo_rest_services";
 const PAGE_SIZE = 100;
-const PACE_MS = Number(process.env.ECHO_PACE_MS ?? 13000); // ~277 calls/hour max
-const RETRY_WAITS_MS = [60000, 180000, 420000];
+const PACE_MS = Number(process.env.ECHO_PACE_MS ?? 30000);
+const RETRY_WAITS_MS = [90000, 300000];
+const DEFAULT_LIMIT = 20;
 const TIMEOUT_MS = 30000;
 
 const args = Object.fromEntries(
@@ -165,64 +171,98 @@ async function fetchCounty(county) {
   return buildCountyRecord(summary, rows);
 }
 
+/** Missing counties first, then oldest fetchedAt. Exported for tests. */
+export function orderByStaleness(all, existing) {
+  const at = (c) => existing?.[c]?.fetchedAt ?? "";
+  return [...all].sort((a, b) => (at(a) < at(b) ? -1 : at(a) > at(b) ? 1 : 0));
+}
+
+/** Merge fresh records into the previous snapshot. Exported for tests. */
+export function mergeSnapshot(previous, fresh, nowIso) {
+  const counties = { ...(previous?.counties ?? {}) };
+  for (const [c, rec] of Object.entries(fresh)) counties[c] = { ...rec, fetchedAt: nowIso };
+  const dates = Object.values(counties).map((r) => r.fetchedAt).filter(Boolean).sort();
+  return { counties, oldest: dates[0] ?? null, covered: Object.keys(counties).length };
+}
+
+function readExisting(file) {
+  try {
+    const d = JSON.parse(readFileSync(file, "utf8"));
+    return d?.provenance?.populated ? d.counties : {};
+  } catch {
+    return {};
+  }
+}
+
 async function main() {
   const all = readCountyNames(readFileSync(REGISTRY, "utf8"));
   if (all.length !== 83) throw new Error(`expected 83 counties, read ${all.length}`);
-  const wanted = args.counties ? String(args.counties).split(",").map((s) => s.trim()) : all;
-  for (const c of wanted) if (!all.includes(c)) throw new Error(`unknown county: ${c}`);
+  const file = args.out ? path.resolve(String(args.out)) : OUT_DEFAULT;
+  const existing = readExisting(args.base ? path.resolve(String(args.base)) : OUT_DEFAULT);
 
-  const counties = {};
-  const failures = [];
+  let wanted;
+  if (args.counties) {
+    wanted = String(args.counties).split(",").map((s) => s.trim());
+    for (const c of wanted) if (!all.includes(c)) throw new Error(`unknown county: ${c}`);
+  } else {
+    const limit = Number(args.limit ?? DEFAULT_LIMIT);
+    wanted = orderByStaleness(all, existing).slice(0, limit);
+  }
+
+  const fresh = {};
+  let streak = 0;
   for (const [i, county] of wanted.entries()) {
     try {
-      counties[county] = await fetchCounty(county);
-      const s = counties[county].summary;
+      fresh[county] = await fetchCounty(county);
+      streak = 0;
+      const s = fresh[county].summary;
       console.log(`${i + 1}/${wanted.length} ${county}: ${s.total} active, ${s.noncompliance3yr ?? "-"} in noncompliance`);
     } catch (err) {
-      failures.push(`${county}: ${err.message}`);
-      console.error(`${i + 1}/${wanted.length} ${county}: FAILED ${err.message}`);
-      // Three counties in a row failing after retries means ECHO is refusing
-      // this host; stop instead of retrying every remaining county.
-      const lastThree = wanted.slice(Math.max(0, i - 2), i + 1);
-      if (lastThree.length === 3 && lastThree.every((c) => !counties[c])) {
+      streak++;
+      console.error(`${i + 1}/${wanted.length} ${county}: FAILED ${err.message} (previous record kept)`);
+      if (streak >= 3) {
         console.error("Three consecutive counties failed; stopping early.");
         break;
       }
+      await sleep(PACE_MS);
     }
   }
 
-  if (failures.length) {
-    console.error(`\n${failures.length} counties failed; writing nothing.\n${failures.join("\n")}`);
+  const n = Object.keys(fresh).length;
+  if (n === 0) {
+    console.error("No county refreshed; writing nothing.");
     process.exit(1);
   }
   if (args["dry-run"]) {
-    console.log(`\nDry run: ${wanted.length} counties fetched; nothing written.`);
+    console.log(`\nDry run: ${n}/${wanted.length} counties fetched; nothing written.`);
     return;
   }
-  if (wanted.length !== 83) {
-    console.error("Refusing to write a snapshot that does not cover all 83 counties.");
-    process.exit(1);
-  }
 
+  const merged = mergeSnapshot({ counties: existing }, fresh, new Date().toISOString());
   const out = {
     provenance: {
       source_name: "EPA Enforcement and Compliance History Online (ECHO), All Media Programs facility search",
       source_url: "https://echo.epa.gov/tools/web-services",
-      ingested_at: new Date().toISOString(),
+      // Oldest county's fetch date, so the dataset reads as stale if any
+      // county falls behind.
+      ingested_at: merged.oldest,
       ingest_script: "scripts/refresh-epa-echo.mjs",
       michigan_county_registry: "src/data/census-geographies.ts",
       michigan_county_registry_size: 83,
+      counties_covered: merged.covered,
       value_label: "VERIFIED",
       populated: true,
-      pending_reason: null,
+      pending_reason:
+        merged.covered < 83
+          ? `${83 - merged.covered} counties not yet fetched; they show as unavailable until a run reaches them.`
+          : null,
       notes:
-        "Active facilities only. Counts are ECHO's county-wide summary: noncompliance = facilities with 1+ quarters in noncompliance in the last 12 quarters (3 years); formal enforcement = facilities with a formal action in the last 5 years. The facility list is drawn from the first rows ECHO returns (rowsSampled), not every facility.",
+        "Active facilities only. Counts are ECHO's county-wide summary: noncompliance = facilities with 1+ quarters in noncompliance in the last 12 quarters (3 years); formal enforcement = facilities with a formal action in the last 5 years. The facility list is drawn from the first rows ECHO returns (rowsSampled), not every facility. Each county records its own fetchedAt.",
     },
-    counties,
+    counties: Object.fromEntries(Object.entries(merged.counties).sort(([a], [b]) => a.localeCompare(b))),
   };
-  const file = args.out ? path.resolve(String(args.out)) : OUT_DEFAULT;
   writeFileSync(file, JSON.stringify(out, null, 2) + "\n");
-  console.log(`\nWrote ${file}`);
+  console.log(`\nRefreshed ${n} counties; ${merged.covered}/83 covered. Wrote ${file}`);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

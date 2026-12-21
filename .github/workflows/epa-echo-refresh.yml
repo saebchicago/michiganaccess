@@ -1,17 +1,19 @@
 name: Refresh EPA ECHO county snapshot
 
-# Monthly snapshot of EPA ECHO facility counts for all 83 counties.
-# ECHO throttles shared cloud IPs, so the site serves this snapshot instead of
-# calling ECHO on every page view. The script paces itself under ECHO's
-# 300 requests/hour and writes nothing unless all 83 counties succeed.
+# Rolling EPA ECHO snapshot for Michigan's 83 counties.
+# ECHO throttles shared cloud IPs (most calls got HTTP 429 from a GitHub
+# runner on 2026-12-21), so the site serves this snapshot instead of calling
+# ECHO per page view. Each daily run refreshes the ~20 counties with missing
+# or oldest data and keeps every other county's previous record. Each county
+# carries its own fetch date. A run that refreshes nothing writes nothing.
 #
-# On a pull request that changes the script or this workflow, it runs the
-# same full fetch into a temporary file and uploads it as an artifact, so a
-# reviewer can see real ECHO output before merge. Nothing is committed then.
+# On a pull request that changes the script or this workflow, it runs one
+# batch into a temporary file and uploads it as an artifact. Nothing is
+# committed then.
 
 on:
   schedule:
-    - cron: "41 10 3 * *" # monthly, the 3rd at 10:41 UTC
+    - cron: "41 10 * * *" # daily at 10:41 UTC
   workflow_dispatch: {}
   pull_request:
     paths:
