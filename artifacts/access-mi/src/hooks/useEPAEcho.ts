@@ -1,10 +1,9 @@
 // EPA ECHO - Enforcement and Compliance History Online
-// Served from a monthly county snapshot (src/data/epa-echo-county.generated.json,
-// written by scripts/refresh-epa-echo.mjs and .github/workflows/epa-echo-refresh.yml).
-// ECHO throttles shared cloud IPs, so calling it on every page view failed.
-// A daily rolling job refreshes the stalest counties; each county carries
-// its own fetch date, shown on the page.
-// Docs: echo.epa.gov/tools/web-services
+// Served from a county snapshot (src/data/epa-echo-county.generated.json),
+// built from EPA's weekly ECHO Exporter file by scripts/refresh-epa-echo.mjs
+// and .github/workflows/epa-echo-refresh.yml. Calling ECHO per page view, or
+// from CI, got throttled and blocked.
+// Docs: echo.epa.gov/tools/data-downloads
 
 import { useQuery } from "@tanstack/react-query";
 
@@ -37,9 +36,9 @@ export interface ECHOSummary {
 
 export interface ECHOCountyResult {
   summary: ECHOSummary;
-  /** Facilities with 1+ quarters in noncompliance, drawn from `rowsSampled` rows. */
+  /** Up to 10 facilities with 1+ quarters in noncompliance, drawn from `rowsSampled` rows. */
   facilities: ECHOFacility[];
-  /** How many facility rows the list was drawn from (first page ECHO returns). */
+  /** How many facility rows the list was drawn from (every active facility in the county). */
   rowsSampled: number;
   /** ISO timestamp when this county was fetched from ECHO. */
   asOf: string;
@@ -65,7 +64,7 @@ export function readCountyFromSnapshot(
   if (!snap?.provenance?.populated) {
     throw new Error("EPA ECHO data is unavailable.");
   }
-  // Counties the rolling refresh has not reached yet are absent, not zero.
+  // A county missing from the snapshot is unavailable, not zero.
   const rec = snap.counties?.[county];
   if (!rec || typeof rec.summary?.total !== "number" || !rec.fetchedAt) {
     throw new Error("EPA ECHO data is unavailable.");

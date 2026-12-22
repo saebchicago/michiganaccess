@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readCountyFromSnapshot } from "@/hooks/useEPAEcho";
 // @ts-expect-error - plain .mjs script without type declarations
-import { buildCountyRecord, mergeSnapshot, orderByStaleness, readCountyNames, trimFacility } from "../../../scripts/refresh-epa-echo.mjs";
+import { buildCountyRecord, buildSnapshot, collectCounties, readCountyFips, readCountyNames, trimFacility } from "../../../scripts/refresh-epa-echo.mjs";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
@@ -75,45 +75,66 @@ describe("refresh-epa-echo.mjs", () => {
     expect(names).toContain("St. Clair");
   });
 
-  it("builds a county record from ECHO's summary, keeping unreported counts null", () => {
-    const rec = buildCountyRecord(
-      { QueryRows: "812", CAARows: "90", V3Rows: "120", FEARows: "", TRIRows: "25" },
-      [
-        { RegistryID: "1", FacName: "A", FacQtrsWithNC: "4", AIRFlag: "Y", TRIFlag: "Y" },
-        { RegistryID: "2", FacName: "B", FacQtrsWithNC: "0" },
-        { RegistryID: "3", FacName: "C", FacQtrsWithNC: "9", RCRAFlag: "Y" },
-      ],
-    );
-    expect(rec.summary.total).toBe(812);
-    expect(rec.summary.formalAction5yr).toBeNull();
-    expect(rec.rowsSampled).toBe(3);
+  it("builds a county record from that county's rows", () => {
+    const rec = buildCountyRecord([
+      { REGISTRY_ID: "1", FAC_NAME: "A", FAC_QTRS_WITH_NC: "4", AIR_FLAG: "Y", TRI_FLAG: "Y" },
+      { REGISTRY_ID: "2", FAC_NAME: "B", FAC_QTRS_WITH_NC: "0", FAC_FORMAL_ACTION_COUNT: "2" },
+      { REGISTRY_ID: "3", FAC_NAME: "C", FAC_QTRS_WITH_NC: "9", RCRA_FLAG: "Y" },
+    ]);
+    expect(rec.summary).toMatchObject({ total: 3, caa: 1, rcra: 1, tri: 1, noncompliance3yr: 2, formalAction5yr: 1 });
     expect(rec.noncompliant.map((f: { id: string }) => f.id)).toEqual(["3", "1"]);
   });
 
-  it("refuses a summary without a total", () => {
-    expect(() => buildCountyRecord({}, [])).toThrow(/QueryRows/);
-  });
+  const COLS = [
+    "REGISTRY_ID", "FAC_NAME", "FAC_STREET", "FAC_CITY", "FAC_STATE", "FAC_COUNTY", "FAC_FIPS_CODE",
+    "FAC_ACTIVE_FLAG", "FAC_FORMAL_ACTION_COUNT", "FAC_QTRS_WITH_NC", "AIR_FLAG", "NPDES_FLAG",
+    "SDWIS_FLAG", "RCRA_FLAG", "TRI_FLAG",
+  ];
+  const line = (v: Record<string, string>) =>
+    COLS.map((c) => `"${(v[c] ?? "").replace(/"/g, '""')}"`).join(",");
+  const csv = [
+    COLS.map((c) => `"${c}"`).join(","),
+    line({ REGISTRY_ID: "1", FAC_NAME: 'ACME "NORTH", INC', FAC_STREET: "1 MAIN\nSUITE 2", FAC_STATE: "MI", FAC_COUNTY: "SAINT CLAIR COUNTY", FAC_ACTIVE_FLAG: "Y" }),
+    line({ REGISTRY_ID: "2", FAC_STATE: "MI", FAC_COUNTY: "", FAC_FIPS_CODE: "26017", FAC_ACTIVE_FLAG: "Y" }),
+    line({ REGISTRY_ID: "3", FAC_STATE: "MI", FAC_COUNTY: "BAY", FAC_ACTIVE_FLAG: "N" }),
+    line({ REGISTRY_ID: "4", FAC_STATE: "OH", FAC_COUNTY: "BAY", FAC_ACTIVE_FLAG: "Y" }),
+    line({ REGISTRY_ID: "5", FAC_STATE: "MI", FAC_COUNTY: "PORTABLE SOURCE", FAC_ACTIVE_FLAG: "Y" }),
+  ].join("\r\n");
+  const pairs: [string, string][] = [["Bay", "017"], ["St. Clair", "147"]];
+  async function* inPieces(text: string) {
+    for (let i = 0; i < text.length; i += 7) yield Buffer.from(text.slice(i, i + 7));
+  }
 
-  it("orders missing counties first, then oldest", () => {
-    const order = orderByStaleness(["A", "B", "C"], {
-      A: { fetchedAt: "2027-01-05" },
-      C: { fetchedAt: "2027-01-01" },
+  it("reads quoted, multi-line rows split across chunks and places them by county", async () => {
+    const got = await collectCounties(inPieces(csv), pairs);
+    expect(got.active).toBe(3);
+    expect(got.unplaced).toBe(1);
+    expect(got.rows.get("Bay")?.map((r: { REGISTRY_ID: string }) => r.REGISTRY_ID)).toEqual(["2"]);
+    expect(trimFacility(got.rows.get("St. Clair")![0])).toMatchObject({
+      name: 'ACME "NORTH", INC',
+      address: "1 MAIN\nSUITE 2",
     });
-    expect(order).toEqual(["B", "C", "A"]);
   });
 
-  it("keeps previous records and dates the snapshot by its oldest county", () => {
-    const m = mergeSnapshot(
-      { counties: { A: { fetchedAt: "2027-01-01T00:00:00Z" }, B: { fetchedAt: "2027-01-03T00:00:00Z" } } },
-      { B: { summary: { total: 5 } } },
-      "2027-01-09T00:00:00Z",
-    );
-    expect(m.covered).toBe(2);
-    expect(m.oldest).toBe("2027-01-01T00:00:00Z");
-    expect(m.counties.B.fetchedAt).toBe("2027-01-09T00:00:00Z");
+  it("refuses a file with a missing column or a cut-off quoted field", async () => {
+    await expect(collectCounties(inPieces('"REGISTRY_ID"\n'), pairs)).rejects.toThrow(/missing columns/);
+    await expect(collectCounties(inPieces(`${csv}\r\n"6","MI`), pairs)).rejects.toThrow(/quoted field/);
+  });
+
+  it("writes nothing from a short file or an empty county", async () => {
+    const got = await collectCounties(inPieces(csv), pairs);
+    expect(() => buildSnapshot(got, "2026-12-22T00:00:00Z")).toThrow(/expected at least/);
+    expect(Object.keys(buildSnapshot(got, "2026-12-22T00:00:00Z", 1))).toEqual(["Bay", "St. Clair"]);
+    got.rows.set("Bay", []);
+    expect(() => buildSnapshot(got, "2026-12-22T00:00:00Z", 1)).toThrow(/Bay County/);
   });
 
   it("treats a missing noncompliance field as null, not 0", () => {
-    expect(trimFacility({ RegistryID: "1" }).qtrsNoncompliance3yr).toBeNull();
+    expect(trimFacility({ REGISTRY_ID: "1" }).qtrsNoncompliance3yr).toBeNull();
+  });
+
+  it("reads a FIPS code for every registry county", () => {
+    const src = readFileSync(path.resolve(__dirname, "../../data/census-geographies.ts"), "utf8");
+    expect(readCountyFips(src)).toHaveLength(83);
   });
 });

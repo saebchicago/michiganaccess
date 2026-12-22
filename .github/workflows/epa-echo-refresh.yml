@@ -1,14 +1,12 @@
 name: Refresh EPA ECHO county snapshot
 
-# Rolling EPA ECHO snapshot for Michigan's 83 counties.
-# ECHO throttles shared cloud IPs (most calls got HTTP 429 from a GitHub
-# runner on 2026-12-21), so the site serves this snapshot instead of calling
-# ECHO per page view. Each daily run refreshes the ~20 counties with missing
-# or oldest data and keeps every other county's previous record. Each county
-# carries its own fetch date. A run that refreshes nothing writes nothing.
+# EPA ECHO snapshot for Michigan's 83 counties, built from EPA's weekly bulk
+# file (ECHO Exporter). ECHO's web service blocked GitHub runners, so this no
+# longer calls it. The job checks daily and downloads only when EPA's file has
+# changed; a run that fails any guard writes nothing.
 #
-# On a pull request that changes the script or this workflow, it runs one
-# batch into a temporary file and uploads it as an artifact. Nothing is
+# On a pull request that changes the script or this workflow, it builds the
+# snapshot into a temporary file and uploads it as an artifact. Nothing is
 # committed then.
 
 on:
@@ -30,7 +28,7 @@ concurrency:
 jobs:
   refresh-epa-echo:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
