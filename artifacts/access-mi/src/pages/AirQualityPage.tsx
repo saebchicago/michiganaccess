@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/select";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { useECHOFacilities } from "@/hooks/useEPAEcho";
+import { EchoMichiganNote } from "@/components/shared/EchoMichiganNote";
 import AirQualityChecker from "@/components/environment/AirQualityChecker";
 import { DataUnavailable } from "@/components/shared/EmptyState";
 
@@ -148,11 +149,11 @@ export default function AirQualityPage() {
           <CardHeader>
             <CardTitle className="text-base flex items-center gap-2">
               <Factory className="h-4 w-4 text-amber-600" />
-              EPA ECHO Facility Tracker (Live)
+              EPA ECHO Facility Tracker
             </CardTitle>
             <p className="text-xs text-muted-foreground">
               Select a county to see EPA-regulated facilities, violations, and
-              enforcement actions. Source: EPA ECHO API
+              enforcement actions. Source: EPA ECHO weekly data file
             </p>
           </CardHeader>
           <CardContent>
@@ -185,7 +186,7 @@ export default function AirQualityPage() {
               <DataUnavailable
                 variant="error"
                 label="EPA ECHO data is not available for this county yet"
-                detail="This county is not in our ECHO snapshot yet; counties are added and refreshed on a rolling basis. Facility and violation counts are not shown. Check echo.epa.gov directly."
+                detail="This county is not in our ECHO snapshot. Facility and violation counts are not shown. Check echo.epa.gov directly."
               />
             )}
 
@@ -299,9 +300,10 @@ export default function AirQualityPage() {
                     day: "numeric",
                     year: "numeric",
                   })}
-                  . Counties refresh on a rolling basis. Counts are county-wide; the list draws
-                  on the first {echo.rowsSampled} facilities ECHO returns.
+                  . Counts and the list cover every active facility in the county;
+                  the list shows the five with the most quarters in noncompliance.
                 </p>
+                <EchoMichiganNote />
               </div>
             )}
             {summary && summary.total === 0 && selectedCounty && (

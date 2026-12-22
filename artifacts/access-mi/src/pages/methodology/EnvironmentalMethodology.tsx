@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { EchoMichiganNote } from "@/components/shared/EchoMichiganNote";
 import Layout from "@/components/layout/Layout";
 import Breadcrumbs from "@/components/layout/Breadcrumbs";
 import { usePageMeta } from "@/hooks/usePageMeta";
@@ -95,19 +96,19 @@ export default function EnvironmentalMethodology() {
               </p>
             </li>
             <li className="border-l-2 border-border pl-4">
-              <p className="font-medium">EPA ECHO regulated facilities (live API query)</p>
+              <p className="font-medium">EPA ECHO regulated facilities (weekly data file)</p>
               <p className="text-muted-foreground">
                 Hook: <code className="bg-muted px-1 rounded text-xs">src/hooks/useEPAEcho.ts</code>.
                 Rendered on <code className="bg-muted px-1 rounded text-xs">/county/:slug</code> (EPA Compliance Overview section)
                 and <code className="bg-muted px-1 rounded text-xs">/environment/air</code>.
-                Monthly snapshot from echodata.epa.gov for all 83 counties (All Media Programs search, then the first 100 facility rows), written only when every county succeeds. County totals, noncompliance (facilities with 1+ quarters in noncompliance, last 3 years) and formal enforcement (last 5 years) come from ECHO's own county summary, so they are not capped by the row limit.
+                Built from EPA's weekly ECHO Exporter bulk file for all 83 counties, checked daily and rebuilt when EPA publishes a new file. Counts and the facility list cover every active facility in the county: noncompliance means 1+ quarters in noncompliance in the last 3 years, and formal enforcement means a formal action in the last 5 years.
                 Programs tracked: CAA (air), CWA (water discharge), RCRA (hazardous waste), SDWA (drinking water).
-                Violations counted over trailing 12 months. Falls back to "data temporarily unavailable" message if API returns no results.
                 Primary source:{" "}
                 <a href="https://echo.epa.gov/" target="_blank" rel="noopener noreferrer" className="underline hover:text-primary">
                   echo.epa.gov
                 </a>.
               </p>
+              <EchoMichiganNote className="text-muted-foreground" />
             </li>
             <li className="border-l-2 border-border pl-4">
               <p className="font-medium">Air quality monitors (EGLE/AirNow, live)</p>
@@ -229,7 +230,7 @@ export default function EnvironmentalMethodology() {
               <a href="https://echo.epa.gov/" target="_blank" rel="noopener noreferrer" className="underline hover:text-primary">
                 EPA ECHO (Enforcement and Compliance History Online)
               </a>{" "}
-              -- Live regulated facility and violation data.
+              -- Regulated facility and violation data, from the weekly bulk file.
             </li>
             <li>
               <a href="https://www.airnow.gov/" target="_blank" rel="noopener noreferrer" className="underline hover:text-primary">

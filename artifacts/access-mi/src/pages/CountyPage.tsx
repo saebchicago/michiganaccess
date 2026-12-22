@@ -64,6 +64,7 @@ import MichiganEnvBurdenMap from "@/components/MichiganEnvBurdenMap";
 import { FIPS_TO_COUNTY } from "@/data/michigan-topojson";
 import { getTRIByCounty } from "@/data/epa-tri";
 import { useECHOFacilities } from "@/hooks/useEPAEcho";
+import { EchoMichiganNote } from "@/components/shared/EchoMichiganNote";
 import { MEDICAID_COVERAGE_AT_RISK_FALLBACK } from "@/data/medicaidCoverageAtRiskFallback";
 import { SNAP_COVERAGE_AT_RISK_FALLBACK } from "@/data/snapCoverageAtRiskFallback";
 import { DUAL_ELIGIBLE_EXPOSURE_FALLBACK } from "@/data/dualEligibleExposureFallback";
@@ -847,9 +848,8 @@ export default function CountyPage() {
             <Card>
               <CardContent className="py-4">
                 <p className="text-sm text-muted-foreground">
-                  EPA ECHO counts for {county} County are not in our snapshot
-                  yet; counties are added and refreshed on a rolling basis, so
-                  no facility or violation counts are shown here. View
+                  EPA ECHO counts for {county} County are not in our snapshot,
+                  so no facility or violation counts are shown here. View
                   enforcement data directly at{" "}
                   <a
                     href="https://echo.epa.gov/"
@@ -893,8 +893,9 @@ export default function CountyPage() {
             >
               EPA Enforcement and Compliance History Online (ECHO)
             </a>
-            , active facilities{echoData ? `, fetched ${new Date(echoData.asOf).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}` : ""}. Counties refresh on a rolling basis.
+            , active facilities{echoData ? `, fetched ${new Date(echoData.asOf).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}` : ""}.
           </p>
+          <EchoMichiganNote className="mt-1 text-[10px] text-muted-foreground" />
         </section>
 
         {/* Policy Impact Projections */}
