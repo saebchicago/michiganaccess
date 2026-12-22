@@ -538,17 +538,16 @@ export const DATA_FRESHNESS_SOURCES: DataSource[] = [
       "We ship the 2024 Broadband Data Collection; newer semiannual filings are published.",
   }),
   entry({
-    // 2026-12-21: rolling county snapshot written daily by
-    // scripts/refresh-epa-echo.mjs (epa-echo-refresh.yml). Calling ECHO per
-    // page view failed: ECHO throttles shared cloud IPs. ingested_at is the
-    // oldest county's fetch date, so a lagging county makes this overdue.
+    // Built from EPA's weekly ECHO Exporter file by
+    // scripts/refresh-epa-echo.mjs (epa-echo-refresh.yml), which checks daily
+    // and rebuilds only when the file changes. ingested_at is that build date.
     id: "epa-echo",
     name: "EPA ECHO Facility Data",
     category: "Environment",
     url: "https://echo.epa.gov",
     generatedFrom: "epa-echo-county.generated.json",
-    updateFrequency: "Weekly (rolling daily refresh)",
-    currentVersion: "Rolling county snapshot of active facilities",
+    updateFrequency: "Weekly (checked daily)",
+    currentVersion: "County snapshot of active facilities",
     nextExpectedUpdate: "Ongoing",
     isLive: false,
     vintageStatus: "current",
