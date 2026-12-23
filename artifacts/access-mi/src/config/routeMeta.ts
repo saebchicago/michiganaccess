@@ -780,7 +780,7 @@ export const ROUTE_META: RouteMeta[] = [
     path: "/data/medicaid-coverage-at-risk",
     title: "Medicaid Coverage at Risk | accessmi.org",
     description:
-      "County-level modeled ranges of Michigan Medicaid enrollees in categories affected by P.L. 119-21 work requirement provisions. Not a point estimate. Exposure is not disenrollment.",
+      "County-level modeled ranges of Michigan Medicaid enrollees in categories affected by P.L. 119-21 work requirement provisions. Exposure is not disenrollment. Michigan has paused work-rule coverage losses through June 30, 2027.",
     h1: "Who could lose Medicaid.",
     summary: "Modeled ranges of Medicaid enrollees affected by new work requirements.",
   },

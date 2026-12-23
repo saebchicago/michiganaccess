@@ -9,6 +9,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ProvenanceDisclaimer } from "@/components/shared/ProvenanceDisclaimer";
 import { DataProvenance } from "@/components/shared/DataProvenance";
+import { MedicaidPauseNotice } from "@/components/shared/MedicaidPauseNotice";
 import { useMedicaidCoverageAtRisk } from "@/hooks/useMedicaidCoverageAtRisk";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { exportMedicaidCoverageAtRiskCsv } from "@/lib/csv-export";
@@ -212,6 +213,9 @@ export default function MedicaidCoverageAtRiskPage() {
           <ProvenanceDisclaimer />
         </section>
 
+        {/* ── State pause on work-rule coverage losses ── */}
+        <MedicaidPauseNotice />
+
         {/* ── Correction notice (method 2.0) ── */}
         <section
           data-testid="medicaid-correction-notice"
@@ -248,7 +252,8 @@ export default function MedicaidCoverageAtRiskPage() {
                 are that statewide range split by each county's share of adults
                 with Medicaid. They are an allocation, not a county forecast,
                 and say nothing about any individual. Outcomes depend on state
-                rules, exemptions, compliance help, and income changes.{" "}
+                rules, exemptions, compliance help, and income changes. Urban
+                published in March 2026, before Michigan's pause.{" "}
                 <Link
                   to={METHODOLOGY_URL}
                   className="underline hover:text-primary"

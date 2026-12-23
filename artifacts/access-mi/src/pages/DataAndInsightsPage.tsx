@@ -28,6 +28,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
 import { EquityInsightCard } from "@/components/shared/EquityInsightCard";
 import DataProvenance from "@/components/shared/DataProvenance";
+import { MedicaidPauseLine } from "@/components/shared/MedicaidPauseNotice";
 import { toast } from "sonner";
 
 const CountyChoropleth = lazy(
@@ -387,6 +388,7 @@ export default function DataAndInsightsPage() {
                         under P.L. 119-21 work requirement provisions. Urban
                         Institute March 2026.
                       </p>
+                      <MedicaidPauseLine />
                       <span className="text-xs text-primary font-medium flex items-center gap-1">
                         View projections <ChevronRight className="h-3 w-3" />
                       </span>
