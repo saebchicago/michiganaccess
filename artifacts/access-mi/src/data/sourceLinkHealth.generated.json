@@ -1,9 +1,9 @@
 {
   "schema": "sourceLinkHealth.v1",
-  "generated_at": "2026-12-16T13:31:49.488Z",
+  "generated_at": "2026-12-23T13:32:20.882Z",
   "checked": 74,
   "dead": 1,
-  "timed_out": 3,
+  "timed_out": 4,
   "redirected": 0,
   "results": [
     {
@@ -83,9 +83,9 @@
     },
     {
       "url": "https://marchofdimes.org/peristats",
-      "status": "ok",
-      "httpStatus": 200,
-      "finalUrl": "https://www.marchofdimes.org/peristats/",
+      "status": "blocked",
+      "httpStatus": 403,
+      "finalUrl": null,
       "contexts": [
         "Counties that are full maternity care deserts (21.7%)"
       ]
@@ -202,8 +202,8 @@
     },
     {
       "url": "https://findhelp.org",
-      "status": "blocked",
-      "httpStatus": 403,
+      "status": "ok",
+      "httpStatus": 200,
       "finalUrl": "https://findhelp.org/",
       "contexts": [
         "Trinity Health preventable hospitalization reduction"
@@ -292,9 +292,10 @@
     },
     {
       "url": "https://waterservices.usgs.gov/",
-      "status": "ok",
-      "httpStatus": 200,
+      "status": "timeout",
+      "httpStatus": null,
       "finalUrl": null,
+      "error": "This operation was aborted",
       "contexts": [
         "USGS Water Services"
       ]
@@ -328,9 +329,10 @@
     },
     {
       "url": "https://hazards.fema.gov/nri/",
-      "status": "ok",
-      "httpStatus": 200,
-      "finalUrl": "https://www.fema.gov/emergency-managers/practitioners/resilience-analysis-and-planning-tool",
+      "status": "network-error",
+      "httpStatus": null,
+      "finalUrl": null,
+      "error": "fetch failed",
       "contexts": [
         "FEMA NRI"
       ]
@@ -373,10 +375,9 @@
     },
     {
       "url": "https://www.fema.gov/about/openfema/api",
-      "status": "timeout",
-      "httpStatus": null,
+      "status": "ok",
+      "httpStatus": 200,
       "finalUrl": null,
-      "error": "This operation was aborted",
       "contexts": [
         "FEMA OpenFEMA API"
       ]
@@ -600,8 +601,8 @@
     },
     {
       "url": "https://www.marchofdimes.org/peristats/",
-      "status": "ok",
-      "httpStatus": 200,
+      "status": "blocked",
+      "httpStatus": 403,
       "finalUrl": null,
       "contexts": [
         "March of Dimes PeriStats"
