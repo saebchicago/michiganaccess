@@ -42,6 +42,16 @@ const TAG_STYLES: Record<string, string> = {
 // external citation.
 const entries: ChangelogEntry[] = [
   {
+    month: "December",
+    year: "2026",
+    title: "Medicaid Work-Rule Pause",
+    icon: Shield,
+    tag: "improvement",
+    items: [
+      "Medicaid Coverage at Risk now leads with Michigan's hold harmless period: through June 30, 2027, the state won't deny or end Healthy Michigan Plan coverage only over work rules. County briefs and Data & Insights carry the same line. The projections are unchanged and predate the pause",
+    ],
+  },
+  {
     month: "November",
     year: "2026",
     title: "Methods Corrections & 2027 Readiness - v1.19",

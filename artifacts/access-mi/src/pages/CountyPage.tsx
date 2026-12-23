@@ -18,6 +18,7 @@ import {
   Mail,
   ShieldCheck,
 } from "lucide-react";
+import { MedicaidPauseLine } from "@/components/shared/MedicaidPauseNotice";
 import Layout from "@/components/layout/Layout";
 import NotFound from "./NotFound";
 import { MI_BENCHMARKS } from "@/data/michiganBenchmarks";
@@ -940,6 +941,7 @@ export default function CountyPage() {
                       Modeled 2028 range, work requirements + six-month
                       redeterminations (corrected Nov 2026)
                     </p>
+                    <MedicaidPauseLine />
                     <Link
                       to="/data/medicaid-coverage-at-risk"
                       className="text-xs font-medium text-primary hover:underline block"

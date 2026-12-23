@@ -1288,3 +1288,8 @@ Owner direction: minimize dependence on Supabase. This pass moves backend FUNCTI
 - `EnvironmentPage` `envJusticeAreas` (population, priority) has no source or data year anywhere in the code, so it now carries a PENDING badge. Numbers unchanged, nothing claimed verified.
 - Left as is, needs an owner decision: `eiaSEDS` states source and 1990-2023 range in the card text but the values are hand-typed with no ingest script; `recyclingBreakdown` carries a VERIFIED badge for Michigan EGLE with no data year; the Great Lakes long-term averages (`avgFt`) are hard-coded without a cited period.
 - `useOutageData` already discards every response whose `meta.source` is not "live" (demo included) and has a test for it; no change.
+
+## Medicaid hold harmless notice (2026-12-22)
+- The Medicaid page, county briefs and Data & Insights showed coverage-loss ranges without Michigan's hold harmless period (MDHHS, updated Dec 9 and announced Dec 15, 2026). All three now state it through `MedicaidPauseNotice.tsx`.
+- The notice switches wording on July 1, 2027 (America/Detroit). The meta description in `routeMeta.ts` and the changelog are static text; revise the description then.
+- Projection figures and method are unchanged.
