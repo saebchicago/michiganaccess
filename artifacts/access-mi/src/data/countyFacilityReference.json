@@ -7,29 +7,29 @@
         "name": "CMS Hospital General Information",
         "dataset_id": "xubh-q36u",
         "url": "https://data.cms.gov/provider-data/dataset/xubh-q36u",
-        "mi_rows": 149,
+        "mi_rows": 150,
         "dedupe_key": "facility_id (CCN)"
       },
       {
         "name": "HRSA Health Center Service Delivery and Look-Alike Sites",
         "url": "https://data.hrsa.gov/DataDownload/DD_Files/Health_Center_Service_Delivery_and_LookAlike_Sites.csv",
-        "mi_rows": 465,
-        "filter": "Site State Abbreviation == MI AND Site Status Description == Active AND Health Center Type Description in ('Service Delivery Site','Administrative/Service Delivery Site')",
+        "mi_rows": 461,
+        "filter": "Site State Abbreviation == MI AND Site Status Description == Active AND Health Center Type Description in ('Service Site','Service Delivery Site','Administrative/Service Delivery Site')",
         "dedupe_key": "FQHC Site NPI Number (preferred); BHCMIS Org # + Site Address + Site Name (fallback when NPI missing)"
       }
     ],
-    "fetched_at": "2026-09-09T22:50:57.797Z",
+    "fetched_at": "2026-12-26T07:21:45.131Z",
     "transform_script": "scripts/build-facility-dataset.mjs",
     "counties_covered": 82,
     "counties_total": 83,
     "expected_zero_counties": [
       "Keweenaw"
     ],
-    "mi_total": 614,
+    "mi_total": 611,
     "note": "Per-county counts derived from the same extract as verifiedHealthFacilities.json. The build-time guard (scripts/check-county-facilities.mjs) fails if the seed file drops below these counts."
   },
   "counts": {
-    "Alcona": 4,
+    "Alcona": 2,
     "Alger": 1,
     "Allegan": 3,
     "Alpena": 9,
@@ -37,7 +37,7 @@
     "Arenac": 5,
     "Baraga": 1,
     "Barry": 2,
-    "Bay": 7,
+    "Bay": 8,
     "Benzie": 3,
     "Berrien": 8,
     "Branch": 1,
@@ -45,7 +45,7 @@
     "Cass": 5,
     "Charlevoix": 2,
     "Cheboygan": 10,
-    "Chippewa": 9,
+    "Chippewa": 10,
     "Clare": 3,
     "Clinton": 2,
     "Crawford": 1,
@@ -61,15 +61,15 @@
     "Hillsdale": 1,
     "Houghton": 8,
     "Huron": 5,
-    "Ingham": 15,
+    "Ingham": 14,
     "Ionia": 2,
     "Iosco": 6,
     "Iron": 2,
-    "Isabella": 6,
+    "Isabella": 5,
     "Jackson": 8,
     "Kalamazoo": 10,
     "Kalkaska": 1,
-    "Kent": 41,
+    "Kent": 42,
     "Keweenaw": 0,
     "Lake": 3,
     "Lapeer": 3,
@@ -79,19 +79,19 @@
     "Luce": 1,
     "Mackinac": 1,
     "Macomb": 13,
-    "Manistee": 6,
+    "Manistee": 2,
     "Marquette": 5,
     "Mason": 2,
-    "Mecosta": 4,
+    "Mecosta": 3,
     "Menominee": 1,
     "Midland": 3,
     "Missaukee": 1,
-    "Monroe": 24,
+    "Monroe": 28,
     "Montcalm": 5,
-    "Montmorency": 8,
+    "Montmorency": 7,
     "Muskegon": 26,
-    "Newaygo": 7,
-    "Oakland": 38,
+    "Newaygo": 6,
+    "Oakland": 40,
     "Oceana": 3,
     "Ogemaw": 7,
     "Ontonagon": 1,
@@ -109,14 +109,14 @@
     "Shiawassee": 3,
     "Tuscola": 3,
     "Van Buren": 4,
-    "Washtenaw": 13,
+    "Washtenaw": 12,
     "Wayne": 91,
     "Wexford": 3
   },
   "breakdown": {
     "Alcona": {
       "hospital": 0,
-      "fqhc": 4
+      "fqhc": 2
     },
     "Alger": {
       "hospital": 1,
@@ -148,7 +148,7 @@
     },
     "Bay": {
       "hospital": 1,
-      "fqhc": 6
+      "fqhc": 7
     },
     "Benzie": {
       "hospital": 1,
@@ -180,7 +180,7 @@
     },
     "Chippewa": {
       "hospital": 1,
-      "fqhc": 8
+      "fqhc": 9
     },
     "Clare": {
       "hospital": 1,
@@ -244,7 +244,7 @@
     },
     "Ingham": {
       "hospital": 3,
-      "fqhc": 12
+      "fqhc": 11
     },
     "Ionia": {
       "hospital": 1,
@@ -260,7 +260,7 @@
     },
     "Isabella": {
       "hospital": 1,
-      "fqhc": 5
+      "fqhc": 4
     },
     "Jackson": {
       "hospital": 1,
@@ -275,7 +275,7 @@
       "fqhc": 0
     },
     "Kent": {
-      "hospital": 5,
+      "hospital": 6,
       "fqhc": 36
     },
     "Keweenaw": {
@@ -316,7 +316,7 @@
     },
     "Manistee": {
       "hospital": 1,
-      "fqhc": 5
+      "fqhc": 1
     },
     "Marquette": {
       "hospital": 2,
@@ -328,7 +328,7 @@
     },
     "Mecosta": {
       "hospital": 1,
-      "fqhc": 3
+      "fqhc": 2
     },
     "Menominee": {
       "hospital": 0,
@@ -344,7 +344,7 @@
     },
     "Monroe": {
       "hospital": 1,
-      "fqhc": 23
+      "fqhc": 27
     },
     "Montcalm": {
       "hospital": 3,
@@ -352,7 +352,7 @@
     },
     "Montmorency": {
       "hospital": 0,
-      "fqhc": 8
+      "fqhc": 7
     },
     "Muskegon": {
       "hospital": 1,
@@ -360,11 +360,11 @@
     },
     "Newaygo": {
       "hospital": 1,
-      "fqhc": 6
+      "fqhc": 5
     },
     "Oakland": {
       "hospital": 14,
-      "fqhc": 24
+      "fqhc": 26
     },
     "Oceana": {
       "hospital": 1,
@@ -436,7 +436,7 @@
     },
     "Washtenaw": {
       "hospital": 6,
-      "fqhc": 7
+      "fqhc": 6
     },
     "Wayne": {
       "hospital": 21,
