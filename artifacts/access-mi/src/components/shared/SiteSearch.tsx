@@ -23,6 +23,10 @@ import {
   CommandItem,
 } from "@/components/ui/command";
 import { supabase } from "@/integrations/supabase/client";
+import {
+  loadVerifiedFacilities,
+  searchVerifiedFacilities,
+} from "@/lib/verifiedFacilityLookup";
 import { countyToSlug } from "@/utils/countyUtils";
 import {
   getSearchSuggestions,
@@ -232,15 +236,11 @@ export default function SiteSearch() {
         .order("population", { ascending: false })
         .limit(6),
 
-      supabase
-        .from("facilities")
-        .select("name, city, county, facility_type")
-        .or(
-          `name.ilike.%${searchTerm}%,city.ilike.%${searchTerm}%,county.ilike.%${searchTerm}%${
-            comboCounty ? `,county.eq.${comboCounty}` : ""
-          }`,
-        )
-        .limit(5),
+      loadVerifiedFacilities()
+        .then((list) => ({
+          data: searchVerifiedFacilities(list, searchTerm, comboCounty, 5),
+        }))
+        .catch(() => ({ data: [] })),
 
       supabase
         .from("community_resources")
@@ -291,7 +291,7 @@ export default function SiteSearch() {
     const facilityResults: SearchResult[] = (facilities.data ?? []).map(
       (f) => ({
         label: f.name,
-        sublabel: `${f.city}, ${f.county} County · ${f.facility_type}`,
+        sublabel: `${f.city ? `${f.city}, ` : ""}${f.county} County · ${f.type === "fqhc" ? "health center" : "hospital"}`,
         href: `/find-care?county=${encodeURIComponent(f.county)}&q=${encodeURIComponent(f.name)}`,
         category: "facility",
       }),
