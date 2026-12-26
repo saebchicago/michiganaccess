@@ -78,7 +78,7 @@ export const ROUTE_META: RouteMeta[] = [
     path: "/find-care",
     title: "Find Care Near You | Access Michigan",
     description:
-      "Search Michigan healthcare providers by ZIP or county. FQHCs, sliding-scale clinics, behavioral health providers, and Leapfrog-rated hospitals.",
+      "Search Michigan healthcare providers by ZIP or county. FQHCs, sliding-scale clinics, behavioral health providers, and hospitals.",
     h1: "Find Care Near You",
     summary:
       "Search Michigan providers, clinics, and hospitals by ZIP or county.",
@@ -95,10 +95,10 @@ export const ROUTE_META: RouteMeta[] = [
     path: "/quality",
     title: "Hospital Quality & Safety Ratings | Access Michigan",
     description:
-      "Compare Michigan hospitals on Leapfrog safety grades, CMS quality scores, Magnet status, and patient experience metrics. Sourced from CMS and Leapfrog.",
+      "Where to look up official quality and safety ratings for Michigan hospitals: Medicare Care Compare and the Leapfrog Hospital Safety Grade.",
     h1: "Hospital Quality & Safety Ratings",
     summary:
-      "Independent safety grades, CMS quality scores, and accreditations for Michigan hospitals.",
+      "Official sources for Michigan hospital quality and safety ratings.",
   },
   {
     path: "/data",

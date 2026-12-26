@@ -1,11 +1,13 @@
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 
+// Marker colors match getTypeColor in HealthMap.tsx.
 const legendItems = (t: (key: string) => string) => [
-  { color: "#F4A460", label: t("healthMap.topQuality") },
-  { color: "#00A3A1", label: t("healthMap.highQuality") },
-  { color: "#4A90E2", label: t("healthMap.goodQuality") },
-  { color: "#94a3b8", label: t("healthMap.adequate") },
+  { color: "#003B5C", label: t("healthMap.hospitals") },
+  { color: "#00A3A1", label: t("healthMap.fqhcs") },
+  { color: "#E85D4A", label: t("healthMap.urgentCare") },
+  { color: "#7C3AED", label: t("healthMap.behavioralHealth") },
+  { color: "#F4A460", label: t("healthMap.specialtyCenters") },
 ];
 
 export default function MapLegend() {
@@ -19,7 +21,7 @@ export default function MapLegend() {
       className="rounded-lg border border-border bg-card p-3 shadow-md"
     >
       <h4 className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-        {t("healthMap.qualityScore")}
+        {t("healthMap.facilityLayers")}
       </h4>
       <div className="flex flex-col gap-1.5">
         {items.map((item) => (
@@ -32,9 +34,6 @@ export default function MapLegend() {
           </div>
         ))}
       </div>
-      <p className="mt-2 text-[10px] text-muted-foreground">
-        {t("healthMap.demoScores")}
-      </p>
     </motion.div>
   );
 }

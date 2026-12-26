@@ -161,7 +161,7 @@
     "independentBadge": "✓ স্বাধীন · অ-বাণিজ্যিক",
     "dataSourcedFrom": "তথ্যের উৎস",
     "privacyStatement": "নিজস্ব সমষ্টিগত বিশ্লেষণ (কোনো কুকি নেই)। কোনো বিজ্ঞাপন নেই, কোনো ডেটা বিক্রি নেই। গোপনীয়তা দেখুন।",
-    "dataAttribution": "তথ্য: CMS · HRSA · CDC · Michigan DHHS · Leapfrog"
+    "dataAttribution": "তথ্য: CMS · HRSA · CDC · Michigan DHHS"
   },
   "accessibility": {
     "highContrast": "উচ্চ বৈসাদৃশ্য",
@@ -236,13 +236,13 @@
   },
   "healthMap": {
     "title": "স্বাস্থ্য মানচিত্র",
-    "description": "মিশিগানের স্বাস্থ্যসেবা সুবিধাগুলি অন্বেষণ করুন। বিভিন্ন ধরনের সুবিধা দেখাতে স্তরগুলি টগল করুন। চিহ্নিতকারীগুলি গুণমান স্কোর অনুযায়ী রঙ-কোডেড।",
+    "description": "মিশিগানের স্বাস্থ্যসেবা সুবিধাগুলি অন্বেষণ করুন। বিভিন্ন ধরনের সুবিধা দেখাতে স্তরগুলি টগল করুন। চিহ্নিতকারীগুলি সুবিধার ধরন অনুযায়ী রঙ-কোডেড।",
     "facilityLayers": "সুবিধার স্তর",
     "mapLayers": "মানচিত্রের স্তর",
     "layers": "স্তর",
     "loading": "সুবিধা লোড হচ্ছে…",
     "dataNotice": "ডেটা বিজ্ঞপ্তি",
-    "dataNoticeText": "সুবিধার নাম এবং অবস্থান CMS Hospital Compare থেকে প্রাপ্ত মিশিগানের প্রকৃত স্বাস্থ্যসেবা সুবিধা। গুণমান স্কোর CMS, Leapfrog Group, ANCC Magnet Recognition এবং BCBSM Blue Distinction থেকে উপলব্ধ পাবলিক ডেটা প্রতিফলিত করে। কিছু মেট্রিক্সে ৩-১২ মাসের বিলম্ব থাকতে পারে।",
+    "dataNoticeText": "সুবিধার নাম এবং অবস্থান CMS Hospital Compare থেকে প্রাপ্ত মিশিগানের প্রকৃত স্বাস্থ্যসেবা সুবিধা।",
     "qualityScore": "গুণমান স্কোর",
     "topQuality": "শীর্ষ গুণমান (৯০–১০০)",
     "highQuality": "উচ্চ গুণমান (৭৫–৮৯)",

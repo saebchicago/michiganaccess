@@ -384,7 +384,6 @@ const Footer = () => {
               { label: "HRSA", icon: HandHeart },
               { label: "CDC", icon: Activity },
               { label: "EPA AirNow", icon: Landmark },
-              { label: "Leapfrog (Safety)", icon: CheckCircle2 },
             ].map((src) => (
               <div key={src.label} className="flex items-center gap-1.5">
                 <src.icon

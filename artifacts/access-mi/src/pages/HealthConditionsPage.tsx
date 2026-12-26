@@ -148,18 +148,13 @@ function scoreFacilityForPathway(f: Facility, pw: Pathway): PathwayMatch {
     ) || [];
 
   // A facility only belongs in a condition pathway if it actually offers
-  // a matching specialty or service. Without this gate, high-quality
-  // hospitals leak into every pathway just from their quality / Magnet
-  // / Leapfrog bonuses.
+  // a matching specialty or service.
   const matches = matchingSpecs.length > 0 || matchingSvcs.length > 0;
   if (!matches) return { pathwayScore: 0, matches: false };
 
   let score = 0;
   score += matchingSpecs.length * 15;
   score += matchingSvcs.length * 10;
-  score += (f.quality_score || 0) * 0.3;
-  if (f.leapfrog_grade === "A") score += 10;
-  if (f.is_magnet) score += 8;
   if (f.telehealth_available) score += 5;
   if (f.accepting_new_patients) score += 5;
   return { pathwayScore: Math.round(score), matches: true };
@@ -196,12 +191,6 @@ export default function HealthConditionsPage() {
       })
       .filter((r) => r.matches)
       .sort((a, b) => {
-        // Primary sort: quality score (highest first) so the visible
-        // quality badge runs in monotonic order down the list. Ties fall
-        // back to the pathway relevance score.
-        const qa = a.facility.quality_score ?? -1;
-        const qb = b.facility.quality_score ?? -1;
-        if (qb !== qa) return qb - qa;
         return b.pathwayScore - a.pathwayScore;
       })
       .slice(0, 12);
@@ -331,33 +320,11 @@ export default function HealthConditionsPage() {
                     <Card className="hover-lift">
                       <CardContent className="py-4">
                         <div className="flex items-start gap-4">
-                          <div className="hidden sm:flex flex-col items-center">
-                            <div
-                              className={`flex h-12 w-12 items-center justify-center rounded-full border-2 ${f.quality_score && f.quality_score >= 80 ? "border-michigan-gold bg-michigan-gold/5" : "border-border bg-muted/50"}`}
-                            >
-                              <span className="text-sm font-bold text-foreground">
-                                {f.quality_score || "-"}
-                              </span>
-                            </div>
-                            <span className="mt-0.5 text-[9px] text-muted-foreground">
-                              Quality
-                            </span>
-                          </div>
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2 flex-wrap">
                               <h3 className="font-semibold text-foreground text-sm">
                                 {f.name}
                               </h3>
-                              {f.leapfrog_grade === "A" && (
-                                <Badge className="bg-michigan-forest/10 text-michigan-forest-deep border-michigan-forest/20 text-[10px]">
-                                  ⭐ Leapfrog A
-                                </Badge>
-                              )}
-                              {f.is_magnet && (
-                                <Badge className="bg-primary/10 text-primary border-primary/20 text-[10px]">
-                                  🏆 Magnet
-                                </Badge>
-                              )}
                             </div>
                             <p className="text-xs text-muted-foreground mt-0.5">
                               <MapPin className="mr-1 inline h-3 w-3" />

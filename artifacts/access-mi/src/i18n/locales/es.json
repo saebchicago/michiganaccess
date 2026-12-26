@@ -161,7 +161,7 @@
     "independentBadge": "✓ Independiente · No Comercial",
     "dataSourcedFrom": "Datos obtenidos de",
     "privacyStatement": "Análisis agregados propios (sin cookies). Sin publicidad, sin venta de datos. Ver Privacidad.",
-    "dataAttribution": "Datos: CMS · HRSA · CDC · Michigan DHHS · Leapfrog"
+    "dataAttribution": "Datos: CMS · HRSA · CDC · Michigan DHHS"
   },
   "accessibility": {
     "highContrast": "Alto Contraste",
@@ -236,13 +236,13 @@
   },
   "healthMap": {
     "title": "Mapa de Salud",
-    "description": "Explore las instalaciones de salud en Michigan. Active capas para mostrar diferentes tipos de instalaciones. Los marcadores están codificados por color según la puntuación de calidad.",
+    "description": "Explore las instalaciones de salud en Michigan. Active capas para mostrar diferentes tipos de instalaciones. Los marcadores están codificados por color según el tipo de instalación.",
     "facilityLayers": "Capas de Instalaciones",
     "mapLayers": "Capas del Mapa",
     "layers": "Capas",
     "loading": "Cargando instalaciones…",
     "dataNotice": "AVISO DE DATOS",
-    "dataNoticeText": "Los nombres y ubicaciones de las instalaciones son instalaciones de salud reales de Michigan obtenidas de CMS Hospital Compare. Las puntuaciones de calidad reflejan datos públicos disponibles de CMS, Leapfrog Group, ANCC Magnet Recognition y BCBSM Blue Distinction. Algunas métricas pueden tener un retraso de 3 a 12 meses.",
+    "dataNoticeText": "Los nombres y ubicaciones de las instalaciones son instalaciones de salud reales de Michigan obtenidas de CMS Hospital Compare.",
     "qualityScore": "Puntuación de Calidad",
     "topQuality": "Calidad Superior (90–100)",
     "highQuality": "Alta Calidad (75–89)",

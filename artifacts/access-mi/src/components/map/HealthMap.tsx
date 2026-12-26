@@ -29,27 +29,18 @@ L.Icon.Default.mergeOptions({
     "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png",
 });
 
-const QUALITY_COLORS: Record<string, string> = {
-  gold: "#F4A460",
-  teal: "#00A3A1",
-  blue: "#4A90E2",
-  gray: "#94a3b8",
+// Marker color shows the facility type. It carries no quality signal.
+const FACILITY_TYPE_COLORS: Record<string, string> = {
+  hospital: "#003B5C",
+  fqhc: "#00A3A1",
+  urgent_care: "#E85D4A",
+  behavioral_health: "#7C3AED",
+  specialty: "#F4A460",
+  pharmacy: "#94a3b8",
 };
 
-function getQualityColor(score: number | null): string {
-  if (!score) return QUALITY_COLORS.gray;
-  if (score >= 90) return QUALITY_COLORS.gold;
-  if (score >= 75) return QUALITY_COLORS.teal;
-  if (score >= 60) return QUALITY_COLORS.blue;
-  return QUALITY_COLORS.gray;
-}
-
-function getQualityLabel(score: number | null): string {
-  if (!score) return "No data";
-  if (score >= 90) return "Top Quality";
-  if (score >= 75) return "High Quality";
-  if (score >= 60) return "Good Quality";
-  return "Adequate";
+function getTypeColor(type: string): string {
+  return FACILITY_TYPE_COLORS[type] || "#003B5C";
 }
 
 const FACILITY_TYPE_LABELS: Record<string, string> = {
@@ -102,22 +93,6 @@ function createMarkerIcon(color: string, type: string, pulse = false) {
 }
 
 function buildPopupContent(facility: Facility): string {
-  const badges: string[] = [];
-  if (facility.is_magnet)
-    badges.push(
-      '<span style="background:#F4A460;color:#fff;padding:2px 6px;border-radius:4px;font-size:11px;font-weight:600;">🏆 Magnet</span>',
-    );
-  if (facility.leapfrog_grade === "A")
-    badges.push(
-      '<span style="background:#2D5F3F;color:#fff;padding:2px 6px;border-radius:4px;font-size:11px;font-weight:600;">⭐ Leapfrog A</span>',
-    );
-  if (facility.is_blue_distinction)
-    badges.push(
-      '<span style="background:#0A4C95;color:#fff;padding:2px 6px;border-radius:4px;font-size:11px;font-weight:600;">💙 Blue Distinction</span>',
-    );
-
-  const qualityColor = getQualityColor(facility.quality_score);
-  const qualityLabel = getQualityLabel(facility.quality_score);
   const typeLabel =
     FACILITY_TYPE_LABELS[facility.facility_type] || facility.facility_type;
 
@@ -143,10 +118,8 @@ function buildPopupContent(facility: Facility): string {
       <div style="font-size:14px;font-weight:700;color:#003B5C;margin-bottom:2px;">${facility.name}</div>
       ${facility.system_affiliation ? `<div style="font-size:11px;color:#64748b;margin-bottom:6px;">${facility.system_affiliation}</div>` : ""}
       <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px;">
-        <span style="background:${qualityColor};color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;">${qualityLabel} ${facility.quality_score ?? "-"}/100</span>
-        <span style="font-size:11px;color:#64748b;">${typeLabel}</span>
+        <span style="background:${getTypeColor(facility.facility_type)};color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;">${typeLabel}</span>
       </div>
-      ${badges.length ? `<div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px;">${badges.join("")}</div>` : ""}
       <div style="font-size:12px;color:#334155;margin-bottom:4px;">📍 ${facility.address}, ${facility.city}, MI ${facility.zip}</div>
       ${facility.phone ? `<div style="font-size:12px;color:#334155;margin-bottom:4px;">📞 <a href="tel:${facility.phone}" style="color:#0A4C95;">${facility.phone}</a></div>` : ""}
       ${digitalFeatures.length > 0 ? `<div style="margin:6px 0;display:flex;flex-wrap:wrap;gap:3px;">${digitalFeatures.map((f) => `<span style="background:#e0f7f7;color:#00A3A1;padding:1px 6px;border-radius:3px;font-size:10px;font-weight:500;">🖥️ ${f}</span>`).join("")}</div>` : ""}
@@ -165,8 +138,7 @@ function buildPopupContent(facility: Facility): string {
       }
       ${facility.website ? `<div style="margin-top:8px;"><a href="${facility.website}" target="_blank" rel="noopener noreferrer" style="color:#0A4C95;font-size:12px;font-weight:600;text-decoration:none;">Visit Website →</a></div>` : ""}
       <div style="margin-top:6px;padding-top:4px;font-size:9px;color:#94a3b8;">
-        ${facility.county ? `<a href="/county/${countyToSlug(facility.county)}" style="color:#0A4C95;">View ${facility.county} County →</a> · ` : ""}
-        Quality data sourced from CMS & Leapfrog.
+        ${facility.county ? `<a href="/county/${countyToSlug(facility.county)}" style="color:#0A4C95;">View ${facility.county} County →</a>` : ""}
       </div>
     </div>
   `;
@@ -312,13 +284,8 @@ export default function HealthMap({
       if (!activeLayers.includes(f.facility_type)) return;
       const isMatch =
         !selectedSystem || matchesSystem(f.system_affiliation, selectedSystem);
-      const color = isMatch ? getQualityColor(f.quality_score) : "#d1d5db";
-      // Pulse high-priority gap markers: low quality + behavioral health or FQHC with no quality data
-      const isGapArea =
-        isMatch &&
-        (!f.quality_score || f.quality_score < 60) &&
-        (f.facility_type === "behavioral_health" || f.facility_type === "fqhc");
-      const icon = createMarkerIcon(color, f.facility_type, isGapArea);
+      const color = isMatch ? getTypeColor(f.facility_type) : "#d1d5db";
+      const icon = createMarkerIcon(color, f.facility_type);
       const typeLabel =
         FACILITY_TYPE_LABELS[f.facility_type] || f.facility_type;
       const accessibleName = [f.name, typeLabel, f.city]
