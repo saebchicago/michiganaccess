@@ -7,6 +7,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase, supabaseConfigured } from "@/integrations/supabase/client";
 import {
+  facilitiesInCounty,
+  loadVerifiedFacilities,
+} from "@/lib/verifiedFacilityLookup";
+import {
   AiRequestError,
   CHAT_LIMITS,
   CIVIC_COPILOT_URL,
@@ -109,29 +113,34 @@ function detectCounty(text: string): string | null {
 }
 
 async function fetchContextForCounty(county: string): Promise<string> {
-  if (!supabaseConfigured) return "";
+  const parts: string[] = [];
   try {
-    const { data: facilities } = (await (supabase.from("facilities") as any)
-      .select("name, type, city, phone")
-      .ilike("county", county)
-      .limit(10)) as { data: any[] | null };
+    const facilities = facilitiesInCounty(
+      await loadVerifiedFacilities(),
+      county,
+      10,
+    );
+    if (facilities.length)
+      parts.push(
+        "FACILITIES:\n" +
+          facilities
+            .map(
+              (f) =>
+                `- ${f.name} (${f.type === "fqhc" ? "health center" : "hospital"}) in ${f.city ?? county}${f.phone ? `, ${f.phone}` : ""}`,
+            )
+            .join("\n"),
+      );
+  } catch {
+    // The verified list failed to load; answer without it.
+  }
+  if (!supabaseConfigured) return parts.join("\n\n");
+  try {
     const { data: resources } = (await (
       supabase.from("community_resources") as any
     )
       .select("name, category, city, phone")
       .ilike("county", county)
       .limit(10)) as { data: any[] | null };
-    const parts: string[] = [];
-    if (facilities?.length)
-      parts.push(
-        "FACILITIES:\n" +
-          facilities
-            .map(
-              (f: any) =>
-                `- ${f.name} (${f.type}) in ${f.city}${f.phone ? `, ${f.phone}` : ""}`,
-            )
-            .join("\n"),
-      );
     if (resources?.length)
       parts.push(
         "COMMUNITY RESOURCES:\n" +
@@ -144,7 +153,7 @@ async function fetchContextForCounty(county: string): Promise<string> {
       );
     return parts.join("\n\n");
   } catch {
-    return "";
+    return parts.join("\n\n");
   }
 }
 

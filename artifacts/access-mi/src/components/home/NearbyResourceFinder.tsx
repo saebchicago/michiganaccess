@@ -9,6 +9,12 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
+import {
+  facilityDedupeKey,
+  loadVerifiedFacilities,
+  verifiedWithCoordinates,
+  type LocatedVerifiedFacility,
+} from "@/lib/verifiedFacilityLookup";
 import { haversineDistance } from "@/utils/haversine";
 import { toast } from "sonner";
 
@@ -93,7 +99,7 @@ export default function NearbyResourceFinder() {
       setUserCoords({ lat: searchLat!, lng: searchLng! });
 
       // Fetch resources & facilities with coords in parallel
-      const [resResources, resFacilities] = await Promise.all([
+      const [resResources, resFacilities, verified] = await Promise.all([
         supabase
           .from("community_resources")
           .select("id, resource_name, resource_type, latitude, longitude, address, city, county, phone, website, is_free")
@@ -101,7 +107,12 @@ export default function NearbyResourceFinder() {
           .not("latitude", "is", null),
         supabase
           .from("facilities")
-          .select("id, name, facility_type, latitude, longitude, address, city, county, phone, website")
+          .select("id, name, facility_type, latitude, longitude, address, city, county, phone, website"),
+        // Verified CMS / HRSA sites that publish coordinates. A failed load
+        // leaves the rest of the results intact.
+        loadVerifiedFacilities()
+          .then(verifiedWithCoordinates)
+          .catch((): LocatedVerifiedFacility[] => []),
       ]);
 
       const resources: GeoResource[] = [];
@@ -123,8 +134,27 @@ export default function NearbyResourceFinder() {
         }
       });
 
+      // Verified sites first; a seeded row for the same site is skipped below.
+      const verifiedKeys = new Set<string>();
+      verified.forEach((f) => {
+        verifiedKeys.add(facilityDedupeKey(f.name, f.city));
+        const dist = haversineDistance(searchLat!, searchLng!, f.lat, f.lng);
+        if (dist <= radiusMiles) {
+          resources.push({
+            id: f.id, name: f.name, type: f.type,
+            category: mapResourceType(f.type),
+            lat: f.lat, lng: f.lng,
+            address: f.address || undefined, city: f.city ?? "", county: f.county,
+            phone: f.phone || undefined,
+            distance: Math.round(dist * 10) / 10, isFree: false,
+            source: "facility",
+          });
+        }
+      });
+
       // Process facilities
       (resFacilities.data || []).forEach((f) => {
+        if (verifiedKeys.has(facilityDedupeKey(f.name, f.city))) return;
         const dist = haversineDistance(searchLat!, searchLng!, f.latitude, f.longitude);
         if (dist <= radiusMiles) {
           resources.push({
