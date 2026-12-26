@@ -1293,3 +1293,8 @@ Owner direction: minimize dependence on Supabase. This pass moves backend FUNCTI
 - The Medicaid page, county briefs and Data & Insights showed coverage-loss ranges without Michigan's hold harmless period (MDHHS, updated Dec 9 and announced Dec 15, 2026). All three now state it through `MedicaidPauseNotice.tsx`.
 - The notice switches wording on July 1, 2027 (America/Detroit). The meta description in `routeMeta.ts` and the changelog are static text; revise the description then.
 - Projection figures and method are unchanged.
+
+## Weekly facility refresh (2026-12-26)
+- Named exception: `scripts/build-facility-dataset.mjs`. CMS returns 403 to Node's default user agent, so the CMS request now names itself. HRSA returns an "Access Denied" page to that same name, so its request keeps the default.
+- HRSA relabeled every row "Service Site", which matched none of the script's two accepted labels and left 0 Michigan sites. The new label is accepted alongside the old ones.
+- The dataset itself is unchanged here; the next refresh run regenerates it.

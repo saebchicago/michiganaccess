@@ -6,8 +6,8 @@
  *             | HRSA-active Health Center service delivery / admin+service site
  *
  * Outputs:
- *   src/data/verifiedHealthFacilities.json   — full per-row dataset
- *   src/data/countyFacilityReference.json    — { "County Name": count } for the guard
+ *   src/data/verifiedHealthFacilities.json   - full per-row dataset
+ *   src/data/countyFacilityReference.json    - { "County Name": count } for the guard
  *
  * Re-run on each future CMS/HRSA refresh; do not hand-edit either file.
  *
@@ -82,7 +82,11 @@ async function fetchCmsHospitalsMI() {
   const url =
     `${CMS_HOSPITAL_URL}?conditions%5B0%5D%5Bproperty%5D=state` +
     `&conditions%5B0%5D%5Bvalue%5D=MI&conditions%5B0%5D%5Boperator%5D=%3D&limit=1500`;
-  const res = await fetch(url);
+  // CMS answers 403 to Node's default user agent. HRSA does the reverse, so
+  // fetchHrsaSites() must keep the default.
+  const res = await fetch(url, {
+    headers: { "user-agent": "accessmi-data-bot/1.0 (+https://accessmi.org)" },
+  });
   if (!res.ok) throw new Error(`CMS hospitals fetch failed: ${res.status}`);
   const text = await res.text();
   assertJsonOk(text, "CMS hospitals");
@@ -288,7 +292,7 @@ function validate(facilities, counts) {
     );
   }
 
-  // 4. Expected zero counties under Definition B — only Keweenaw should be 0.
+  // 4. Expected zero counties under Definition B - only Keweenaw should be 0.
   const zeroBSet = Object.entries(counts)
     .filter(([, n]) => n === 0)
     .map(([c]) => c);
@@ -331,9 +335,12 @@ async function main() {
     (r) =>
       r["Site State Abbreviation"]?.trim() === "MI" &&
       r["Site Status Description"]?.trim() === "Active" &&
-      ["Service Delivery Site", "Administrative/Service Delivery Site"].includes(
-        r["Health Center Type Description"]?.trim(),
-      ),
+      // HRSA now labels every row "Service Site"; the older labels stay accepted.
+      [
+        "Service Site",
+        "Service Delivery Site",
+        "Administrative/Service Delivery Site",
+      ].includes(r["Health Center Type Description"]?.trim()),
   );
   console.log(`  filtered to ${hrsaMiActive.length} MI active service sites`);
 
@@ -370,7 +377,7 @@ async function main() {
         url: HRSA_SITES_URL,
         mi_rows: fqhcs.length,
         filter:
-          "Site State Abbreviation == MI AND Site Status Description == Active AND Health Center Type Description in ('Service Delivery Site','Administrative/Service Delivery Site')",
+          "Site State Abbreviation == MI AND Site Status Description == Active AND Health Center Type Description in ('Service Site','Service Delivery Site','Administrative/Service Delivery Site')",
         dedupe_key:
           "FQHC Site NPI Number (preferred); BHCMIS Org # + Site Address + Site Name (fallback when NPI missing)",
       },
