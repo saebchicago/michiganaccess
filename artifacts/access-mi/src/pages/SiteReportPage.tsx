@@ -4,7 +4,6 @@ import { useFacilities } from "@/hooks/useFacilities";
 import { useProviders } from "@/hooks/useProviders";
 import { useCommunityResources } from "@/hooks/useCommunityResources";
 import { useFinancialPrograms } from "@/hooks/useFinancialPrograms";
-import { useQualityMetrics } from "@/hooks/useQualityMetrics";
 import { Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -52,12 +51,7 @@ export default function SiteReportPage() {
   const { data: providers = [], isLoading: pl } = useProviders();
   const { data: resources = [], isLoading: rl } = useCommunityResources();
   const { data: programs = [], isLoading: prl } = useFinancialPrograms();
-  const facilityIds = useMemo(() => facilities.map((f) => f.id), [facilities]);
-  const { data: metrics = [], isLoading: ml } = useQualityMetrics(
-    facilityIds.length > 0 ? facilityIds : undefined,
-  );
-
-  const loading = fl || pl || rl || prl || ml;
+  const loading = fl || pl || rl || prl;
 
   const facilityMap = useMemo(() => {
     const m: Record<string, (typeof facilities)[0]> = {};
@@ -133,7 +127,7 @@ export default function SiteReportPage() {
           <li>Find Care - Provider Directory ({providers.length})</li>
           <li>Health Map</li>
           <li>Financial Help - Programs ({programs.length})</li>
-          <li>Quality Ratings - Metrics ({metrics.length})</li>
+          <li>Quality Ratings (retired, links to official sources)</li>
           <li>Community Resources ({resources.length})</li>
           <li>Health Conditions</li>
           <li>Interactive Elements Summary</li>
@@ -228,7 +222,6 @@ export default function SiteReportPage() {
               <th className="p-1 text-left border-b">Type</th>
               <th className="p-1 text-left border-b">City</th>
               <th className="p-1 text-left border-b">County</th>
-              <th className="p-1 text-left border-b">Quality</th>
               <th className="p-1 text-left border-b">Phone</th>
               <th className="p-1 text-left border-b">Services</th>
             </tr>
@@ -240,7 +233,6 @@ export default function SiteReportPage() {
                 <td className="p-1">{f.facility_type}</td>
                 <td className="p-1">{f.city}</td>
                 <td className="p-1">{f.county}</td>
-                <td className="p-1">{f.quality_score ?? "–"}</td>
                 <td className="p-1">{f.phone ?? "–"}</td>
                 <td className="p-1">
                   {f.services?.slice(0, 3).join(", ")}
@@ -375,49 +367,12 @@ export default function SiteReportPage() {
       </Section>
 
       {/* ── 7. QUALITY METRICS ── */}
-      <Section title={`7. Quality Ratings - Metrics (${metrics.length} total)`}>
+      <Section title="7. Quality Ratings (retired)">
         <Note>
-          The live site shows Recharts bar/line charts comparing facility
-          metrics to state and national averages. Users can filter by metric
-          type and facility. Charts are interactive with tooltips on hover.
+          The quality page no longer shows scores, grades or metrics. The values
+          it used were placeholders with no named source. The page now links to
+          Medicare Care Compare and the Leapfrog Hospital Safety Grade lookup.
         </Note>
-        <table className="w-full text-[10px] border border-border">
-          <thead>
-            <tr className="bg-muted">
-              <th className="p-1 text-left border-b">Facility</th>
-              <th className="p-1 text-left border-b">Metric</th>
-              <th className="p-1 text-left border-b">Type</th>
-              <th className="p-1 text-left border-b">Value</th>
-              <th className="p-1 text-left border-b">State Avg</th>
-              <th className="p-1 text-left border-b">Nat'l Avg</th>
-              <th className="p-1 text-left border-b">Source</th>
-            </tr>
-          </thead>
-          <tbody>
-            {metrics.slice(0, 200).map((m) => (
-              <tr key={m.id} className="border-b border-border/30">
-                <td className="p-1">
-                  {facilityMap[m.facility_id]?.name ??
-                    m.facility_id.slice(0, 8)}
-                </td>
-                <td className="p-1">{m.metric_name}</td>
-                <td className="p-1">{m.metric_type}</td>
-                <td className="p-1">
-                  {m.value ?? "–"}
-                  {m.unit ? ` ${m.unit}` : ""}
-                </td>
-                <td className="p-1">{m.state_average ?? "–"}</td>
-                <td className="p-1">{m.national_average ?? "–"}</td>
-                <td className="p-1">{m.data_source ?? "–"}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        {metrics.length > 200 && (
-          <p className="text-[10px] text-muted-foreground mt-1">
-            Showing first 200 of {metrics.length} metrics.
-          </p>
-        )}
       </Section>
 
       {/* ── 8. COMMUNITY RESOURCES ── */}
@@ -589,24 +544,6 @@ export default function SiteReportPage() {
                 "Show/hide full details",
               ],
               [
-                "Quality",
-                "Metric type filter",
-                "Dropdown/tabs",
-                "Filter metrics by type",
-              ],
-              [
-                "Quality",
-                "Facility selector",
-                "Dropdown (Select)",
-                "Filter metrics by facility",
-              ],
-              [
-                "Quality",
-                "Charts",
-                "Recharts",
-                "Hover for tooltips, compare to averages",
-              ],
-              [
                 "Resources",
                 "Resource type tabs",
                 "Tab buttons",
@@ -669,15 +606,11 @@ export default function SiteReportPage() {
         {[
           {
             name: "facilities",
-            cols: "id, name, facility_type, address, city, county, state, zip, phone, website, hours, latitude, longitude, quality_score, services[], specialties[], insurance_accepted[], languages[], telehealth_available, walk_in, accepting_new_patients, wheelchair_accessible, public_transit, system_affiliation, leapfrog_grade, is_magnet, is_blue_distinction, joint_commission, digital_capabilities",
+            cols: "id, name, facility_type, address, city, county, state, zip, phone, website, hours, latitude, longitude, services[], specialties[], insurance_accepted[], languages[], telehealth_available, walk_in, accepting_new_patients, wheelchair_accessible, public_transit, system_affiliation, leapfrog_grade, is_magnet, is_blue_distinction, joint_commission, digital_capabilities",
           },
           {
             name: "providers",
             cols: "id, first_name, last_name, title, specialty, subspecialty, facility_id→facilities, patient_rating, board_certified, accepting_new_patients, telehealth_available, years_experience, languages[], medical_school, gender, photo_url",
-          },
-          {
-            name: "quality_metrics",
-            cols: "id, facility_id→facilities, metric_name, metric_type, value, unit, state_average, national_average, period, data_source",
           },
           {
             name: "financial_programs",

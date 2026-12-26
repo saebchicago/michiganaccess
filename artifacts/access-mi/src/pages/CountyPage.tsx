@@ -658,18 +658,6 @@ export default function CountyPage() {
                           <h3 className="font-semibold text-sm text-foreground">
                             {f.name}
                           </h3>
-                          <div className="flex items-center gap-1 flex-shrink-0">
-                            {f.joint_commission && (
-                              <Badge className="bg-michigan-forest/10 text-michigan-forest-deep border-michigan-forest/20 text-[9px] px-1 py-0">
-                                ✓ Verified
-                              </Badge>
-                            )}
-                            {f.quality_score && (
-                              <Badge variant="outline" className="text-[10px]">
-                                {f.quality_score}/100
-                              </Badge>
-                            )}
-                          </div>
                         </div>
                         {f.system_affiliation && (
                           <p className="text-[10px] text-primary font-medium">

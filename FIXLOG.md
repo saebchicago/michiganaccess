@@ -1298,3 +1298,10 @@ Owner direction: minimize dependence on Supabase. This pass moves backend FUNCTI
 - Named exception: `scripts/build-facility-dataset.mjs`. CMS returns 403 to Node's default user agent, so the CMS request now names itself. HRSA returns an "Access Denied" page to that same name, so its request keeps the default.
 - HRSA relabeled every row "Service Site", which matched none of the script's two accepted labels and left 0 Michigan sites. The new label is accepted alongside the old ones.
 - The dataset itself is unchanged here; the next refresh run regenerates it.
+
+## Placeholder quality ratings retired (2026-12-26)
+- The Supabase `facilities` table carries `quality_score`, `leapfrog_grade`, `is_magnet`, `is_blue_distinction` and `joint_commission` for 88 seeded rows, and `quality_metrics` holds 60 rows whose own `data_source` reads "(demo data)" with identical values for all 10 hospitals. None has a named source. The site rendered them as CMS, Leapfrog and ANCC data.
+- Removed from display: the `/quality` charts, grades and comparison (the page now links to Medicare Care Compare and the Leapfrog lookup), the map's quality colors, score pill and badges (markers are now colored by facility type), the condition pathway score circle and badges (ranking is by specialty and service match only), and the county page score and "Verified" badge.
+- Copy corrected where it claimed those values: `/quality` and `/find-care` route descriptions, the map notice and legend in all four locales, the footer source strip, and the About page's badge item. `useQualityMetrics` is deleted.
+- Not changed, needs an owner decision: `dataCatalog.ts` still lists `/quality` under CMS and Leapfrog `poweredSurfaces` (sacrosanct file, no named exception). The About and Methodology pages still describe a quality-weighted ranking that the find-care code does not apply. Other seeded columns on the same table (services, telehealth, accepting new patients, digital capabilities) are still rendered.
+- The Supabase rows themselves are untouched.

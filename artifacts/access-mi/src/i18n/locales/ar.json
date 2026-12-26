@@ -161,7 +161,7 @@
     "independentBadge": "✓ مستقل · غير تجاري",
     "dataSourcedFrom": "البيانات مصدرها",
     "privacyStatement": "تحليلات مجمعة خاصة بنا (بدون ملفات تعريف ارتباط). بدون إعلانات، بدون بيع بيانات. راجع سياسة الخصوصية.",
-    "dataAttribution": "البيانات: CMS · HRSA · CDC · Michigan DHHS · Leapfrog"
+    "dataAttribution": "البيانات: CMS · HRSA · CDC · Michigan DHHS"
   },
   "accessibility": {
     "highContrast": "تباين عالي",
@@ -236,13 +236,13 @@
   },
   "healthMap": {
     "title": "خريطة الصحة",
-    "description": "استكشف مرافق الرعاية الصحية في ميشيغان. قم بتبديل الطبقات لعرض أنواع مختلفة من المرافق. العلامات مرمزة بالألوان حسب درجة الجودة.",
+    "description": "استكشف مرافق الرعاية الصحية في ميشيغان. قم بتبديل الطبقات لعرض أنواع مختلفة من المرافق. العلامات مرمزة بالألوان حسب نوع المرفق.",
     "facilityLayers": "طبقات المرافق",
     "mapLayers": "طبقات الخريطة",
     "layers": "الطبقات",
     "loading": "جارٍ تحميل المرافق…",
     "dataNotice": "إشعار البيانات",
-    "dataNoticeText": "أسماء المرافق ومواقعها هي مرافق رعاية صحية حقيقية في ميشيغان مصدرها CMS Hospital Compare. تعكس درجات الجودة البيانات العامة المتاحة من CMS وLeapfrog Group وANCC Magnet Recognition وBCBSM Blue Distinction. قد تتأخر بعض المقاييس من 3 إلى 12 شهراً.",
+    "dataNoticeText": "أسماء المرافق ومواقعها هي مرافق رعاية صحية حقيقية في ميشيغان مصدرها CMS Hospital Compare.",
     "qualityScore": "درجة الجودة",
     "topQuality": "جودة عالية جداً (90–100)",
     "highQuality": "جودة عالية (75–89)",

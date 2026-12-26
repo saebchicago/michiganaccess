@@ -162,7 +162,7 @@
     "independentBadge": "✓ Independent · Non-Commercial",
     "dataSourcedFrom": "Data sourced from",
     "privacyStatement": "Aggregated first-party analytics (no cookies). No ads, no data selling. See Privacy.",
-    "dataAttribution": "Data: CMS · HRSA · CDC · MDHHS · Leapfrog · EPA · NHTSA · EIA"
+    "dataAttribution": "Data: CMS · HRSA · CDC · MDHHS · EPA · NHTSA · EIA"
   },
   "accessibility": {
     "highContrast": "High Contrast",
@@ -237,13 +237,13 @@
   },
   "healthMap": {
     "title": "Health Map",
-    "description": "Explore healthcare facilities across Michigan. Toggle layers to show different facility types. Markers are color-coded by quality score.",
+    "description": "Explore healthcare facilities across Michigan. Toggle layers to show different facility types. Markers are color-coded by facility type.",
     "facilityLayers": "Facility Layers",
     "mapLayers": "Map Layers",
     "layers": "Layers",
     "loading": "Loading facilities…",
     "dataNotice": "DATA NOTICE",
-    "dataNoticeText": "Facility names and locations are real Michigan healthcare facilities sourced from CMS Hospital Compare. Quality scores reflect available public data from CMS, Leapfrog Group, ANCC Magnet Recognition, and BCBSM Blue Distinction. Some metrics may have a 3–12 month lag from source agencies.",
+    "dataNoticeText": "Facility names and locations are real Michigan healthcare facilities sourced from CMS Hospital Compare.",
     "qualityScore": "Quality Score",
     "topQuality": "Top Quality (90–100)",
     "highQuality": "High Quality (75–89)",

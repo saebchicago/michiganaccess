@@ -448,10 +448,6 @@ export default function AboutPage() {
                 desc: "Default sort is distance. When facilities are similarly close (within 2 miles), higher quality scores break the tie - nudging toward safer, more comprehensive options naturally.",
               },
               {
-                title: "Visual Quality Cues",
-                desc: "Badges (🏆 Magnet, ⭐ Leapfrog A, 💙 Blue Distinction) highlight objectively accredited facilities. Labels like 'Most comprehensive nearby' appear only when data supports them.",
-              },
-              {
                 title: "Safety-Net Visibility",
                 desc: "FQHCs and community health centers always appear with prominent 'Recommended affordable option' and 'No one turned away' callouts. They are never suppressed by quality filters.",
               },
