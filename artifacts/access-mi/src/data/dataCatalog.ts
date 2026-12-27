@@ -137,8 +137,8 @@ export const DATA_CATALOG: CatalogEntry[] = [
     cadence: "Quarterly",
     sourceUrl: "https://data.cms.gov/",
     description:
-      "Hospital quality measures, safety indicators, and facility characteristics for every Medicare-certified hospital.",
-    poweredSurfaces: ["/find-care", "/quality"],
+      "Names, addresses, and facility characteristics for Medicare-certified hospitals. Used for the hospital list; no quality measures are ingested.",
+    poweredSurfaces: ["/find-care"],
   },
   {
     id: "cms-provider-data",
@@ -175,8 +175,7 @@ export const DATA_CATALOG: CatalogEntry[] = [
   {
     id: "leapfrog-safety-grade",
     name: "Leapfrog Hospital Safety Grade",
-    kind: "ingested",
-    registryFeed: "Leapfrog Group",
+    kind: "reference",
     publisherOrg: "Leapfrog",
     domain: "Health",
     geography: "Facility",
@@ -184,8 +183,8 @@ export const DATA_CATALOG: CatalogEntry[] = [
     cadence: "Biannual",
     sourceUrl: "https://www.hospitalsafetygrade.org/",
     description:
-      "Letter safety grades assigned to acute-care hospitals from errors, injuries, accidents, and infection measures.",
-    poweredSurfaces: ["/find-care", "/quality"],
+      "Letter safety grades assigned to acute-care hospitals from errors, injuries, accidents, and infection measures. Linked from the quality page; no grades are ingested.",
+    poweredSurfaces: ["/quality"],
   },
   {
     id: "county-health-rankings",
