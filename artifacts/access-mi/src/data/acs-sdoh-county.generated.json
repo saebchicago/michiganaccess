@@ -30,7 +30,7 @@
       "C16002": "https://data.census.gov/table/ACSDT5Y2024.C16002"
     },
     "measure_count": 11,
-    "ingested_at": "2026-12-28T20:10:34.974Z",
+    "ingested_at": "2026-12-28T21:18:05.888Z",
     "ingest_script": "scripts/refresh-acs-sdoh-county.mjs",
     "michigan_county_registry": "src/data/census-geographies.ts",
     "michigan_county_registry_size": 83,
