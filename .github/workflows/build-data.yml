@@ -60,5 +60,7 @@ jobs:
             echo "No data changes."
           else
             git commit -m "data: scheduled rebuild $(date -u +%Y-%m-%d)"
+            # Another data job may have pushed since checkout.
+            git pull --rebase --autostash origin "$GITHUB_REF_NAME"
             git push
           fi
