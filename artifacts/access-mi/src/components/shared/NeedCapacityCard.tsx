@@ -1,6 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ProvenanceTag } from "@/components/shared/ProvenanceTag";
 import {
+  HRSA_HPSA_COUNTY_PROVENANCE,
   HRSA_HPSA_COUNTY_RECORDS,
   getHpsaForCountyName,
   type HpsaDisciplineId,
@@ -28,13 +29,16 @@ function aggregateStatewide(disciplineId: HpsaDisciplineId): {
   countiesWithDesignation: number;
   maxHpsaScore: number | null;
 } {
-  let designatedHpsas = 0;
+  // One designation can cross county lines, so take HRSA's distinct statewide
+  // number instead of adding the county counts.
+  const designatedHpsas =
+    HRSA_HPSA_COUNTY_PROVENANCE.per_discipline.find((d) => d.disciplineId === disciplineId)
+      ?.miDesignatedHpsas ?? 0;
   let countiesWithDesignation = 0;
   let maxHpsaScore: number | null = null;
 
   for (const county of HRSA_HPSA_COUNTY_RECORDS) {
     const d = county.disciplines[disciplineId];
-    designatedHpsas += d.designatedHpsas;
     if (d.designatedHpsas > 0) countiesWithDesignation += 1;
     if (d.maxHpsaScore !== null) {
       maxHpsaScore =

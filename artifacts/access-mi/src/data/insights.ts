@@ -1,3 +1,8 @@
+import figures from "@/data/headline-figures.json";
+
+const { totalCounties: TOTAL, hpsa } = figures;
+const { primaryCare, dental } = hpsa;
+
 export interface InsightDataPoint {
   label: string;
   value: string;
@@ -22,12 +27,12 @@ export const WEEKLY_INSIGHTS: WeeklyInsight[] = [
     // alice-county.generated.json by src/data/__tests__/insights-claims.test.ts.
     // The earlier rural/urban claims (7x fewer PCPs, 1:3,200 vs 1:460, 42 mi,
     // 47 of 83) had no dataset or citation in the repo and were removed.
-    text: "79 of Michigan's 83 counties contain at least one designated primary care Health Professional Shortage Area. Most shortage areas cover part of a county, not all of it.",
-    source: "HRSA HPSA Primary Care detail file (dated 11/02/2026), county rollup by AccessMI (MODELED)",
+    text: `${primaryCare.counties} of Michigan's ${TOTAL} counties contain at least one designated primary care Health Professional Shortage Area. Most shortage areas cover part of a county, not all of it.`,
+    source: `HRSA HPSA Primary Care detail file (dated ${primaryCare.fileDate}), county rollup by AccessMI (MODELED)`,
     href: "/health-equity-atlas",
     dataPoints: [
-      { label: "Counties with a primary care HPSA", value: "79 of 83", context: "designated status" },
-      { label: "Counties without one", value: "4", context: "Antrim, Clinton, Livingston, Midland" },
+      { label: "Counties with a primary care HPSA", value: `${primaryCare.counties} of ${TOTAL}`, context: "designated status" },
+      { label: "Counties without one", value: String(primaryCare.without.length), context: primaryCare.without.join(", ") },
     ],
   },
   {
@@ -55,11 +60,11 @@ export const WEEKLY_INSIGHTS: WeeklyInsight[] = [
   },
   {
     week: 5,
-    text: "76 of Michigan's 83 counties contain at least one designated dental Health Professional Shortage Area. A designation can cover part of a county, a population group or a single facility.",
-    source: "HRSA HPSA Dental Health detail file (dated 11/02/2026), county rollup by AccessMI (MODELED)",
+    text: `${dental.counties} of Michigan's ${TOTAL} counties contain at least one designated dental Health Professional Shortage Area. A designation can cover part of a county, a population group or a single facility.`,
+    source: `HRSA HPSA Dental Health detail file (dated ${dental.fileDate}), county rollup by AccessMI (MODELED)`,
     href: "/equity",
     dataPoints: [
-      { label: "Counties with a dental HPSA", value: "76 of 83", context: "designated status" },
+      { label: "Counties with a dental HPSA", value: `${dental.counties} of ${TOTAL}`, context: "designated status" },
     ],
   },
   {

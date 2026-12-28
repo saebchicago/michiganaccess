@@ -35,7 +35,7 @@ export interface AcsSdohCountyRecord {
   countyFips: string;
   countyName: string;
   /** "populated" when Census values are present; "pending-ci" when the
-   * ingest environment lacked CENSUS_API_KEY and build-data.yml must re-run. */
+   * ingest has not run yet. */
   status: "populated" | "pending-ci";
   /** Percent (one decimal) per measure, or null when Census suppressed it. */
   values: Record<AcsSdohMeasureId, number | null>;
@@ -99,4 +99,4 @@ export function getAcsSdohValue(
 }
 
 /** True iff every county carries Census values. */
-export const ACS_SDOH_IS_POPULATED = false;
+export const ACS_SDOH_IS_POPULATED = true;

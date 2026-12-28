@@ -11,7 +11,8 @@
  * make each ratio are declared per measure in MEASURES below and echoed
  * into provenance so the arithmetic is auditable.
  *
- *   Source   Census ACS 5-Year, api.census.gov/data/<vintage>/acs/acs5
+ *   Source   Census ACS 5-Year table-based Summary File on www2.census.gov
+ *            (same estimates as the API, no key; see lib/acs-summary-file.mjs)
  *   Tables   B17001 (poverty), B17020 (poverty by age), B25070 (rent as %
  *            of income), B25091 (owner costs as % of income), B08201
  *            (vehicles by household), B08303 (travel time to work),
@@ -25,22 +26,18 @@
  * table is the cleaner source for a follow-up.
  *
  * Margins of error are not propagated through the ratios; the payload
- * carries estimates only and says so in provenance. The Census API caps
- * `get=` at 50 variables, so the fetch is split into table groups.
+ * carries estimates only and says so in provenance.
  *
- * Follows the refresh-acs-broadband-county.mjs "pending-ci" pattern: if
- * CENSUS_API_KEY is not set (or a fetch fails without --require-live) the
- * script writes a stub - all 83 counties, every value null, status
- * "pending-ci", value_label PENDING - so downstream code compiles and
- * renders the coverage state. build-data.yml runs it with the key.
+ * A failed fetch is always fatal and leaves the committed data untouched.
  *
  * Run with --apply to write both files; without --apply it prints a
- * summary. --require-live makes a missing key or failed fetch fatal.
+ * summary.
  */
 import { writeFile, readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { fetchAndRecord, writeManifest } from "./lib/ingest-manifest.mjs";
+import { writeManifest } from "./lib/ingest-manifest.mjs";
+import { fetchCountyVariables, summaryFileBase } from "./lib/acs-summary-file.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(here, "..");
@@ -49,12 +46,10 @@ const outJsonPath = path.join(projectRoot, "src/data/acs-sdoh-county.generated.j
 const outTsPath = path.join(projectRoot, "src/data/acs-sdoh-county.ts");
 
 const APPLY = process.argv.includes("--apply");
-const REQUIRE_LIVE = process.argv.includes("--require-live");
-const CENSUS_API_KEY = process.env.CENSUS_API_KEY ?? "";
 
 const ACS_VINTAGE = 2024; // 2020-2024 5-Year release
 const ACS_WINDOW = `${ACS_VINTAGE - 4}-${ACS_VINTAGE}`;
-const ACS_BASE = "https://api.census.gov/data";
+const ACS_BASE = summaryFileBase(ACS_VINTAGE);
 const ACS_DATASET = `${ACS_VINTAGE}/acs/acs5`;
 const SOURCE_LANDING = "https://www.census.gov/programs-surveys/acs/data.html";
 const tableUrl = (t) => `https://data.census.gov/table/ACSDT5Y${ACS_VINTAGE}.${t}`;
@@ -165,13 +160,8 @@ const MEASURES = [
   },
 ];
 
-/** Split the distinct variable list into <=45-variable API requests. */
-function variableGroups() {
-  const all = [...new Set(MEASURES.flatMap((m) => [...m.numerator, ...m.universe, ...(m.excluded ?? [])]))];
-  const groups = [];
-  for (let i = 0; i < all.length; i += 45) groups.push(all.slice(i, i + 45));
-  return groups;
-}
+/** Every distinct Census variable the measures use. */
+const ALL_VARIABLES = [...new Set(MEASURES.flatMap((m) => [...m.numerator, ...m.universe, ...(m.excluded ?? [])]))];
 
 async function loadMiCountyFips() {
   const src = await readFile(registryPath, "utf8");
@@ -190,52 +180,6 @@ async function loadMiCountyFips() {
 
 const manifestEntries = [];
 const BUILD_ID = `refresh-acs-sdoh-county-${new Date().toISOString().replace(/[:.]/g, "-")}`;
-
-/** Fetch every variable group; return Map<fips, Map<variable, number>>. */
-async function fetchAcs() {
-  const byFips = new Map();
-  const groups = variableGroups();
-  for (let gi = 0; gi < groups.length; gi++) {
-    const vars = groups[gi];
-    const params = new URLSearchParams({
-      get: `NAME,${vars.join(",")}`,
-      for: "county:*",
-      in: "state:26",
-      key: CENSUS_API_KEY,
-    });
-    const text = await fetchAndRecord({
-      sourceId: `census-acs5-sdoh-county-group${gi + 1}`,
-      url: `${ACS_BASE}/${ACS_DATASET}?${params}`,
-      headers: { "user-agent": "accessmi-data-refresh", accept: "application/json" },
-      vintage: ACS_WINDOW,
-      minBytes: 500,
-      entries: manifestEntries,
-    });
-    let rows;
-    try {
-      rows = JSON.parse(text);
-    } catch (err) {
-      throw new Error(`ACS group ${gi + 1} response was not valid JSON: ${err.message}`);
-    }
-    if (!Array.isArray(rows) || rows.length < 2) throw new Error(`ACS group ${gi + 1} returned no rows`);
-    const header = rows[0];
-    const idx = Object.fromEntries(header.map((h, i) => [h, i]));
-    for (const c of [...vars, "state", "county"]) {
-      if (idx[c] === undefined) throw new Error(`Schema drift: ACS response missing "${c}"`);
-    }
-    for (const r of rows.slice(1)) {
-      const fips = `${r[idx.state]}${r[idx.county]}`;
-      const cells = byFips.get(fips) ?? new Map();
-      for (const c of vars) {
-        const n = Number(r[idx[c]]);
-        // Census encodes suppressed/unavailable estimates as negative sentinels.
-        cells.set(c, Number.isFinite(n) && n >= 0 ? n : null);
-      }
-      byFips.set(fips, cells);
-    }
-  }
-  return byFips;
-}
 
 const sum = (cells, vars) => {
   let s = 0;
@@ -266,18 +210,6 @@ function computeValues(cells) {
   return values;
 }
 
-const nullValues = () => Object.fromEntries(MEASURES.map((m) => [m.id, null]));
-
-function buildStubCounties(miFips, reason) {
-  return [...miFips.entries()].sort().map(([fips, name]) => ({
-    countyFips: fips,
-    countyName: name,
-    status: "pending-ci",
-    values: nullValues(),
-    pendingReason: reason,
-  }));
-}
-
 function buildPopulatedCounties(miFips, byFips) {
   const records = [];
   const missing = [];
@@ -292,7 +224,7 @@ function buildPopulatedCounties(miFips, byFips) {
   return { records, missing };
 }
 
-function buildProvenance(ingestedAt, populated, pendingReason) {
+function buildProvenance(ingestedAt) {
   const tables = [...new Set(MEASURES.flatMap((m) => m.tables))].sort();
   return {
     source_name: `U.S. Census Bureau ACS 5-Year (${ACS_WINDOW}), county SDOH bundle`,
@@ -307,15 +239,15 @@ function buildProvenance(ingestedAt, populated, pendingReason) {
     ingest_script: "scripts/refresh-acs-sdoh-county.mjs",
     michigan_county_registry: "src/data/census-geographies.ts",
     michigan_county_registry_size: 83,
-    value_label: populated ? "VERIFIED" : "PENDING",
-    populated,
-    pending_reason: pendingReason,
+    value_label: "VERIFIED",
+    populated: true,
+    pending_reason: null,
     notes:
-      "Each measure is numerator / (universe - not-computed cells) * 100 from Census-published county counts; the exact variables are listed per measure. Values are direct tabulations (VERIFIED). Margins of error are not propagated through the ratios; this payload carries estimates only. Negative Census sentinels (suppressed or unavailable estimates) become null, never zero. When status = 'pending-ci' the ingest environment lacked CENSUS_API_KEY or could not reach api.census.gov; build-data.yml re-runs this script with the key to populate. The broadband subscription file (acs-broadband-county) is a separate ingest and may sit on an older ACS window.",
+      "Each measure is numerator / (universe - not-computed cells) * 100 from Census-published county counts; the exact variables are listed per measure. Values are direct tabulations (VERIFIED). Margins of error are not propagated through the ratios; this payload carries estimates only. Negative Census sentinels (suppressed or unavailable estimates) become null, never zero. Read from the Census table-based Summary File, which needs no API key. The broadband subscription file (acs-broadband-county) is a separate ingest and may sit on an older ACS window.",
   };
 }
 
-function buildTsShim(populated) {
+function buildTsShim() {
   const idUnion = MEASURES.map((m) => `  | "${m.id}"`).join("\n");
   return `/**
  * Typed accessor for the ACS 5-Year county SDOH bundle. The JSON payload
@@ -344,7 +276,7 @@ export interface AcsSdohCountyRecord {
   countyFips: string;
   countyName: string;
   /** "populated" when Census values are present; "pending-ci" when the
-   * ingest environment lacked CENSUS_API_KEY and build-data.yml must re-run. */
+   * ingest has not run yet. */
   status: "populated" | "pending-ci";
   /** Percent (one decimal) per measure, or null when Census suppressed it. */
   values: Record<AcsSdohMeasureId, number | null>;
@@ -408,58 +340,37 @@ export function getAcsSdohValue(
 }
 
 /** True iff every county carries Census values. */
-export const ACS_SDOH_IS_POPULATED = ${populated};
+export const ACS_SDOH_IS_POPULATED = true;
 `;
 }
 
 async function main() {
   const miFips = await loadMiCountyFips();
-  console.log(`[refresh-acs-sdoh-county] MI counties in registry: ${miFips.size}; measures: ${MEASURES.length}; API requests: ${variableGroups().length}`);
+  console.log(`[refresh-acs-sdoh-county] MI counties in registry: ${miFips.size}; measures: ${MEASURES.length}; variables: ${ALL_VARIABLES.length}`);
 
-  const hasKey = CENSUS_API_KEY.length > 0;
-  if (REQUIRE_LIVE && !hasKey) {
-    throw new Error("CENSUS_API_KEY is empty and --require-live was passed. Refusing to write pending-ci stub in CI mode.");
-  }
-
-  let records;
-  let populated = false;
-  let pendingReason = null;
-  if (!hasKey) {
-    pendingReason = "Requires CENSUS_API_KEY. build-data.yml runs refresh-acs-sdoh-county.mjs with the key set to populate real values.";
-  } else {
-    try {
-      const byFips = await fetchAcs();
-      const built = buildPopulatedCounties(miFips, byFips);
-      if (built.missing.length > 0) throw new Error(`ACS returned no rows for ${built.missing.length} counties: ${built.missing.join(", ")}`);
-      records = built.records;
-      populated = true;
-    } catch (err) {
-      if (REQUIRE_LIVE) throw err;
-      pendingReason = `Could not fetch or parse ACS (${err.message}). Re-run on build-data.yml to populate.`;
-    }
-  }
-  if (!populated) {
-    console.warn(`[refresh-acs-sdoh-county] ${pendingReason}`);
-    records = buildStubCounties(miFips, pendingReason);
-  }
+  const byFips = await fetchCountyVariables({
+    vintage: ACS_VINTAGE,
+    vars: ALL_VARIABLES,
+    stateFips: "26",
+    sourcePrefix: "census-acs5-sdoh-county",
+    entries: manifestEntries,
+  });
+  const { records, missing } = buildPopulatedCounties(miFips, byFips);
+  if (missing.length > 0) throw new Error(`ACS returned no rows for ${missing.length} counties: ${missing.join(", ")}`);
 
   if (records.length !== 83) throw new Error(`Sanity: county count ${records.length} != 83.`);
-  if (populated) {
-    for (const r of records) {
-      for (const [id, val] of Object.entries(r.values)) {
-        if (val !== null && (val < 0 || val > 100)) throw new Error(`Sanity: ${id} ${val} for ${r.countyName} outside [0, 100].`);
-      }
+  for (const r of records) {
+    for (const [id, val] of Object.entries(r.values)) {
+      if (val !== null && (val < 0 || val > 100)) throw new Error(`Sanity: ${id} ${val} for ${r.countyName} outside [0, 100].`);
     }
-    console.log("[refresh-acs-sdoh-county] first 3 counties:");
-    for (const r of records.slice(0, 3)) {
-      console.log(`  ${r.countyFips} ${r.countyName}  poverty=${r.values.povertyPct}%  rentBurden=${r.values.rentBurden30Pct}%  noVehicle=${r.values.noVehicleHouseholdsPct}%`);
-    }
-  } else {
-    console.log("[refresh-acs-sdoh-county] stub: 83 counties in pending-ci state.");
+  }
+  console.log("[refresh-acs-sdoh-county] first 3 counties:");
+  for (const r of records.slice(0, 3)) {
+    console.log(`  ${r.countyFips} ${r.countyName}  poverty=${r.values.povertyPct}%  rentBurden=${r.values.rentBurden30Pct}%  noVehicle=${r.values.noVehicleHouseholdsPct}%`);
   }
 
   const payload = {
-    provenance: buildProvenance(new Date().toISOString(), populated, pendingReason),
+    provenance: buildProvenance(new Date().toISOString()),
     measures: MEASURES.map((m) => ({
       id: m.id,
       label: m.label,
@@ -473,7 +384,7 @@ async function main() {
     })),
     counties: records,
   };
-  const shim = buildTsShim(populated ? "true" : "false");
+  const shim = buildTsShim();
 
   if (!APPLY) {
     console.log(`\n[refresh-acs-sdoh-county] dry-run. Re-run with --apply to write ${path.relative(projectRoot, outJsonPath)} + ${path.relative(projectRoot, outTsPath)}.`);
@@ -481,7 +392,7 @@ async function main() {
   }
   await writeFile(outJsonPath, JSON.stringify(payload, null, 2) + "\n", "utf8");
   await writeFile(outTsPath, shim, "utf8");
-  console.log(`\n[refresh-acs-sdoh-county] wrote ${path.relative(projectRoot, outJsonPath)} (${records.length} counties, populated=${populated}) and ${path.relative(projectRoot, outTsPath)}.`);
+  console.log(`\n[refresh-acs-sdoh-county] wrote ${path.relative(projectRoot, outJsonPath)} (${records.length} counties) and ${path.relative(projectRoot, outTsPath)}.`);
 
   if (manifestEntries.length > 0) {
     const manifestPath = await writeManifest({ projectRoot, buildId: BUILD_ID, entries: manifestEntries });

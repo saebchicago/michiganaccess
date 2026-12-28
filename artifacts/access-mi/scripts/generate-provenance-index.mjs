@@ -85,3 +85,28 @@ writeFileSync(OUT, JSON.stringify(payload, null, 2) + "\n");
 console.log(
   `[generate-provenance-index] wrote ${OUT_NAME} - ${count} dataset ingest date(s).`,
 );
+
+/**
+ * Headline figures quoted in copy (homepage stat, weekly insight, data story,
+ * signal, quiz). They used to be typed by hand, so any new HRSA or Census
+ * release failed the suite and blocked every weekly refresh. Kept tiny so the
+ * main bundle never imports a whole dataset.
+ */
+const readData = (name) => JSON.parse(readFileSync(path.join(DATA_DIR, name), "utf8"));
+const hrsa = readData("hrsa-hpsa-county.generated.json");
+const saipe = readData("saipe-county.generated.json");
+
+const hpsaFigure = (id) => ({
+  counties: hrsa.counties.filter((c) => c.disciplines[id].designatedHpsas > 0).length,
+  without: hrsa.counties.filter((c) => !(c.disciplines[id].designatedHpsas > 0)).map((c) => c.countyName),
+  fileDate: hrsa.provenance.per_discipline.find((p) => p.disciplineId === id).dwCreateDate,
+});
+
+const figures = {
+  _meta: { generator: "scripts/generate-provenance-index.mjs", note: "Derived file. Do not hand-edit; regenerate instead." },
+  totalCounties: hrsa.counties.length,
+  hpsa: { primaryCare: hpsaFigure("primaryCare"), dental: hpsaFigure("dental") },
+  saipe: { year: saipe.provenance.estimate_year, povertyPct: saipe.provenance.statewide.povertyPct },
+};
+writeFileSync(path.join(DATA_DIR, "headline-figures.json"), JSON.stringify(figures, null, 2) + "\n");
+console.log("[generate-provenance-index] wrote headline-figures.json.");

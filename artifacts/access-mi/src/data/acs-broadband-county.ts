@@ -15,18 +15,18 @@ export interface AcsBroadbandCountyRecord {
   countyFips: string;
   countyName: string;
   /** "populated" when real values are present, "pending-ci" when the
-   * ingest environment lacked CENSUS_API_KEY and CI must re-run, or
+   * ingest has not run yet, or
    * "no-data" when ACS returned nothing for the county. */
   status: "populated" | "pending-ci" | "no-data";
   /** ACS B28002_001E - total households (universe), or null. */
   households: number | null;
-  /** ACS B28002_007E - households with any broadband subscription, or null. */
+  /** ACS B28002_004E - households with any broadband subscription, or null. */
   householdsWithBroadband: number | null;
   /** Percent, 2 decimals, computed as broadband / households * 100, or null. */
   broadbandSubscriptionRate: number | null;
   /** ACS B28002_001M - margin of error for households (90% confidence), or null. */
   householdsMoe: number | null;
-  /** ACS B28002_007M - margin of error for broadband households (90% confidence), or null. */
+  /** ACS B28002_004M - margin of error for broadband households (90% confidence), or null. */
   householdsWithBroadbandMoe: number | null;
   /** Human-readable reason when the record is not populated. */
   pendingReason: string | null;

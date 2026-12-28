@@ -9,11 +9,10 @@ import type { ClaimReview } from "@/data/claimReview";
  */
 export const CLAIM_REVIEWS: Record<string, ClaimReview> = {
   "insight:0": {
-    basis: "dataset",
+    basis: "derived",
     evidence: "hrsa-hpsa-county.generated.json: counties with designatedHpsas > 0 for the discipline",
     test: "src/data/__tests__/insights-claims.test.ts",
-    checked: "2026-11-22",
-    fingerprint: "pfiasv",
+    checked: "2026-12-28",
   },
   "insight:1": {
     basis: "dataset",
@@ -30,11 +29,10 @@ export const CLAIM_REVIEWS: Record<string, ClaimReview> = {
     fingerprint: "1u4daiq",
   },
   "insight:5": {
-    basis: "dataset",
+    basis: "derived",
     evidence: "hrsa-hpsa-county.generated.json: counties with designatedHpsas > 0 for the discipline",
     test: "src/data/__tests__/insights-claims.test.ts",
-    checked: "2026-11-22",
-    fingerprint: "54875h",
+    checked: "2026-12-28",
   },
   "insight:6": {
     basis: "reported",
@@ -79,11 +77,10 @@ export const CLAIM_REVIEWS: Record<string, ClaimReview> = {
     fingerprint: "1pbizfm",
   },
   "story:dental-desert": {
-    basis: "dataset",
+    basis: "derived",
     evidence: "hrsa-hpsa-county.generated.json: counties with designatedHpsas > 0 for the discipline",
     test: "src/data/__tests__/insights-claims.test.ts",
-    checked: "2026-11-22",
-    fingerprint: "171il1q",
+    checked: "2026-12-28",
   },
   "story:prek-for-all-coverage": {
     basis: "reported",
@@ -128,11 +125,10 @@ export const CLAIM_REVIEWS: Record<string, ClaimReview> = {
     fingerprint: "2p91zw",
   },
   "signal:s15": {
-    basis: "dataset",
+    basis: "derived",
     evidence: "hrsa-hpsa-county.generated.json: counties with designatedHpsas > 0 for the discipline",
     test: "src/data/__tests__/insights-claims.test.ts",
-    checked: "2026-11-22",
-    fingerprint: "f2b4zu",
+    checked: "2026-12-28",
   },
   // quiz question 1
   "quiz:36i20b": {
@@ -152,19 +148,17 @@ export const CLAIM_REVIEWS: Record<string, ClaimReview> = {
   },
   // quiz question 3
   "quiz:192yzei": {
-    basis: "dataset",
+    basis: "derived",
     evidence: "hrsa-hpsa-county.generated.json: counties with designatedHpsas > 0 for the discipline",
     test: "src/data/__tests__/insights-claims.test.ts",
-    checked: "2026-11-22",
-    fingerprint: "1cxozeb",
+    checked: "2026-12-28",
   },
   // quiz question 4
   "quiz:uublxt": {
-    basis: "dataset",
+    basis: "derived",
     evidence: "hrsa-hpsa-county.generated.json: counties with designatedHpsas > 0 for the discipline",
     test: "src/data/__tests__/insights-claims.test.ts",
-    checked: "2026-11-22",
-    fingerprint: "ad1bpa",
+    checked: "2026-12-28",
   },
   // quiz question 5
   "quiz:oqkb7l": {
@@ -207,20 +201,18 @@ export const CLAIM_REVIEWS: Record<string, ClaimReview> = {
     fingerprint: "llv4ib",
   },
   // quiz question 10
-  "quiz:4bo5u8": {
-    basis: "dataset",
+  "quiz:107dzlq": {
+    basis: "derived",
     evidence: "public/data/michigan-county-income-poverty.json provenance.statewide.povertyPct",
     test: "src/data/__tests__/insights-claims.test.ts",
-    checked: "2026-11-22",
-    fingerprint: "3isz72",
+    checked: "2026-12-28",
   },
   // homepage rotating stat 1
   "hero:1n2sjmu": {
-    basis: "dataset",
+    basis: "derived",
     evidence: "hrsa-hpsa-county.generated.json: counties with designatedHpsas > 0 for the discipline",
     test: "src/data/__tests__/insights-claims.test.ts",
-    checked: "2026-11-22",
-    fingerprint: "8f2p1n",
+    checked: "2026-12-28",
   },
   // homepage rotating stat 2
   "hero:18ll44h": {

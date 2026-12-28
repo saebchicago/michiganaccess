@@ -13,6 +13,8 @@
  *
  * Basis:
  *   dataset   the figure is asserted against a committed dataset by `test`
+ *   derived   the text is built from a committed dataset, so it changes with
+ *             the data; `test` asserts it and the fingerprint is not compared
  *   manifest  the figure's value appears in SOURCE_MANIFEST (owner-ratified)
  *   reported  a publisher states the figure; `url` is where, `checked` when
  *   law       a statute, rule or enacted budget states it; `url` required
@@ -21,7 +23,7 @@
  * recorded in docs/claim-ledger.json as INSUFFICIENT_DATA. This file never
  * holds an "unverified" basis.
  */
-export type ClaimBasis = "dataset" | "manifest" | "reported" | "law";
+export type ClaimBasis = "dataset" | "derived" | "manifest" | "reported" | "law";
 
 export interface ClaimReview {
   basis: ClaimBasis;
@@ -29,14 +31,14 @@ export interface ClaimReview {
   evidence: string;
   /** Required for reported and law. */
   url?: string;
-  /** Required for dataset: the test file that asserts the figure. */
+  /** Required for dataset and derived: the test file that asserts the figure. */
   test?: string;
   /** Required for manifest: the SOURCE_MANIFEST value string. */
   manifestValue?: string;
   /** ISO date of the review. */
   checked: string;
-  /** Fingerprint of the entry's rendered text at review time. */
-  fingerprint: string;
+  /** Fingerprint of the entry's rendered text at review time. Not used for derived. */
+  fingerprint?: string;
 }
 
 /** Stable short hash of the rendered text of a claim (FNV-1a, base 36). */

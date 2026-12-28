@@ -11,6 +11,13 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
+import figures from "@/data/headline-figures.json";
+
+// Dataset-backed answers are read from the data, so a new HRSA or Census
+// release flows through. Typed-in copies blocked every weekly data refresh.
+const { totalCounties: TOTAL, saipe } = figures;
+const { primaryCare, dental } = figures.hpsa;
+const SAIPE_POVERTY = `${saipe.povertyPct}%`;
 
 interface Question {
   q: string;
@@ -37,17 +44,17 @@ export const QUESTIONS: Question[] = [
   },
   {
     q: "How many of Michigan's 83 counties contain a designated dental shortage area?",
-    options: ["24", "41", "59", "76"],
+    options: ["24", "41", "59", String(dental.counties)],
     answer: 3,
-    fact: "76 of 83 counties contain at least one HRSA-designated dental Health Professional Shortage Area. Many designations cover only part of a county or one population group.",
-    source: "HRSA HPSA Dental Health detail file (11/02/2026), AccessMI county rollup",
+    fact: `${dental.counties} of ${TOTAL} counties contain at least one HRSA-designated dental Health Professional Shortage Area. Many designations cover only part of a county or one population group.`,
+    source: `HRSA HPSA Dental Health detail file (${dental.fileDate}), AccessMI county rollup`,
   },
   {
     q: "How many Michigan counties contain a designated primary care shortage area?",
-    options: ["31", "47", "62", "79"],
+    options: ["31", "47", "62", String(primaryCare.counties)],
     answer: 3,
-    fact: "79 of 83 counties contain at least one HRSA-designated primary care Health Professional Shortage Area.",
-    source: "HRSA HPSA Primary Care detail file (11/02/2026), AccessMI county rollup",
+    fact: `${primaryCare.counties} of ${TOTAL} counties contain at least one HRSA-designated primary care Health Professional Shortage Area.`,
+    source: `HRSA HPSA Primary Care detail file (${primaryCare.fileDate}), AccessMI county rollup`,
   },
   {
     q: "Michigan's prison population is at its lowest level since which year?",
@@ -85,11 +92,11 @@ export const QUESTIONS: Question[] = [
     source: "Michigan State Police, Feb 10, 2026",
   },
   {
-    q: "What share of Michigan residents lived below the poverty line in 2024, by the Census Bureau's SAIPE estimate?",
-    options: ["7.9%", "13.4%", "18.8%", "24.1%"],
+    q: "What share of Michigan residents live below the poverty line, by the Census Bureau's latest SAIPE estimate?",
+    options: ["7.9%", SAIPE_POVERTY, "18.8%", "24.1%"],
     answer: 1,
-    fact: "13.4% statewide. SAIPE is a model-based estimate.",
-    source: "U.S. Census Bureau SAIPE, 2024 estimates (MODELED)",
+    fact: `${SAIPE_POVERTY} statewide in ${saipe.year}. SAIPE is a model-based estimate.`,
+    source: `U.S. Census Bureau SAIPE, ${saipe.year} estimates (MODELED)`,
   },
 ];
 

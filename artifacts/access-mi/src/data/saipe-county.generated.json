@@ -2,17 +2,17 @@
   "provenance": {
     "source_name": "U.S. Census Bureau Small Area Income and Poverty Estimates (SAIPE), state and county",
     "source_url": "https://www.census.gov/programs-surveys/saipe.html",
-    "download_url": "https://www2.census.gov/programs-surveys/saipe/datasets/2024/2024-state-and-county/est24-mi.txt",
-    "estimate_year": 2024,
-    "ingested_at": "2026-11-03T07:26:44.468Z",
+    "download_url": "https://www2.census.gov/programs-surveys/saipe/datasets/2025/2025-state-and-county/est25-mi.txt",
+    "estimate_year": 2025,
+    "ingested_at": "2026-12-28T20:36:55.234Z",
     "ingest_script": "scripts/refresh-saipe-county.mjs",
     "michigan_county_registry": "src/data/census-geographies.ts",
     "michigan_county_registry_size": 83,
     "statewide": {
-      "povertyPct": 13.4,
-      "childPovertyPct": 17.7,
-      "schoolAgePovertyPct": 16.8,
-      "medianHouseholdIncome": 72336
+      "povertyPct": 12.6,
+      "childPovertyPct": 16.3,
+      "schoolAgePovertyPct": 15.8,
+      "medianHouseholdIncome": 75742
     },
     "value_label": "MODELED",
     "populated": true,
@@ -51,27 +51,27 @@
       "countyName": "Alcona",
       "status": "populated",
       "values": {
-        "povertyPct": 15.1,
-        "childPovertyPct": 23.2,
-        "schoolAgePovertyPct": 23.6,
-        "medianHouseholdIncome": 53966
+        "povertyPct": 13.3,
+        "childPovertyPct": 23.6,
+        "schoolAgePovertyPct": 24.1,
+        "medianHouseholdIncome": 58614
       },
       "confidence": {
         "povertyPct": [
-          12.4,
-          17.8
+          10.3,
+          16.3
         ],
         "childPovertyPct": [
-          15.4,
-          31
+          14.3,
+          32.9
         ],
         "medianHouseholdIncome": [
-          49036,
-          58896
+          52273,
+          64955
         ]
       },
-      "peopleInPoverty": 1587,
-      "childrenInPoverty": 308,
+      "peopleInPoverty": 1395,
+      "childrenInPoverty": 318,
       "pendingReason": null
     },
     {
@@ -79,27 +79,27 @@
       "countyName": "Alger",
       "status": "populated",
       "values": {
-        "povertyPct": 12.2,
-        "childPovertyPct": 14,
-        "schoolAgePovertyPct": 13.6,
-        "medianHouseholdIncome": 63959
+        "povertyPct": 11.8,
+        "childPovertyPct": 13.4,
+        "schoolAgePovertyPct": 13.1,
+        "medianHouseholdIncome": 65982
       },
       "confidence": {
         "povertyPct": [
-          9.4,
-          15
+          8.8,
+          14.8
         ],
         "childPovertyPct": [
-          9.5,
-          18.5
+          8,
+          18.8
         ],
         "medianHouseholdIncome": [
-          57527,
-          70391
+          57847,
+          74117
         ]
       },
-      "peopleInPoverty": 951,
-      "childrenInPoverty": 171,
+      "peopleInPoverty": 919,
+      "childrenInPoverty": 169,
       "pendingReason": null
     },
     {
@@ -107,27 +107,27 @@
       "countyName": "Allegan",
       "status": "populated",
       "values": {
-        "povertyPct": 8.2,
-        "childPovertyPct": 9.5,
-        "schoolAgePovertyPct": 8.8,
-        "medianHouseholdIncome": 85080
+        "povertyPct": 8.8,
+        "childPovertyPct": 10.5,
+        "schoolAgePovertyPct": 10,
+        "medianHouseholdIncome": 82985
       },
       "confidence": {
         "povertyPct": [
-          6.6,
-          9.8
+          7.1,
+          10.5
         ],
         "childPovertyPct": [
-          6.6,
-          12.4
+          7.4,
+          13.6
         ],
         "medianHouseholdIncome": [
-          82064,
-          88096
+          77804,
+          88166
         ]
       },
-      "peopleInPoverty": 9990,
-      "childrenInPoverty": 2555,
+      "peopleInPoverty": 10746,
+      "childrenInPoverty": 2780,
       "pendingReason": null
     },
     {
@@ -135,27 +135,27 @@
       "countyName": "Alpena",
       "status": "populated",
       "values": {
-        "povertyPct": 16.7,
-        "childPovertyPct": 22.1,
-        "schoolAgePovertyPct": 20.9,
-        "medianHouseholdIncome": 57827
+        "povertyPct": 12.9,
+        "childPovertyPct": 15.8,
+        "schoolAgePovertyPct": 15.9,
+        "medianHouseholdIncome": 60243
       },
       "confidence": {
         "povertyPct": [
-          14.4,
-          19
+          10.3,
+          15.5
         ],
         "childPovertyPct": [
-          17.2,
-          27
+          9.7,
+          21.9
         ],
         "medianHouseholdIncome": [
-          51786,
-          63868
+          56056,
+          64430
         ]
       },
-      "peopleInPoverty": 4781,
-      "childrenInPoverty": 1148,
+      "peopleInPoverty": 3668,
+      "childrenInPoverty": 814,
       "pendingReason": null
     },
     {
@@ -163,27 +163,27 @@
       "countyName": "Antrim",
       "status": "populated",
       "values": {
-        "povertyPct": 10.7,
-        "childPovertyPct": 15.7,
-        "schoolAgePovertyPct": 15.1,
-        "medianHouseholdIncome": 69924
+        "povertyPct": 9.6,
+        "childPovertyPct": 14.4,
+        "schoolAgePovertyPct": 14.3,
+        "medianHouseholdIncome": 74010
       },
       "confidence": {
         "povertyPct": [
-          8.6,
-          12.8
+          7.5,
+          11.7
         ],
         "childPovertyPct": [
-          11.1,
-          20.3
+          9.1,
+          19.7
         ],
         "medianHouseholdIncome": [
-          67193,
-          72655
+          67407,
+          80613
         ]
       },
-      "peopleInPoverty": 2616,
-      "childrenInPoverty": 620,
+      "peopleInPoverty": 2371,
+      "childrenInPoverty": 566,
       "pendingReason": null
     },
     {
@@ -191,27 +191,27 @@
       "countyName": "Arenac",
       "status": "populated",
       "values": {
-        "povertyPct": 11.7,
-        "childPovertyPct": 17.1,
-        "schoolAgePovertyPct": 16.6,
-        "medianHouseholdIncome": 58859
+        "povertyPct": 13.8,
+        "childPovertyPct": 17.7,
+        "schoolAgePovertyPct": 17,
+        "medianHouseholdIncome": 58585
       },
       "confidence": {
         "povertyPct": [
-          9.1,
-          14.3
+          10.8,
+          16.8
         ],
         "childPovertyPct": [
-          10.5,
-          23.7
+          10.1,
+          25.3
         ],
         "medianHouseholdIncome": [
-          55505,
-          62213
+          53550,
+          63620
         ]
       },
-      "peopleInPoverty": 1754,
-      "childrenInPoverty": 464,
+      "peopleInPoverty": 2064,
+      "childrenInPoverty": 460,
       "pendingReason": null
     },
     {
@@ -219,27 +219,27 @@
       "countyName": "Baraga",
       "status": "populated",
       "values": {
-        "povertyPct": 14.6,
-        "childPovertyPct": 18.4,
-        "schoolAgePovertyPct": 19.2,
-        "medianHouseholdIncome": 59617
+        "povertyPct": 14.3,
+        "childPovertyPct": 18.2,
+        "schoolAgePovertyPct": 18.5,
+        "medianHouseholdIncome": 57489
       },
       "confidence": {
         "povertyPct": [
-          11.4,
-          17.8
+          10.9,
+          17.7
         ],
         "childPovertyPct": [
-          13.2,
-          23.6
+          11.1,
+          25.3
         ],
         "medianHouseholdIncome": [
-          52998,
-          66236
+          50985,
+          63993
         ]
       },
-      "peopleInPoverty": 1079,
-      "childrenInPoverty": 255,
+      "peopleInPoverty": 1068,
+      "childrenInPoverty": 262,
       "pendingReason": null
     },
     {
@@ -247,27 +247,27 @@
       "countyName": "Barry",
       "status": "populated",
       "values": {
-        "povertyPct": 9,
-        "childPovertyPct": 11,
-        "schoolAgePovertyPct": 10.1,
-        "medianHouseholdIncome": 81939
+        "povertyPct": 7.6,
+        "childPovertyPct": 8.9,
+        "schoolAgePovertyPct": 8.6,
+        "medianHouseholdIncome": 82604
       },
       "confidence": {
         "povertyPct": [
-          7.4,
-          10.6
+          6,
+          9.2
         ],
         "childPovertyPct": [
-          8.3,
-          13.7
+          5.4,
+          12.4
         ],
         "medianHouseholdIncome": [
-          75032,
-          88846
+          76976,
+          88232
         ]
       },
-      "peopleInPoverty": 5702,
-      "childrenInPoverty": 1462,
+      "peopleInPoverty": 4798,
+      "childrenInPoverty": 1149,
       "pendingReason": null
     },
     {
@@ -275,27 +275,27 @@
       "countyName": "Bay",
       "status": "populated",
       "values": {
-        "povertyPct": 11.8,
-        "childPovertyPct": 15.9,
-        "schoolAgePovertyPct": 14,
-        "medianHouseholdIncome": 64751
+        "povertyPct": 13.7,
+        "childPovertyPct": 18.4,
+        "schoolAgePovertyPct": 17,
+        "medianHouseholdIncome": 66420
       },
       "confidence": {
         "povertyPct": [
-          9.5,
-          14.1
+          11.5,
+          15.9
         ],
         "childPovertyPct": [
-          11.4,
-          20.4
+          13.6,
+          23.2
         ],
         "medianHouseholdIncome": [
-          60701,
-          68801
+          62607,
+          70233
         ]
       },
-      "peopleInPoverty": 12023,
-      "childrenInPoverty": 3052,
+      "peopleInPoverty": 13897,
+      "childrenInPoverty": 3405,
       "pendingReason": null
     },
     {
@@ -303,27 +303,27 @@
       "countyName": "Benzie",
       "status": "populated",
       "values": {
-        "povertyPct": 9.2,
-        "childPovertyPct": 13.2,
-        "schoolAgePovertyPct": 12.8,
-        "medianHouseholdIncome": 76215
+        "povertyPct": 8,
+        "childPovertyPct": 11.8,
+        "schoolAgePovertyPct": 11.6,
+        "medianHouseholdIncome": 75861
       },
       "confidence": {
         "povertyPct": [
-          7.1,
-          11.3
+          6,
+          10
         ],
         "childPovertyPct": [
-          9,
-          17.4
+          7.1,
+          16.5
         ],
         "medianHouseholdIncome": [
-          69691,
-          82739
+          71888,
+          79834
         ]
       },
-      "peopleInPoverty": 1681,
-      "childrenInPoverty": 396,
+      "peopleInPoverty": 1467,
+      "childrenInPoverty": 345,
       "pendingReason": null
     },
     {
@@ -331,27 +331,27 @@
       "countyName": "Berrien",
       "status": "populated",
       "values": {
-        "povertyPct": 13.4,
-        "childPovertyPct": 18.1,
-        "schoolAgePovertyPct": 16.8,
-        "medianHouseholdIncome": 68882
+        "povertyPct": 12.4,
+        "childPovertyPct": 17.4,
+        "schoolAgePovertyPct": 16.5,
+        "medianHouseholdIncome": 72770
       },
       "confidence": {
         "povertyPct": [
-          11.1,
-          15.7
+          9.8,
+          15
         ],
         "childPovertyPct": [
-          13.4,
-          22.8
+          11.9,
+          22.9
         ],
         "medianHouseholdIncome": [
-          64981,
-          72783
+          68821,
+          76719
         ]
       },
-      "peopleInPoverty": 20120,
-      "childrenInPoverty": 5623,
+      "peopleInPoverty": 18574,
+      "childrenInPoverty": 5232,
       "pendingReason": null
     },
     {
@@ -359,27 +359,27 @@
       "countyName": "Branch",
       "status": "populated",
       "values": {
-        "povertyPct": 13.2,
-        "childPovertyPct": 17.8,
-        "schoolAgePovertyPct": 17.4,
-        "medianHouseholdIncome": 64636
+        "povertyPct": 15.2,
+        "childPovertyPct": 25.6,
+        "schoolAgePovertyPct": 23.8,
+        "medianHouseholdIncome": 69914
       },
       "confidence": {
         "povertyPct": [
-          10.7,
-          15.7
+          12.6,
+          17.8
         ],
         "childPovertyPct": [
-          12.6,
-          23
+          20.3,
+          30.9
         ],
         "medianHouseholdIncome": [
-          60372,
-          68900
+          63470,
+          76358
         ]
       },
-      "peopleInPoverty": 5857,
-      "childrenInPoverty": 1866,
+      "peopleInPoverty": 6683,
+      "childrenInPoverty": 2698,
       "pendingReason": null
     },
     {
@@ -387,27 +387,27 @@
       "countyName": "Calhoun",
       "status": "populated",
       "values": {
-        "povertyPct": 14.5,
-        "childPovertyPct": 20.1,
-        "schoolAgePovertyPct": 18.2,
-        "medianHouseholdIncome": 65049
+        "povertyPct": 16.7,
+        "childPovertyPct": 23.5,
+        "schoolAgePovertyPct": 22,
+        "medianHouseholdIncome": 65336
       },
       "confidence": {
         "povertyPct": [
-          12.1,
-          16.9
+          14.3,
+          19.1
         ],
         "childPovertyPct": [
-          15,
-          25.2
+          18.2,
+          28.8
         ],
         "medianHouseholdIncome": [
-          61837,
-          68261
+          61058,
+          69614
         ]
       },
-      "peopleInPoverty": 19002,
-      "childrenInPoverty": 5813,
+      "peopleInPoverty": 21874,
+      "childrenInPoverty": 6597,
       "pendingReason": null
     },
     {
@@ -415,27 +415,27 @@
       "countyName": "Cass",
       "status": "populated",
       "values": {
-        "povertyPct": 12.7,
-        "childPovertyPct": 16.9,
-        "schoolAgePovertyPct": 16.7,
-        "medianHouseholdIncome": 69579
+        "povertyPct": 10.9,
+        "childPovertyPct": 13.4,
+        "schoolAgePovertyPct": 13.2,
+        "medianHouseholdIncome": 74178
       },
       "confidence": {
         "povertyPct": [
-          10.7,
-          14.7
+          8.6,
+          13.2
         ],
         "childPovertyPct": [
-          12.9,
-          20.9
+          8.2,
+          18.6
         ],
         "medianHouseholdIncome": [
-          63500,
-          75658
+          66017,
+          82339
         ]
       },
-      "peopleInPoverty": 6456,
-      "childrenInPoverty": 1669,
+      "peopleInPoverty": 5522,
+      "childrenInPoverty": 1351,
       "pendingReason": null
     },
     {
@@ -443,27 +443,27 @@
       "countyName": "Charlevoix",
       "status": "populated",
       "values": {
-        "povertyPct": 9.9,
-        "childPovertyPct": 12.7,
-        "schoolAgePovertyPct": 11.3,
-        "medianHouseholdIncome": 71544
+        "povertyPct": 8.1,
+        "childPovertyPct": 9.5,
+        "schoolAgePovertyPct": 9.4,
+        "medianHouseholdIncome": 81415
       },
       "confidence": {
         "povertyPct": [
-          8,
-          11.8
+          6,
+          10.2
         ],
         "childPovertyPct": [
-          8.6,
-          16.8
+          5.1,
+          13.9
         ],
         "medianHouseholdIncome": [
-          66104,
-          76984
+          75189,
+          87641
         ]
       },
-      "peopleInPoverty": 2572,
-      "childrenInPoverty": 551,
+      "peopleInPoverty": 2095,
+      "childrenInPoverty": 411,
       "pendingReason": null
     },
     {
@@ -471,27 +471,27 @@
       "countyName": "Cheboygan",
       "status": "populated",
       "values": {
-        "povertyPct": 12.5,
-        "childPovertyPct": 19.3,
-        "schoolAgePovertyPct": 18,
-        "medianHouseholdIncome": 58842
+        "povertyPct": 12,
+        "childPovertyPct": 15.9,
+        "schoolAgePovertyPct": 15.9,
+        "medianHouseholdIncome": 69133
       },
       "confidence": {
         "povertyPct": [
-          10,
-          15
+          9.3,
+          14.7
         ],
         "childPovertyPct": [
-          13.1,
-          25.5
+          9.1,
+          22.7
         ],
         "medianHouseholdIncome": [
-          53914,
-          63770
+          66801,
+          71465
         ]
       },
-      "peopleInPoverty": 3219,
-      "childrenInPoverty": 731,
+      "peopleInPoverty": 3067,
+      "childrenInPoverty": 620,
       "pendingReason": null
     },
     {
@@ -499,27 +499,27 @@
       "countyName": "Chippewa",
       "status": "populated",
       "values": {
-        "povertyPct": 14.4,
-        "childPovertyPct": 18.2,
-        "schoolAgePovertyPct": 17.2,
-        "medianHouseholdIncome": 61705
+        "povertyPct": 13.5,
+        "childPovertyPct": 15.9,
+        "schoolAgePovertyPct": 15.3,
+        "medianHouseholdIncome": 68611
       },
       "confidence": {
         "povertyPct": [
-          11.5,
-          17.3
+          10.3,
+          16.7
         ],
         "childPovertyPct": [
-          13,
-          23.4
+          10.2,
+          21.6
         ],
         "medianHouseholdIncome": [
-          57390,
-          66020
+          62250,
+          74972
         ]
       },
-      "peopleInPoverty": 4641,
-      "childrenInPoverty": 1142,
+      "peopleInPoverty": 4310,
+      "childrenInPoverty": 996,
       "pendingReason": null
     },
     {
@@ -527,27 +527,27 @@
       "countyName": "Clare",
       "status": "populated",
       "values": {
-        "povertyPct": 19.3,
-        "childPovertyPct": 30.3,
-        "schoolAgePovertyPct": 30.4,
-        "medianHouseholdIncome": 48238
+        "povertyPct": 17.8,
+        "childPovertyPct": 26.3,
+        "schoolAgePovertyPct": 23.3,
+        "medianHouseholdIncome": 53958
       },
       "confidence": {
         "povertyPct": [
-          16.2,
-          22.4
+          14.7,
+          20.9
         ],
         "childPovertyPct": [
-          23.6,
-          37
+          18.8,
+          33.8
         ],
         "medianHouseholdIncome": [
-          43733,
-          52743
+          48450,
+          59466
         ]
       },
-      "peopleInPoverty": 5998,
-      "childrenInPoverty": 1792,
+      "peopleInPoverty": 5555,
+      "childrenInPoverty": 1543,
       "pendingReason": null
     },
     {
@@ -555,27 +555,27 @@
       "countyName": "Clinton",
       "status": "populated",
       "values": {
-        "povertyPct": 8.4,
-        "childPovertyPct": 7.3,
-        "schoolAgePovertyPct": 7,
-        "medianHouseholdIncome": 90150
+        "povertyPct": 7.8,
+        "childPovertyPct": 7.1,
+        "schoolAgePovertyPct": 6.5,
+        "medianHouseholdIncome": 95035
       },
       "confidence": {
         "povertyPct": [
-          7.3,
-          9.5
+          6.5,
+          9.1
         ],
         "childPovertyPct": [
-          5.2,
-          9.4
+          4.5,
+          9.7
         ],
         "medianHouseholdIncome": [
-          82223,
-          98077
+          90184,
+          99886
         ]
       },
-      "peopleInPoverty": 6664,
-      "childrenInPoverty": 1191,
+      "peopleInPoverty": 6224,
+      "childrenInPoverty": 1151,
       "pendingReason": null
     },
     {
@@ -583,27 +583,27 @@
       "countyName": "Crawford",
       "status": "populated",
       "values": {
-        "povertyPct": 14.4,
-        "childPovertyPct": 21.8,
-        "schoolAgePovertyPct": 21,
-        "medianHouseholdIncome": 57605
+        "povertyPct": 13.9,
+        "childPovertyPct": 21.3,
+        "schoolAgePovertyPct": 17.9,
+        "medianHouseholdIncome": 62236
       },
       "confidence": {
         "povertyPct": [
-          11.5,
-          17.3
+          10.6,
+          17.2
         ],
         "childPovertyPct": [
-          14.6,
-          29
+          13.1,
+          29.5
         ],
         "medianHouseholdIncome": [
-          51591,
-          63619
+          55501,
+          68971
         ]
       },
-      "peopleInPoverty": 1930,
-      "childrenInPoverty": 505,
+      "peopleInPoverty": 1881,
+      "childrenInPoverty": 497,
       "pendingReason": null
     },
     {
@@ -611,27 +611,27 @@
       "countyName": "Delta",
       "status": "populated",
       "values": {
-        "povertyPct": 12.1,
-        "childPovertyPct": 15.3,
-        "schoolAgePovertyPct": 13.8,
-        "medianHouseholdIncome": 59827
+        "povertyPct": 12.4,
+        "childPovertyPct": 15.4,
+        "schoolAgePovertyPct": 14.6,
+        "medianHouseholdIncome": 63433
       },
       "confidence": {
         "povertyPct": [
-          9.9,
-          14.3
+          9.7,
+          15.1
         ],
         "childPovertyPct": [
-          11.1,
-          19.5
+          10.1,
+          20.7
         ],
         "medianHouseholdIncome": [
-          55649,
-          64005
+          58445,
+          68421
         ]
       },
-      "peopleInPoverty": 4390,
-      "childrenInPoverty": 1011,
+      "peopleInPoverty": 4472,
+      "childrenInPoverty": 996,
       "pendingReason": null
     },
     {
@@ -639,27 +639,27 @@
       "countyName": "Dickinson",
       "status": "populated",
       "values": {
-        "povertyPct": 11.2,
-        "childPovertyPct": 12.4,
-        "schoolAgePovertyPct": 11.2,
-        "medianHouseholdIncome": 69360
+        "povertyPct": 10.6,
+        "childPovertyPct": 13.7,
+        "schoolAgePovertyPct": 13.4,
+        "medianHouseholdIncome": 69035
       },
       "confidence": {
         "povertyPct": [
-          8.9,
-          13.5
+          8.1,
+          13.1
         ],
         "childPovertyPct": [
-          8.2,
-          16.6
+          9.2,
+          18.2
         ],
         "medianHouseholdIncome": [
-          64302,
-          74418
+          64720,
+          73350
         ]
       },
-      "peopleInPoverty": 2885,
-      "childrenInPoverty": 614,
+      "peopleInPoverty": 2709,
+      "childrenInPoverty": 661,
       "pendingReason": null
     },
     {
@@ -667,27 +667,27 @@
       "countyName": "Eaton",
       "status": "populated",
       "values": {
-        "povertyPct": 8.2,
-        "childPovertyPct": 10.5,
-        "schoolAgePovertyPct": 9.9,
-        "medianHouseholdIncome": 80080
+        "povertyPct": 8.7,
+        "childPovertyPct": 12.1,
+        "schoolAgePovertyPct": 10.2,
+        "medianHouseholdIncome": 86288
       },
       "confidence": {
         "povertyPct": [
-          6.7,
-          9.7
+          6.9,
+          10.5
         ],
         "childPovertyPct": [
-          7.2,
-          13.8
+          8.2,
+          16
         ],
         "medianHouseholdIncome": [
-          76140,
-          84020
+          81065,
+          91511
         ]
       },
-      "peopleInPoverty": 8864,
-      "childrenInPoverty": 2272,
+      "peopleInPoverty": 9414,
+      "childrenInPoverty": 2633,
       "pendingReason": null
     },
     {
@@ -695,27 +695,27 @@
       "countyName": "Emmet",
       "status": "populated",
       "values": {
-        "povertyPct": 8.4,
-        "childPovertyPct": 10.1,
-        "schoolAgePovertyPct": 9.3,
-        "medianHouseholdIncome": 79295
+        "povertyPct": 9.2,
+        "childPovertyPct": 10.6,
+        "schoolAgePovertyPct": 10.3,
+        "medianHouseholdIncome": 79317
       },
       "confidence": {
         "povertyPct": [
-          6.6,
-          10.2
+          7.2,
+          11.2
         ],
         "childPovertyPct": [
-          6.7,
-          13.5
+          7,
+          14.2
         ],
         "medianHouseholdIncome": [
-          71890,
-          86700
+          73393,
+          85241
         ]
       },
-      "peopleInPoverty": 2802,
-      "childrenInPoverty": 583,
+      "peopleInPoverty": 3079,
+      "childrenInPoverty": 590,
       "pendingReason": null
     },
     {
@@ -723,27 +723,27 @@
       "countyName": "Genesee",
       "status": "populated",
       "values": {
-        "povertyPct": 18,
-        "childPovertyPct": 24.8,
-        "schoolAgePovertyPct": 24.3,
-        "medianHouseholdIncome": 63828
+        "povertyPct": 15.1,
+        "childPovertyPct": 23,
+        "schoolAgePovertyPct": 21.8,
+        "medianHouseholdIncome": 66474
       },
       "confidence": {
         "povertyPct": [
-          16.6,
-          19.4
+          13.3,
+          16.9
         ],
         "childPovertyPct": [
-          21.2,
-          28.4
+          18.8,
+          27.2
         ],
         "medianHouseholdIncome": [
-          60863,
-          66793
+          62878,
+          70070
         ]
       },
-      "peopleInPoverty": 71580,
-      "childrenInPoverty": 21297,
+      "peopleInPoverty": 59857,
+      "childrenInPoverty": 18924,
       "pendingReason": null
     },
     {
@@ -751,27 +751,27 @@
       "countyName": "Gladwin",
       "status": "populated",
       "values": {
-        "povertyPct": 16.9,
-        "childPovertyPct": 23.6,
-        "schoolAgePovertyPct": 22,
-        "medianHouseholdIncome": 56272
+        "povertyPct": 14.3,
+        "childPovertyPct": 22.6,
+        "schoolAgePovertyPct": 20.4,
+        "medianHouseholdIncome": 63684
       },
       "confidence": {
         "povertyPct": [
-          14.2,
-          19.6
+          11.2,
+          17.4
         ],
         "childPovertyPct": [
-          16.7,
-          30.5
+          13.9,
+          31.3
         ],
         "medianHouseholdIncome": [
-          51807,
-          60737
+          57960,
+          69408
         ]
       },
-      "peopleInPoverty": 4349,
-      "childrenInPoverty": 1134,
+      "peopleInPoverty": 3708,
+      "childrenInPoverty": 1084,
       "pendingReason": null
     },
     {
@@ -779,27 +779,27 @@
       "countyName": "Gogebic",
       "status": "populated",
       "values": {
-        "povertyPct": 17.5,
-        "childPovertyPct": 25.6,
-        "schoolAgePovertyPct": 23.5,
-        "medianHouseholdIncome": 53013
+        "povertyPct": 16.1,
+        "childPovertyPct": 23.9,
+        "schoolAgePovertyPct": 22.8,
+        "medianHouseholdIncome": 55157
       },
       "confidence": {
         "povertyPct": [
-          13.9,
-          21.1
+          12.1,
+          20.1
         ],
         "childPovertyPct": [
-          17.6,
-          33.6
+          14.6,
+          33.2
         ],
         "medianHouseholdIncome": [
-          47510,
-          58516
+          48726,
+          61588
         ]
       },
-      "peopleInPoverty": 2442,
-      "childrenInPoverty": 580,
+      "peopleInPoverty": 2254,
+      "childrenInPoverty": 539,
       "pendingReason": null
     },
     {
@@ -807,27 +807,27 @@
       "countyName": "Grand Traverse",
       "status": "populated",
       "values": {
-        "povertyPct": 8.4,
-        "childPovertyPct": 9.3,
-        "schoolAgePovertyPct": 8.5,
-        "medianHouseholdIncome": 82515
+        "povertyPct": 9.1,
+        "childPovertyPct": 11.3,
+        "schoolAgePovertyPct": 10.3,
+        "medianHouseholdIncome": 81831
       },
       "confidence": {
         "povertyPct": [
-          6.9,
-          9.9
+          7.6,
+          10.6
         ],
         "childPovertyPct": [
-          6.6,
-          12
+          8.7,
+          13.9
         ],
         "medianHouseholdIncome": [
-          77048,
-          87982
+          77443,
+          86219
         ]
       },
-      "peopleInPoverty": 8026,
-      "childrenInPoverty": 1667,
+      "peopleInPoverty": 8645,
+      "childrenInPoverty": 1985,
       "pendingReason": null
     },
     {
@@ -835,27 +835,27 @@
       "countyName": "Gratiot",
       "status": "populated",
       "values": {
-        "povertyPct": 14.6,
-        "childPovertyPct": 17.3,
-        "schoolAgePovertyPct": 16.6,
-        "medianHouseholdIncome": 64157
+        "povertyPct": 16.3,
+        "childPovertyPct": 25.6,
+        "schoolAgePovertyPct": 23.7,
+        "medianHouseholdIncome": 64885
       },
       "confidence": {
         "povertyPct": [
-          11.5,
-          17.7
+          13.4,
+          19.2
         ],
         "childPovertyPct": [
-          12.6,
-          22
+          20.1,
+          31.1
         ],
         "medianHouseholdIncome": [
-          58256,
-          70058
+          59412,
+          70358
         ]
       },
-      "peopleInPoverty": 5185,
-      "childrenInPoverty": 1338,
+      "peopleInPoverty": 5770,
+      "childrenInPoverty": 1248,
       "pendingReason": null
     },
     {
@@ -863,27 +863,27 @@
       "countyName": "Hillsdale",
       "status": "populated",
       "values": {
-        "povertyPct": 12.8,
-        "childPovertyPct": 18.3,
-        "schoolAgePovertyPct": 16.7,
-        "medianHouseholdIncome": 66118
+        "povertyPct": 13.9,
+        "childPovertyPct": 17.7,
+        "schoolAgePovertyPct": 16.3,
+        "medianHouseholdIncome": 67262
       },
       "confidence": {
         "povertyPct": [
-          10.3,
-          15.3
+          11.5,
+          16.3
         ],
         "childPovertyPct": [
-          13.4,
-          23.2
+          11.8,
+          23.6
         ],
         "medianHouseholdIncome": [
-          63424,
-          68812
+          62150,
+          72374
         ]
       },
-      "peopleInPoverty": 5655,
-      "childrenInPoverty": 1745,
+      "peopleInPoverty": 6180,
+      "childrenInPoverty": 1694,
       "pendingReason": null
     },
     {
@@ -891,27 +891,27 @@
       "countyName": "Houghton",
       "status": "populated",
       "values": {
-        "povertyPct": 17.4,
-        "childPovertyPct": 12.1,
-        "schoolAgePovertyPct": 11.2,
-        "medianHouseholdIncome": 55547
+        "povertyPct": 14,
+        "childPovertyPct": 10.7,
+        "schoolAgePovertyPct": 10.7,
+        "medianHouseholdIncome": 63483
       },
       "confidence": {
         "povertyPct": [
-          14.8,
-          20
+          10.9,
+          17.1
         ],
         "childPovertyPct": [
-          8.5,
-          15.7
+          6.7,
+          14.7
         ],
         "medianHouseholdIncome": [
-          50773,
-          60321
+          58470,
+          68496
         ]
       },
-      "peopleInPoverty": 5953,
-      "childrenInPoverty": 887,
+      "peopleInPoverty": 4772,
+      "childrenInPoverty": 766,
       "pendingReason": null
     },
     {
@@ -919,27 +919,27 @@
       "countyName": "Huron",
       "status": "populated",
       "values": {
-        "povertyPct": 14.2,
-        "childPovertyPct": 17.5,
-        "schoolAgePovertyPct": 16.5,
-        "medianHouseholdIncome": 61317
+        "povertyPct": 10.7,
+        "childPovertyPct": 13.7,
+        "schoolAgePovertyPct": 12.8,
+        "medianHouseholdIncome": 67148
       },
       "confidence": {
         "povertyPct": [
-          12.2,
-          16.2
+          8.4,
+          13
         ],
         "childPovertyPct": [
-          13.4,
-          21.6
+          8.6,
+          18.8
         ],
         "medianHouseholdIncome": [
-          56931,
-          65703
+          62350,
+          71946
         ]
       },
-      "peopleInPoverty": 4332,
-      "childrenInPoverty": 982,
+      "peopleInPoverty": 3219,
+      "childrenInPoverty": 749,
       "pendingReason": null
     },
     {
@@ -947,27 +947,27 @@
       "countyName": "Ingham",
       "status": "populated",
       "values": {
-        "povertyPct": 18.1,
-        "childPovertyPct": 19.2,
-        "schoolAgePovertyPct": 16.6,
-        "medianHouseholdIncome": 66388
+        "povertyPct": 14.1,
+        "childPovertyPct": 15.4,
+        "schoolAgePovertyPct": 15.2,
+        "medianHouseholdIncome": 71819
       },
       "confidence": {
         "povertyPct": [
-          16.3,
-          19.9
+          11.6,
+          16.6
         ],
         "childPovertyPct": [
-          15.6,
-          22.8
+          9.7,
+          21.1
         ],
         "medianHouseholdIncome": [
-          61924,
-          70852
+          68535,
+          75103
         ]
       },
-      "peopleInPoverty": 49061,
-      "childrenInPoverty": 10526,
+      "peopleInPoverty": 38126,
+      "childrenInPoverty": 8309,
       "pendingReason": null
     },
     {
@@ -975,27 +975,27 @@
       "countyName": "Ionia",
       "status": "populated",
       "values": {
-        "povertyPct": 10.5,
-        "childPovertyPct": 11.6,
-        "schoolAgePovertyPct": 11.2,
-        "medianHouseholdIncome": 75362
+        "povertyPct": 11.9,
+        "childPovertyPct": 13.7,
+        "schoolAgePovertyPct": 12.9,
+        "medianHouseholdIncome": 78646
       },
       "confidence": {
         "povertyPct": [
-          8.3,
-          12.7
+          9.3,
+          14.5
         ],
         "childPovertyPct": [
-          7.9,
-          15.3
+          8.9,
+          18.5
         ],
         "medianHouseholdIncome": [
-          69797,
-          80927
+          72421,
+          84871
         ]
       },
-      "peopleInPoverty": 6345,
-      "childrenInPoverty": 1524,
+      "peopleInPoverty": 7208,
+      "childrenInPoverty": 1806,
       "pendingReason": null
     },
     {
@@ -1003,27 +1003,27 @@
       "countyName": "Iosco",
       "status": "populated",
       "values": {
-        "povertyPct": 14.4,
-        "childPovertyPct": 20.4,
-        "schoolAgePovertyPct": 20,
-        "medianHouseholdIncome": 58092
+        "povertyPct": 18.1,
+        "childPovertyPct": 25.3,
+        "schoolAgePovertyPct": 25.4,
+        "medianHouseholdIncome": 53938
       },
       "confidence": {
         "povertyPct": [
-          11.8,
-          17
+          15.2,
+          21
         ],
         "childPovertyPct": [
-          13.9,
-          26.9
+          17.3,
+          33.3
         ],
         "medianHouseholdIncome": [
-          54737,
-          61447
+          48624,
+          59252
         ]
       },
-      "peopleInPoverty": 3624,
-      "childrenInPoverty": 858,
+      "peopleInPoverty": 4530,
+      "childrenInPoverty": 1060,
       "pendingReason": null
     },
     {
@@ -1031,10 +1031,878 @@
       "countyName": "Iron",
       "status": "populated",
       "values": {
-        "povertyPct": 14.2,
+        "povertyPct": 15.7,
+        "childPovertyPct": 23.9,
+        "schoolAgePovertyPct": 21.1,
+        "medianHouseholdIncome": 55340
+      },
+      "confidence": {
+        "povertyPct": [
+          12.3,
+          19.1
+        ],
+        "childPovertyPct": [
+          15.4,
+          32.4
+        ],
+        "medianHouseholdIncome": [
+          48865,
+          61815
+        ]
+      },
+      "peopleInPoverty": 1802,
+      "childrenInPoverty": 446,
+      "pendingReason": null
+    },
+    {
+      "countyFips": "26073",
+      "countyName": "Isabella",
+      "status": "populated",
+      "values": {
+        "povertyPct": 19.5,
+        "childPovertyPct": 16.6,
+        "schoolAgePovertyPct": 14.6,
+        "medianHouseholdIncome": 62485
+      },
+      "confidence": {
+        "povertyPct": [
+          16.8,
+          22.2
+        ],
+        "childPovertyPct": [
+          11.5,
+          21.7
+        ],
+        "medianHouseholdIncome": [
+          57023,
+          67947
+        ]
+      },
+      "peopleInPoverty": 11851,
+      "childrenInPoverty": 1978,
+      "pendingReason": null
+    },
+    {
+      "countyFips": "26075",
+      "countyName": "Jackson",
+      "status": "populated",
+      "values": {
+        "povertyPct": 13.7,
+        "childPovertyPct": 19.7,
+        "schoolAgePovertyPct": 18.1,
+        "medianHouseholdIncome": 74841
+      },
+      "confidence": {
+        "povertyPct": [
+          11.6,
+          15.8
+        ],
+        "childPovertyPct": [
+          15,
+          24.4
+        ],
+        "medianHouseholdIncome": [
+          70960,
+          78722
+        ]
+      },
+      "peopleInPoverty": 20640,
+      "childrenInPoverty": 6189,
+      "pendingReason": null
+    },
+    {
+      "countyFips": "26077",
+      "countyName": "Kalamazoo",
+      "status": "populated",
+      "values": {
+        "povertyPct": 12.8,
+        "childPovertyPct": 16.7,
+        "schoolAgePovertyPct": 14.9,
+        "medianHouseholdIncome": 74019
+      },
+      "confidence": {
+        "povertyPct": [
+          11.1,
+          14.5
+        ],
+        "childPovertyPct": [
+          13.7,
+          19.7
+        ],
+        "medianHouseholdIncome": [
+          68549,
+          79489
+        ]
+      },
+      "peopleInPoverty": 32873,
+      "childrenInPoverty": 9000,
+      "pendingReason": null
+    },
+    {
+      "countyFips": "26079",
+      "countyName": "Kalkaska",
+      "status": "populated",
+      "values": {
+        "povertyPct": 13.5,
+        "childPovertyPct": 19.2,
+        "schoolAgePovertyPct": 19.3,
+        "medianHouseholdIncome": 68541
+      },
+      "confidence": {
+        "povertyPct": [
+          10.7,
+          16.3
+        ],
+        "childPovertyPct": [
+          12.6,
+          25.8
+        ],
+        "medianHouseholdIncome": [
+          60755,
+          76327
+        ]
+      },
+      "peopleInPoverty": 2488,
+      "childrenInPoverty": 661,
+      "pendingReason": null
+    },
+    {
+      "countyFips": "26081",
+      "countyName": "Kent",
+      "status": "populated",
+      "values": {
+        "povertyPct": 10,
+        "childPovertyPct": 11,
+        "schoolAgePovertyPct": 10.4,
+        "medianHouseholdIncome": 83015
+      },
+      "confidence": {
+        "povertyPct": [
+          8.7,
+          11.3
+        ],
+        "childPovertyPct": [
+          8.3,
+          13.7
+        ],
+        "medianHouseholdIncome": [
+          80292,
+          85738
+        ]
+      },
+      "peopleInPoverty": 66629,
+      "childrenInPoverty": 16321,
+      "pendingReason": null
+    },
+    {
+      "countyFips": "26083",
+      "countyName": "Keweenaw",
+      "status": "populated",
+      "values": {
+        "povertyPct": 10.5,
+        "childPovertyPct": 8.6,
+        "schoolAgePovertyPct": 9.1,
+        "medianHouseholdIncome": 63767
+      },
+      "confidence": {
+        "povertyPct": [
+          7.8,
+          13.2
+        ],
+        "childPovertyPct": [
+          5.1,
+          12.1
+        ],
+        "medianHouseholdIncome": [
+          55471,
+          72063
+        ]
+      },
+      "peopleInPoverty": 230,
+      "childrenInPoverty": 28,
+      "pendingReason": null
+    },
+    {
+      "countyFips": "26085",
+      "countyName": "Lake",
+      "status": "populated",
+      "values": {
+        "povertyPct": 18.7,
+        "childPovertyPct": 29.6,
+        "schoolAgePovertyPct": 27.2,
+        "medianHouseholdIncome": 53880
+      },
+      "confidence": {
+        "povertyPct": [
+          14.3,
+          23.1
+        ],
+        "childPovertyPct": [
+          17.7,
+          41.5
+        ],
+        "medianHouseholdIncome": [
+          47884,
+          59876
+        ]
+      },
+      "peopleInPoverty": 2220,
+      "childrenInPoverty": 565,
+      "pendingReason": null
+    },
+    {
+      "countyFips": "26087",
+      "countyName": "Lapeer",
+      "status": "populated",
+      "values": {
+        "povertyPct": 8.5,
+        "childPovertyPct": 11.7,
+        "schoolAgePovertyPct": 11.2,
+        "medianHouseholdIncome": 88127
+      },
+      "confidence": {
+        "povertyPct": [
+          6.7,
+          10.3
+        ],
+        "childPovertyPct": [
+          7.9,
+          15.5
+        ],
+        "medianHouseholdIncome": [
+          81953,
+          94301
+        ]
+      },
+      "peopleInPoverty": 7500,
+      "childrenInPoverty": 1989,
+      "pendingReason": null
+    },
+    {
+      "countyFips": "26089",
+      "countyName": "Leelanau",
+      "status": "populated",
+      "values": {
+        "povertyPct": 6.9,
+        "childPovertyPct": 6.9,
+        "schoolAgePovertyPct": 7.5,
+        "medianHouseholdIncome": 96075
+      },
+      "confidence": {
+        "povertyPct": [
+          5.4,
+          8.4
+        ],
+        "childPovertyPct": [
+          3.7,
+          10.1
+        ],
+        "medianHouseholdIncome": [
+          84527,
+          107623
+        ]
+      },
+      "peopleInPoverty": 1571,
+      "childrenInPoverty": 233,
+      "pendingReason": null
+    },
+    {
+      "countyFips": "26091",
+      "countyName": "Lenawee",
+      "status": "populated",
+      "values": {
+        "povertyPct": 11.3,
+        "childPovertyPct": 14.7,
+        "schoolAgePovertyPct": 15.1,
+        "medianHouseholdIncome": 73613
+      },
+      "confidence": {
+        "povertyPct": [
+          9.4,
+          13.2
+        ],
+        "childPovertyPct": [
+          10.6,
+          18.8
+        ],
+        "medianHouseholdIncome": [
+          68532,
+          78694
+        ]
+      },
+      "peopleInPoverty": 10628,
+      "childrenInPoverty": 2789,
+      "pendingReason": null
+    },
+    {
+      "countyFips": "26093",
+      "countyName": "Livingston",
+      "status": "populated",
+      "values": {
+        "povertyPct": 4.8,
+        "childPovertyPct": 5.3,
+        "schoolAgePovertyPct": 5,
+        "medianHouseholdIncome": 112393
+      },
+      "confidence": {
+        "povertyPct": [
+          3.8,
+          5.8
+        ],
+        "childPovertyPct": [
+          3.5,
+          7.1
+        ],
+        "medianHouseholdIncome": [
+          107924,
+          116862
+        ]
+      },
+      "peopleInPoverty": 9451,
+      "childrenInPoverty": 2011,
+      "pendingReason": null
+    },
+    {
+      "countyFips": "26095",
+      "countyName": "Luce",
+      "status": "populated",
+      "values": {
+        "povertyPct": 18.5,
+        "childPovertyPct": 23.2,
+        "schoolAgePovertyPct": 23,
+        "medianHouseholdIncome": 59965
+      },
+      "confidence": {
+        "povertyPct": [
+          13.3,
+          23.7
+        ],
+        "childPovertyPct": [
+          13.5,
+          32.9
+        ],
+        "medianHouseholdIncome": [
+          53190,
+          66740
+        ]
+      },
+      "peopleInPoverty": 945,
+      "childrenInPoverty": 220,
+      "pendingReason": null
+    },
+    {
+      "countyFips": "26097",
+      "countyName": "Mackinac",
+      "status": "populated",
+      "values": {
+        "povertyPct": 13.4,
+        "childPovertyPct": 22.4,
+        "schoolAgePovertyPct": 22.5,
+        "medianHouseholdIncome": 63741
+      },
+      "confidence": {
+        "povertyPct": [
+          11,
+          15.8
+        ],
+        "childPovertyPct": [
+          15.8,
+          29
+        ],
+        "medianHouseholdIncome": [
+          58992,
+          68490
+        ]
+      },
+      "peopleInPoverty": 1493,
+      "childrenInPoverty": 365,
+      "pendingReason": null
+    },
+    {
+      "countyFips": "26099",
+      "countyName": "Macomb",
+      "status": "populated",
+      "values": {
+        "povertyPct": 11.7,
+        "childPovertyPct": 15.2,
+        "schoolAgePovertyPct": 15.6,
+        "medianHouseholdIncome": 80212
+      },
+      "confidence": {
+        "povertyPct": [
+          10.7,
+          12.7
+        ],
+        "childPovertyPct": [
+          12.8,
+          17.6
+        ],
+        "medianHouseholdIncome": [
+          76733,
+          83691
+        ]
+      },
+      "peopleInPoverty": 102651,
+      "childrenInPoverty": 26276,
+      "pendingReason": null
+    },
+    {
+      "countyFips": "26101",
+      "countyName": "Manistee",
+      "status": "populated",
+      "values": {
+        "povertyPct": 11.6,
+        "childPovertyPct": 16.2,
+        "schoolAgePovertyPct": 16.9,
+        "medianHouseholdIncome": 65660
+      },
+      "confidence": {
+        "povertyPct": [
+          9.1,
+          14.1
+        ],
+        "childPovertyPct": [
+          9.5,
+          22.9
+        ],
+        "medianHouseholdIncome": [
+          60674,
+          70646
+        ]
+      },
+      "peopleInPoverty": 2826,
+      "childrenInPoverty": 650,
+      "pendingReason": null
+    },
+    {
+      "countyFips": "26103",
+      "countyName": "Marquette",
+      "status": "populated",
+      "values": {
+        "povertyPct": 12.5,
+        "childPovertyPct": 14.2,
+        "schoolAgePovertyPct": 12.4,
+        "medianHouseholdIncome": 73760
+      },
+      "confidence": {
+        "povertyPct": [
+          10.1,
+          14.9
+        ],
+        "childPovertyPct": [
+          10.5,
+          17.9
+        ],
+        "medianHouseholdIncome": [
+          69084,
+          78436
+        ]
+      },
+      "peopleInPoverty": 7857,
+      "childrenInPoverty": 1604,
+      "pendingReason": null
+    },
+    {
+      "countyFips": "26105",
+      "countyName": "Mason",
+      "status": "populated",
+      "values": {
+        "povertyPct": 11,
+        "childPovertyPct": 15,
+        "schoolAgePovertyPct": 14.5,
+        "medianHouseholdIncome": 65621
+      },
+      "confidence": {
+        "povertyPct": [
+          8.3,
+          13.7
+        ],
+        "childPovertyPct": [
+          9.1,
+          20.9
+        ],
+        "medianHouseholdIncome": [
+          58903,
+          72339
+        ]
+      },
+      "peopleInPoverty": 3158,
+      "childrenInPoverty": 761,
+      "pendingReason": null
+    },
+    {
+      "countyFips": "26107",
+      "countyName": "Mecosta",
+      "status": "populated",
+      "values": {
+        "povertyPct": 15.1,
+        "childPovertyPct": 18.8,
+        "schoolAgePovertyPct": 17.6,
+        "medianHouseholdIncome": 63831
+      },
+      "confidence": {
+        "povertyPct": [
+          12.2,
+          18
+        ],
+        "childPovertyPct": [
+          12,
+          25.6
+        ],
+        "medianHouseholdIncome": [
+          60569,
+          67093
+        ]
+      },
+      "peopleInPoverty": 6131,
+      "childrenInPoverty": 1469,
+      "pendingReason": null
+    },
+    {
+      "countyFips": "26109",
+      "countyName": "Menominee",
+      "status": "populated",
+      "values": {
+        "povertyPct": 13.8,
+        "childPovertyPct": 16.7,
+        "schoolAgePovertyPct": 16.4,
+        "medianHouseholdIncome": 59648
+      },
+      "confidence": {
+        "povertyPct": [
+          11.1,
+          16.5
+        ],
+        "childPovertyPct": [
+          10.3,
+          23.1
+        ],
+        "medianHouseholdIncome": [
+          52603,
+          66693
+        ]
+      },
+      "peopleInPoverty": 3115,
+      "childrenInPoverty": 630,
+      "pendingReason": null
+    },
+    {
+      "countyFips": "26111",
+      "countyName": "Midland",
+      "status": "populated",
+      "values": {
+        "povertyPct": 10.3,
+        "childPovertyPct": 10.1,
+        "schoolAgePovertyPct": 10.1,
+        "medianHouseholdIncome": 85074
+      },
+      "confidence": {
+        "povertyPct": [
+          8.5,
+          12.1
+        ],
+        "childPovertyPct": [
+          6.6,
+          13.6
+        ],
+        "medianHouseholdIncome": [
+          78596,
+          91552
+        ]
+      },
+      "peopleInPoverty": 8492,
+      "childrenInPoverty": 1715,
+      "pendingReason": null
+    },
+    {
+      "countyFips": "26113",
+      "countyName": "Missaukee",
+      "status": "populated",
+      "values": {
+        "povertyPct": 14.4,
         "childPovertyPct": 20.1,
+        "schoolAgePovertyPct": 20.3,
+        "medianHouseholdIncome": 64060
+      },
+      "confidence": {
+        "povertyPct": [
+          11.7,
+          17.1
+        ],
+        "childPovertyPct": [
+          14.5,
+          25.7
+        ],
+        "medianHouseholdIncome": [
+          56705,
+          71415
+        ]
+      },
+      "peopleInPoverty": 2178,
+      "childrenInPoverty": 634,
+      "pendingReason": null
+    },
+    {
+      "countyFips": "26115",
+      "countyName": "Monroe",
+      "status": "populated",
+      "values": {
+        "povertyPct": 8.1,
+        "childPovertyPct": 9,
+        "schoolAgePovertyPct": 8.9,
+        "medianHouseholdIncome": 85977
+      },
+      "confidence": {
+        "povertyPct": [
+          6.5,
+          9.7
+        ],
+        "childPovertyPct": [
+          5.7,
+          12.3
+        ],
+        "medianHouseholdIncome": [
+          80398,
+          91556
+        ]
+      },
+      "peopleInPoverty": 12541,
+      "childrenInPoverty": 2769,
+      "pendingReason": null
+    },
+    {
+      "countyFips": "26117",
+      "countyName": "Montcalm",
+      "status": "populated",
+      "values": {
+        "povertyPct": 14.7,
+        "childPovertyPct": 17.5,
         "schoolAgePovertyPct": 18.2,
-        "medianHouseholdIncome": 53519
+        "medianHouseholdIncome": 67743
+      },
+      "confidence": {
+        "povertyPct": [
+          12.2,
+          17.2
+        ],
+        "childPovertyPct": [
+          12.4,
+          22.6
+        ],
+        "medianHouseholdIncome": [
+          63536,
+          71950
+        ]
+      },
+      "peopleInPoverty": 9377,
+      "childrenInPoverty": 2347,
+      "pendingReason": null
+    },
+    {
+      "countyFips": "26119",
+      "countyName": "Montmorency",
+      "status": "populated",
+      "values": {
+        "povertyPct": 12.6,
+        "childPovertyPct": 21.7,
+        "schoolAgePovertyPct": 18.6,
+        "medianHouseholdIncome": 54990
+      },
+      "confidence": {
+        "povertyPct": [
+          9.1,
+          16.1
+        ],
+        "childPovertyPct": [
+          12.5,
+          30.9
+        ],
+        "medianHouseholdIncome": [
+          50557,
+          59423
+        ]
+      },
+      "peopleInPoverty": 1238,
+      "childrenInPoverty": 305,
+      "pendingReason": null
+    },
+    {
+      "countyFips": "26121",
+      "countyName": "Muskegon",
+      "status": "populated",
+      "values": {
+        "povertyPct": 16,
+        "childPovertyPct": 22.2,
+        "schoolAgePovertyPct": 22.5,
+        "medianHouseholdIncome": 67176
+      },
+      "confidence": {
+        "povertyPct": [
+          14.1,
+          17.9
+        ],
+        "childPovertyPct": [
+          18,
+          26.4
+        ],
+        "medianHouseholdIncome": [
+          63044,
+          71308
+        ]
+      },
+      "peopleInPoverty": 27738,
+      "childrenInPoverty": 8243,
+      "pendingReason": null
+    },
+    {
+      "countyFips": "26123",
+      "countyName": "Newaygo",
+      "status": "populated",
+      "values": {
+        "povertyPct": 14.1,
+        "childPovertyPct": 17.7,
+        "schoolAgePovertyPct": 16.7,
+        "medianHouseholdIncome": 64744
+      },
+      "confidence": {
+        "povertyPct": [
+          11.7,
+          16.5
+        ],
+        "childPovertyPct": [
+          12,
+          23.4
+        ],
+        "medianHouseholdIncome": [
+          58995,
+          70493
+        ]
+      },
+      "peopleInPoverty": 7152,
+      "childrenInPoverty": 1902,
+      "pendingReason": null
+    },
+    {
+      "countyFips": "26125",
+      "countyName": "Oakland",
+      "status": "populated",
+      "values": {
+        "povertyPct": 7.5,
+        "childPovertyPct": 7.8,
+        "schoolAgePovertyPct": 7.2,
+        "medianHouseholdIncome": 102600
+      },
+      "confidence": {
+        "povertyPct": [
+          6.7,
+          8.3
+        ],
+        "childPovertyPct": [
+          6.1,
+          9.5
+        ],
+        "medianHouseholdIncome": [
+          99851,
+          105349
+        ]
+      },
+      "peopleInPoverty": 95002,
+      "childrenInPoverty": 19268,
+      "pendingReason": null
+    },
+    {
+      "countyFips": "26127",
+      "countyName": "Oceana",
+      "status": "populated",
+      "values": {
+        "povertyPct": 12.7,
+        "childPovertyPct": 16.7,
+        "schoolAgePovertyPct": 16.9,
+        "medianHouseholdIncome": 67170
+      },
+      "confidence": {
+        "povertyPct": [
+          10,
+          15.4
+        ],
+        "childPovertyPct": [
+          10.1,
+          23.3
+        ],
+        "medianHouseholdIncome": [
+          62185,
+          72155
+        ]
+      },
+      "peopleInPoverty": 3426,
+      "childrenInPoverty": 912,
+      "pendingReason": null
+    },
+    {
+      "countyFips": "26129",
+      "countyName": "Ogemaw",
+      "status": "populated",
+      "values": {
+        "povertyPct": 16.1,
+        "childPovertyPct": 21,
+        "schoolAgePovertyPct": 19.3,
+        "medianHouseholdIncome": 56215
+      },
+      "confidence": {
+        "povertyPct": [
+          13.2,
+          19
+        ],
+        "childPovertyPct": [
+          13.4,
+          28.6
+        ],
+        "medianHouseholdIncome": [
+          50297,
+          62133
+        ]
+      },
+      "peopleInPoverty": 3357,
+      "childrenInPoverty": 769,
+      "pendingReason": null
+    },
+    {
+      "countyFips": "26131",
+      "countyName": "Ontonagon",
+      "status": "populated",
+      "values": {
+        "povertyPct": 14.1,
+        "childPovertyPct": 20.8,
+        "schoolAgePovertyPct": 20.1,
+        "medianHouseholdIncome": 60749
+      },
+      "confidence": {
+        "povertyPct": [
+          10.7,
+          17.5
+        ],
+        "childPovertyPct": [
+          12.8,
+          28.8
+        ],
+        "medianHouseholdIncome": [
+          58983,
+          62515
+        ]
+      },
+      "peopleInPoverty": 815,
+      "childrenInPoverty": 142,
+      "pendingReason": null
+    },
+    {
+      "countyFips": "26133",
+      "countyName": "Osceola",
+      "status": "populated",
+      "values": {
+        "povertyPct": 14.2,
+        "childPovertyPct": 19.7,
+        "schoolAgePovertyPct": 18.2,
+        "medianHouseholdIncome": 60396
       },
       "confidence": {
         "povertyPct": [
@@ -1043,883 +1911,15 @@
         ],
         "childPovertyPct": [
           13.3,
-          26.9
+          26.1
         ],
         "medianHouseholdIncome": [
-          49159,
-          57879
+          55832,
+          64960
         ]
       },
-      "peopleInPoverty": 1625,
-      "childrenInPoverty": 391,
-      "pendingReason": null
-    },
-    {
-      "countyFips": "26073",
-      "countyName": "Isabella",
-      "status": "populated",
-      "values": {
-        "povertyPct": 19,
-        "childPovertyPct": 15.7,
-        "schoolAgePovertyPct": 14.8,
-        "medianHouseholdIncome": 56734
-      },
-      "confidence": {
-        "povertyPct": [
-          16.6,
-          21.4
-        ],
-        "childPovertyPct": [
-          11.4,
-          20
-        ],
-        "medianHouseholdIncome": [
-          53310,
-          60158
-        ]
-      },
-      "peopleInPoverty": 11579,
-      "childrenInPoverty": 1776,
-      "pendingReason": null
-    },
-    {
-      "countyFips": "26075",
-      "countyName": "Jackson",
-      "status": "populated",
-      "values": {
-        "povertyPct": 11.3,
-        "childPovertyPct": 15,
-        "schoolAgePovertyPct": 14.2,
-        "medianHouseholdIncome": 67303
-      },
-      "confidence": {
-        "povertyPct": [
-          9.5,
-          13.1
-        ],
-        "childPovertyPct": [
-          10.7,
-          19.3
-        ],
-        "medianHouseholdIncome": [
-          62825,
-          71781
-        ]
-      },
-      "peopleInPoverty": 17057,
-      "childrenInPoverty": 4780,
-      "pendingReason": null
-    },
-    {
-      "countyFips": "26077",
-      "countyName": "Kalamazoo",
-      "status": "populated",
-      "values": {
-        "povertyPct": 11.6,
-        "childPovertyPct": 10.5,
-        "schoolAgePovertyPct": 10,
-        "medianHouseholdIncome": 72071
-      },
-      "confidence": {
-        "povertyPct": [
-          9.9,
-          13.3
-        ],
-        "childPovertyPct": [
-          6.8,
-          14.2
-        ],
-        "medianHouseholdIncome": [
-          68190,
-          75952
-        ]
-      },
-      "peopleInPoverty": 29871,
-      "childrenInPoverty": 5678,
-      "pendingReason": null
-    },
-    {
-      "countyFips": "26079",
-      "countyName": "Kalkaska",
-      "status": "populated",
-      "values": {
-        "povertyPct": 11.1,
-        "childPovertyPct": 16.7,
-        "schoolAgePovertyPct": 16.3,
-        "medianHouseholdIncome": 71627
-      },
-      "confidence": {
-        "povertyPct": [
-          8.6,
-          13.6
-        ],
-        "childPovertyPct": [
-          11.3,
-          22.1
-        ],
-        "medianHouseholdIncome": [
-          67441,
-          75813
-        ]
-      },
-      "peopleInPoverty": 2037,
-      "childrenInPoverty": 595,
-      "pendingReason": null
-    },
-    {
-      "countyFips": "26081",
-      "countyName": "Kent",
-      "status": "populated",
-      "values": {
-        "povertyPct": 9.2,
-        "childPovertyPct": 11.2,
-        "schoolAgePovertyPct": 11.2,
-        "medianHouseholdIncome": 80768
-      },
-      "confidence": {
-        "povertyPct": [
-          8,
-          10.4
-        ],
-        "childPovertyPct": [
-          8.6,
-          13.8
-        ],
-        "medianHouseholdIncome": [
-          79002,
-          82534
-        ]
-      },
-      "peopleInPoverty": 60909,
-      "childrenInPoverty": 17066,
-      "pendingReason": null
-    },
-    {
-      "countyFips": "26083",
-      "countyName": "Keweenaw",
-      "status": "populated",
-      "values": {
-        "povertyPct": 11.8,
-        "childPovertyPct": 13.5,
-        "schoolAgePovertyPct": 12.3,
-        "medianHouseholdIncome": 58613
-      },
-      "confidence": {
-        "povertyPct": [
-          9.1,
-          14.5
-        ],
-        "childPovertyPct": [
-          9.3,
-          17.7
-        ],
-        "medianHouseholdIncome": [
-          51739,
-          65487
-        ]
-      },
-      "peopleInPoverty": 254,
-      "childrenInPoverty": 45,
-      "pendingReason": null
-    },
-    {
-      "countyFips": "26085",
-      "countyName": "Lake",
-      "status": "populated",
-      "values": {
-        "povertyPct": 24.2,
-        "childPovertyPct": 36.1,
-        "schoolAgePovertyPct": 36.3,
-        "medianHouseholdIncome": 48557
-      },
-      "confidence": {
-        "povertyPct": [
-          20,
-          28.4
-        ],
-        "childPovertyPct": [
-          27.8,
-          44.4
-        ],
-        "medianHouseholdIncome": [
-          44052,
-          53062
-        ]
-      },
-      "peopleInPoverty": 2843,
-      "childrenInPoverty": 664,
-      "pendingReason": null
-    },
-    {
-      "countyFips": "26087",
-      "countyName": "Lapeer",
-      "status": "populated",
-      "values": {
-        "povertyPct": 9,
-        "childPovertyPct": 11.9,
-        "schoolAgePovertyPct": 11.2,
-        "medianHouseholdIncome": 78002
-      },
-      "confidence": {
-        "povertyPct": [
-          7.2,
-          10.8
-        ],
-        "childPovertyPct": [
-          8.5,
-          15.3
-        ],
-        "medianHouseholdIncome": [
-          71632,
-          84372
-        ]
-      },
-      "peopleInPoverty": 7918,
-      "childrenInPoverty": 2007,
-      "pendingReason": null
-    },
-    {
-      "countyFips": "26089",
-      "countyName": "Leelanau",
-      "status": "populated",
-      "values": {
-        "povertyPct": 6.5,
-        "childPovertyPct": 9.3,
-        "schoolAgePovertyPct": 8,
-        "medianHouseholdIncome": 96419
-      },
-      "confidence": {
-        "povertyPct": [
-          5,
-          8
-        ],
-        "childPovertyPct": [
-          6.1,
-          12.5
-        ],
-        "medianHouseholdIncome": [
-          88829,
-          104009
-        ]
-      },
-      "peopleInPoverty": 1483,
-      "childrenInPoverty": 315,
-      "pendingReason": null
-    },
-    {
-      "countyFips": "26091",
-      "countyName": "Lenawee",
-      "status": "populated",
-      "values": {
-        "povertyPct": 9.6,
-        "childPovertyPct": 10.9,
-        "schoolAgePovertyPct": 9.6,
-        "medianHouseholdIncome": 71849
-      },
-      "confidence": {
-        "povertyPct": [
-          7.8,
-          11.4
-        ],
-        "childPovertyPct": [
-          7.6,
-          14.2
-        ],
-        "medianHouseholdIncome": [
-          69119,
-          74579
-        ]
-      },
-      "peopleInPoverty": 9021,
-      "childrenInPoverty": 2096,
-      "pendingReason": null
-    },
-    {
-      "countyFips": "26093",
-      "countyName": "Livingston",
-      "status": "populated",
-      "values": {
-        "povertyPct": 5.4,
-        "childPovertyPct": 5.8,
-        "schoolAgePovertyPct": 4.7,
-        "medianHouseholdIncome": 101995
-      },
-      "confidence": {
-        "povertyPct": [
-          4.5,
-          6.3
-        ],
-        "childPovertyPct": [
-          4.4,
-          7.2
-        ],
-        "medianHouseholdIncome": [
-          96501,
-          107489
-        ]
-      },
-      "peopleInPoverty": 10466,
-      "childrenInPoverty": 2221,
-      "pendingReason": null
-    },
-    {
-      "countyFips": "26095",
-      "countyName": "Luce",
-      "status": "populated",
-      "values": {
-        "povertyPct": 19.4,
-        "childPovertyPct": 24.4,
-        "schoolAgePovertyPct": 23.2,
-        "medianHouseholdIncome": 56009
-      },
-      "confidence": {
-        "povertyPct": [
-          14.8,
-          24
-        ],
-        "childPovertyPct": [
-          16.2,
-          32.6
-        ],
-        "medianHouseholdIncome": [
-          50723,
-          61295
-        ]
-      },
-      "peopleInPoverty": 987,
-      "childrenInPoverty": 233,
-      "pendingReason": null
-    },
-    {
-      "countyFips": "26097",
-      "countyName": "Mackinac",
-      "status": "populated",
-      "values": {
-        "povertyPct": 12,
-        "childPovertyPct": 18.5,
-        "schoolAgePovertyPct": 18.6,
-        "medianHouseholdIncome": 60831
-      },
-      "confidence": {
-        "povertyPct": [
-          9.5,
-          14.5
-        ],
-        "childPovertyPct": [
-          12.4,
-          24.6
-        ],
-        "medianHouseholdIncome": [
-          55161,
-          66501
-        ]
-      },
-      "peopleInPoverty": 1327,
-      "childrenInPoverty": 301,
-      "pendingReason": null
-    },
-    {
-      "countyFips": "26099",
-      "countyName": "Macomb",
-      "status": "populated",
-      "values": {
-        "povertyPct": 10.8,
-        "childPovertyPct": 14.7,
-        "schoolAgePovertyPct": 14.7,
-        "medianHouseholdIncome": 77928
-      },
-      "confidence": {
-        "povertyPct": [
-          9.9,
-          11.7
-        ],
-        "childPovertyPct": [
-          12.5,
-          16.9
-        ],
-        "medianHouseholdIncome": [
-          75430,
-          80426
-        ]
-      },
-      "peopleInPoverty": 95073,
-      "childrenInPoverty": 25948,
-      "pendingReason": null
-    },
-    {
-      "countyFips": "26101",
-      "countyName": "Manistee",
-      "status": "populated",
-      "values": {
-        "povertyPct": 13.7,
-        "childPovertyPct": 21.1,
-        "schoolAgePovertyPct": 20.8,
-        "medianHouseholdIncome": 62668
-      },
-      "confidence": {
-        "povertyPct": [
-          11,
-          16.4
-        ],
-        "childPovertyPct": [
-          15.5,
-          26.7
-        ],
-        "medianHouseholdIncome": [
-          58640,
-          66696
-        ]
-      },
-      "peopleInPoverty": 3322,
-      "childrenInPoverty": 853,
-      "pendingReason": null
-    },
-    {
-      "countyFips": "26103",
-      "countyName": "Marquette",
-      "status": "populated",
-      "values": {
-        "povertyPct": 13.4,
-        "childPovertyPct": 10.3,
-        "schoolAgePovertyPct": 9.1,
-        "medianHouseholdIncome": 67030
-      },
-      "confidence": {
-        "povertyPct": [
-          11.8,
-          15
-        ],
-        "childPovertyPct": [
-          6.7,
-          13.9
-        ],
-        "medianHouseholdIncome": [
-          62039,
-          72021
-        ]
-      },
-      "peopleInPoverty": 8430,
-      "childrenInPoverty": 1168,
-      "pendingReason": null
-    },
-    {
-      "countyFips": "26105",
-      "countyName": "Mason",
-      "status": "populated",
-      "values": {
-        "povertyPct": 11.7,
-        "childPovertyPct": 15.7,
-        "schoolAgePovertyPct": 15,
-        "medianHouseholdIncome": 64623
-      },
-      "confidence": {
-        "povertyPct": [
-          9.6,
-          13.8
-        ],
-        "childPovertyPct": [
-          10.8,
-          20.6
-        ],
-        "medianHouseholdIncome": [
-          58793,
-          70453
-        ]
-      },
-      "peopleInPoverty": 3353,
-      "childrenInPoverty": 833,
-      "pendingReason": null
-    },
-    {
-      "countyFips": "26107",
-      "countyName": "Mecosta",
-      "status": "populated",
-      "values": {
-        "povertyPct": 19.3,
-        "childPovertyPct": 23.8,
-        "schoolAgePovertyPct": 25.1,
-        "medianHouseholdIncome": 62074
-      },
-      "confidence": {
-        "povertyPct": [
-          16.6,
-          22
-        ],
-        "childPovertyPct": [
-          18.4,
-          29.2
-        ],
-        "medianHouseholdIncome": [
-          56266,
-          67882
-        ]
-      },
-      "peopleInPoverty": 7777,
-      "childrenInPoverty": 1832,
-      "pendingReason": null
-    },
-    {
-      "countyFips": "26109",
-      "countyName": "Menominee",
-      "status": "populated",
-      "values": {
-        "povertyPct": 13,
-        "childPovertyPct": 17.3,
-        "schoolAgePovertyPct": 15.6,
-        "medianHouseholdIncome": 58100
-      },
-      "confidence": {
-        "povertyPct": [
-          10.5,
-          15.5
-        ],
-        "childPovertyPct": [
-          12.2,
-          22.4
-        ],
-        "medianHouseholdIncome": [
-          52159,
-          64041
-        ]
-      },
-      "peopleInPoverty": 2957,
-      "childrenInPoverty": 644,
-      "pendingReason": null
-    },
-    {
-      "countyFips": "26111",
-      "countyName": "Midland",
-      "status": "populated",
-      "values": {
-        "povertyPct": 9.5,
-        "childPovertyPct": 10.5,
-        "schoolAgePovertyPct": 9.8,
-        "medianHouseholdIncome": 78615
-      },
-      "confidence": {
-        "povertyPct": [
-          7.7,
-          11.3
-        ],
-        "childPovertyPct": [
-          7.4,
-          13.6
-        ],
-        "medianHouseholdIncome": [
-          74392,
-          82838
-        ]
-      },
-      "peopleInPoverty": 7892,
-      "childrenInPoverty": 1788,
-      "pendingReason": null
-    },
-    {
-      "countyFips": "26113",
-      "countyName": "Missaukee",
-      "status": "populated",
-      "values": {
-        "povertyPct": 12.1,
-        "childPovertyPct": 15.3,
-        "schoolAgePovertyPct": 14.1,
-        "medianHouseholdIncome": 66502
-      },
-      "confidence": {
-        "povertyPct": [
-          9.7,
-          14.5
-        ],
-        "childPovertyPct": [
-          10.9,
-          19.7
-        ],
-        "medianHouseholdIncome": [
-          60848,
-          72156
-        ]
-      },
-      "peopleInPoverty": 1830,
-      "childrenInPoverty": 495,
-      "pendingReason": null
-    },
-    {
-      "countyFips": "26115",
-      "countyName": "Monroe",
-      "status": "populated",
-      "values": {
-        "povertyPct": 9.7,
-        "childPovertyPct": 11.6,
-        "schoolAgePovertyPct": 10.9,
-        "medianHouseholdIncome": 76490
-      },
-      "confidence": {
-        "povertyPct": [
-          8.1,
-          11.3
-        ],
-        "childPovertyPct": [
-          8.4,
-          14.8
-        ],
-        "medianHouseholdIncome": [
-          73627,
-          79353
-        ]
-      },
-      "peopleInPoverty": 15017,
-      "childrenInPoverty": 3640,
-      "pendingReason": null
-    },
-    {
-      "countyFips": "26117",
-      "countyName": "Montcalm",
-      "status": "populated",
-      "values": {
-        "povertyPct": 14.2,
-        "childPovertyPct": 18.9,
-        "schoolAgePovertyPct": 19.6,
-        "medianHouseholdIncome": 66100
-      },
-      "confidence": {
-        "povertyPct": [
-          11.4,
-          17
-        ],
-        "childPovertyPct": [
-          13.9,
-          23.9
-        ],
-        "medianHouseholdIncome": [
-          62077,
-          70123
-        ]
-      },
-      "peopleInPoverty": 9019,
-      "childrenInPoverty": 2589,
-      "pendingReason": null
-    },
-    {
-      "countyFips": "26119",
-      "countyName": "Montmorency",
-      "status": "populated",
-      "values": {
-        "povertyPct": 15.3,
-        "childPovertyPct": 24.3,
-        "schoolAgePovertyPct": 24.5,
-        "medianHouseholdIncome": 51992
-      },
-      "confidence": {
-        "povertyPct": [
-          12,
-          18.6
-        ],
-        "childPovertyPct": [
-          16.2,
-          32.4
-        ],
-        "medianHouseholdIncome": [
-          47178,
-          56806
-        ]
-      },
-      "peopleInPoverty": 1494,
-      "childrenInPoverty": 359,
-      "pendingReason": null
-    },
-    {
-      "countyFips": "26121",
-      "countyName": "Muskegon",
-      "status": "populated",
-      "values": {
-        "povertyPct": 16.8,
-        "childPovertyPct": 24,
-        "schoolAgePovertyPct": 22.6,
-        "medianHouseholdIncome": 61598
-      },
-      "confidence": {
-        "povertyPct": [
-          14.9,
-          18.7
-        ],
-        "childPovertyPct": [
-          20.2,
-          27.8
-        ],
-        "medianHouseholdIncome": [
-          58265,
-          64931
-        ]
-      },
-      "peopleInPoverty": 29034,
-      "childrenInPoverty": 9118,
-      "pendingReason": null
-    },
-    {
-      "countyFips": "26123",
-      "countyName": "Newaygo",
-      "status": "populated",
-      "values": {
-        "povertyPct": 11.7,
-        "childPovertyPct": 15.4,
-        "schoolAgePovertyPct": 14.6,
-        "medianHouseholdIncome": 66127
-      },
-      "confidence": {
-        "povertyPct": [
-          9.5,
-          13.9
-        ],
-        "childPovertyPct": [
-          10.3,
-          20.5
-        ],
-        "medianHouseholdIncome": [
-          61267,
-          70987
-        ]
-      },
-      "peopleInPoverty": 5937,
-      "childrenInPoverty": 1663,
-      "pendingReason": null
-    },
-    {
-      "countyFips": "26125",
-      "countyName": "Oakland",
-      "status": "populated",
-      "values": {
-        "povertyPct": 7.6,
-        "childPovertyPct": 8,
-        "schoolAgePovertyPct": 7.2,
-        "medianHouseholdIncome": 99070
-      },
-      "confidence": {
-        "povertyPct": [
-          6.9,
-          8.3
-        ],
-        "childPovertyPct": [
-          6.5,
-          9.5
-        ],
-        "medianHouseholdIncome": [
-          95889,
-          102251
-        ]
-      },
-      "peopleInPoverty": 98067,
-      "childrenInPoverty": 20328,
-      "pendingReason": null
-    },
-    {
-      "countyFips": "26127",
-      "countyName": "Oceana",
-      "status": "populated",
-      "values": {
-        "povertyPct": 14.5,
-        "childPovertyPct": 20.3,
-        "schoolAgePovertyPct": 19.1,
-        "medianHouseholdIncome": 60449
-      },
-      "confidence": {
-        "povertyPct": [
-          11.8,
-          17.2
-        ],
-        "childPovertyPct": [
-          15,
-          25.6
-        ],
-        "medianHouseholdIncome": [
-          56990,
-          63908
-        ]
-      },
-      "peopleInPoverty": 3872,
-      "childrenInPoverty": 1097,
-      "pendingReason": null
-    },
-    {
-      "countyFips": "26129",
-      "countyName": "Ogemaw",
-      "status": "populated",
-      "values": {
-        "povertyPct": 15.7,
-        "childPovertyPct": 23,
-        "schoolAgePovertyPct": 23.2,
-        "medianHouseholdIncome": 55057
-      },
-      "confidence": {
-        "povertyPct": [
-          12.7,
-          18.7
-        ],
-        "childPovertyPct": [
-          16.4,
-          29.6
-        ],
-        "medianHouseholdIncome": [
-          51296,
-          58818
-        ]
-      },
-      "peopleInPoverty": 3250,
-      "childrenInPoverty": 821,
-      "pendingReason": null
-    },
-    {
-      "countyFips": "26131",
-      "countyName": "Ontonagon",
-      "status": "populated",
-      "values": {
-        "povertyPct": 14.3,
-        "childPovertyPct": 20.9,
-        "schoolAgePovertyPct": 18.7,
-        "medianHouseholdIncome": 52958
-      },
-      "confidence": {
-        "povertyPct": [
-          11.3,
-          17.3
-        ],
-        "childPovertyPct": [
-          14,
-          27.8
-        ],
-        "medianHouseholdIncome": [
-          47811,
-          58105
-        ]
-      },
-      "peopleInPoverty": 824,
-      "childrenInPoverty": 146,
-      "pendingReason": null
-    },
-    {
-      "countyFips": "26133",
-      "countyName": "Osceola",
-      "status": "populated",
-      "values": {
-        "povertyPct": 15.6,
-        "childPovertyPct": 20.7,
-        "schoolAgePovertyPct": 19.3,
-        "medianHouseholdIncome": 54928
-      },
-      "confidence": {
-        "povertyPct": [
-          13.5,
-          17.7
-        ],
-        "childPovertyPct": [
-          15.5,
-          25.9
-        ],
-        "medianHouseholdIncome": [
-          51385,
-          58471
-        ]
-      },
-      "peopleInPoverty": 3609,
-      "childrenInPoverty": 994,
+      "peopleInPoverty": 3288,
+      "childrenInPoverty": 968,
       "pendingReason": null
     },
     {
@@ -1927,27 +1927,27 @@
       "countyName": "Oscoda",
       "status": "populated",
       "values": {
-        "povertyPct": 16.5,
+        "povertyPct": 17.3,
         "childPovertyPct": 26.4,
-        "schoolAgePovertyPct": 26.9,
-        "medianHouseholdIncome": 52462
+        "schoolAgePovertyPct": 25.8,
+        "medianHouseholdIncome": 53800
       },
       "confidence": {
         "povertyPct": [
-          12.7,
-          20.3
+          13.4,
+          21.2
         ],
         "childPovertyPct": [
-          18.4,
-          34.4
+          17.1,
+          35.7
         ],
         "medianHouseholdIncome": [
-          47829,
-          57095
+          47253,
+          60347
         ]
       },
-      "peopleInPoverty": 1406,
-      "childrenInPoverty": 434,
+      "peopleInPoverty": 1504,
+      "childrenInPoverty": 432,
       "pendingReason": null
     },
     {
@@ -1955,27 +1955,27 @@
       "countyName": "Otsego",
       "status": "populated",
       "values": {
-        "povertyPct": 8.5,
-        "childPovertyPct": 12.9,
-        "schoolAgePovertyPct": 12.4,
-        "medianHouseholdIncome": 69981
+        "povertyPct": 10,
+        "childPovertyPct": 15.8,
+        "schoolAgePovertyPct": 14.1,
+        "medianHouseholdIncome": 72817
       },
       "confidence": {
         "povertyPct": [
-          6.4,
-          10.6
+          7.7,
+          12.3
         ],
         "childPovertyPct": [
-          8.7,
-          17.1
+          11.2,
+          20.4
         ],
         "medianHouseholdIncome": [
-          63780,
-          76182
+          66612,
+          79022
         ]
       },
-      "peopleInPoverty": 2208,
-      "childrenInPoverty": 672,
+      "peopleInPoverty": 2596,
+      "childrenInPoverty": 791,
       "pendingReason": null
     },
     {
@@ -1983,27 +1983,27 @@
       "countyName": "Ottawa",
       "status": "populated",
       "values": {
-        "povertyPct": 8.8,
-        "childPovertyPct": 8.5,
-        "schoolAgePovertyPct": 8.2,
-        "medianHouseholdIncome": 89708
+        "povertyPct": 7.4,
+        "childPovertyPct": 6.2,
+        "schoolAgePovertyPct": 4.8,
+        "medianHouseholdIncome": 98466
       },
       "confidence": {
         "povertyPct": [
-          7.8,
-          9.8
+          6.3,
+          8.5
         ],
         "childPovertyPct": [
-          7,
-          10
+          4.4,
+          8
         ],
         "medianHouseholdIncome": [
-          86742,
-          92674
+          93596,
+          103336
         ]
       },
-      "peopleInPoverty": 26282,
-      "childrenInPoverty": 5717,
+      "peopleInPoverty": 22088,
+      "childrenInPoverty": 4068,
       "pendingReason": null
     },
     {
@@ -2012,26 +2012,26 @@
       "status": "populated",
       "values": {
         "povertyPct": 13.2,
-        "childPovertyPct": 22.7,
-        "schoolAgePovertyPct": 18.1,
-        "medianHouseholdIncome": 59991
+        "childPovertyPct": 19.5,
+        "schoolAgePovertyPct": 17.5,
+        "medianHouseholdIncome": 64607
       },
       "confidence": {
         "povertyPct": [
-          10.9,
-          15.5
+          10.7,
+          15.7
         ],
         "childPovertyPct": [
-          17,
-          28.4
+          13.7,
+          25.3
         ],
         "medianHouseholdIncome": [
-          54200,
-          65782
+          60978,
+          68236
         ]
       },
-      "peopleInPoverty": 1728,
-      "childrenInPoverty": 450,
+      "peopleInPoverty": 1727,
+      "childrenInPoverty": 371,
       "pendingReason": null
     },
     {
@@ -2039,27 +2039,27 @@
       "countyName": "Roscommon",
       "status": "populated",
       "values": {
-        "povertyPct": 16.3,
-        "childPovertyPct": 26.9,
-        "schoolAgePovertyPct": 25.4,
-        "medianHouseholdIncome": 50727
+        "povertyPct": 14.5,
+        "childPovertyPct": 24,
+        "schoolAgePovertyPct": 23.1,
+        "medianHouseholdIncome": 56004
       },
       "confidence": {
         "povertyPct": [
-          13,
-          19.6
+          11.4,
+          17.6
         ],
         "childPovertyPct": [
-          18.7,
-          35.1
+          15.5,
+          32.5
         ],
         "medianHouseholdIncome": [
-          47417,
-          54037
+          49886,
+          62122
         ]
       },
-      "peopleInPoverty": 3872,
-      "childrenInPoverty": 887,
+      "peopleInPoverty": 3443,
+      "childrenInPoverty": 781,
       "pendingReason": null
     },
     {
@@ -2067,27 +2067,27 @@
       "countyName": "Saginaw",
       "status": "populated",
       "values": {
-        "povertyPct": 16.8,
-        "childPovertyPct": 24,
-        "schoolAgePovertyPct": 22.2,
-        "medianHouseholdIncome": 61572
+        "povertyPct": 17.5,
+        "childPovertyPct": 26.6,
+        "schoolAgePovertyPct": 25,
+        "medianHouseholdIncome": 64782
       },
       "confidence": {
         "povertyPct": [
-          14.7,
-          18.9
+          15.4,
+          19.6
         ],
         "childPovertyPct": [
-          19,
-          29
+          22.1,
+          31.1
         ],
         "medianHouseholdIncome": [
-          58175,
-          64969
+          60668,
+          68896
         ]
       },
-      "peopleInPoverty": 30637,
-      "childrenInPoverty": 9259,
+      "peopleInPoverty": 31783,
+      "childrenInPoverty": 9266,
       "pendingReason": null
     },
     {
@@ -2095,27 +2095,27 @@
       "countyName": "St. Clair",
       "status": "populated",
       "values": {
-        "povertyPct": 10.9,
-        "childPovertyPct": 14.1,
-        "schoolAgePovertyPct": 13.4,
-        "medianHouseholdIncome": 71545
+        "povertyPct": 10.7,
+        "childPovertyPct": 13.3,
+        "schoolAgePovertyPct": 12.6,
+        "medianHouseholdIncome": 71351
       },
       "confidence": {
         "povertyPct": [
-          9.1,
-          12.7
+          9,
+          12.4
         ],
         "childPovertyPct": [
-          10.4,
-          17.8
+          8.7,
+          17.9
         ],
         "medianHouseholdIncome": [
-          68730,
-          74360
+          66670,
+          76032
         ]
       },
-      "peopleInPoverty": 17239,
-      "childrenInPoverty": 4378,
+      "peopleInPoverty": 16971,
+      "childrenInPoverty": 4014,
       "pendingReason": null
     },
     {
@@ -2123,27 +2123,27 @@
       "countyName": "St. Joseph",
       "status": "populated",
       "values": {
-        "povertyPct": 12.3,
-        "childPovertyPct": 17.7,
-        "schoolAgePovertyPct": 17.6,
-        "medianHouseholdIncome": 65096
+        "povertyPct": 12.5,
+        "childPovertyPct": 15.3,
+        "schoolAgePovertyPct": 13.4,
+        "medianHouseholdIncome": 60751
       },
       "confidence": {
         "povertyPct": [
-          10.2,
-          14.4
+          10.1,
+          14.9
         ],
         "childPovertyPct": [
-          13.4,
-          22
+          10.1,
+          20.5
         ],
         "medianHouseholdIncome": [
-          59712,
-          70480
+          55509,
+          65993
         ]
       },
-      "peopleInPoverty": 7445,
-      "childrenInPoverty": 2529,
+      "peopleInPoverty": 7559,
+      "childrenInPoverty": 2140,
       "pendingReason": null
     },
     {
@@ -2151,27 +2151,27 @@
       "countyName": "Sanilac",
       "status": "populated",
       "values": {
-        "povertyPct": 16.6,
-        "childPovertyPct": 22.5,
-        "schoolAgePovertyPct": 20.6,
-        "medianHouseholdIncome": 58383
+        "povertyPct": 10,
+        "childPovertyPct": 12.9,
+        "schoolAgePovertyPct": 12.6,
+        "medianHouseholdIncome": 66225
       },
       "confidence": {
         "povertyPct": [
-          14.5,
-          18.7
+          7.8,
+          12.2
         ],
         "childPovertyPct": [
-          18,
-          27
+          7.5,
+          18.3
         ],
         "medianHouseholdIncome": [
-          53878,
-          62888
+          61791,
+          70659
         ]
       },
-      "peopleInPoverty": 6627,
-      "childrenInPoverty": 1821,
+      "peopleInPoverty": 3960,
+      "childrenInPoverty": 1032,
       "pendingReason": null
     },
     {
@@ -2179,27 +2179,27 @@
       "countyName": "Schoolcraft",
       "status": "populated",
       "values": {
-        "povertyPct": 13.8,
-        "childPovertyPct": 22.9,
-        "schoolAgePovertyPct": 21.6,
-        "medianHouseholdIncome": 58519
+        "povertyPct": 15.1,
+        "childPovertyPct": 22.7,
+        "schoolAgePovertyPct": 21.5,
+        "medianHouseholdIncome": 63722
       },
       "confidence": {
         "povertyPct": [
-          10.8,
-          16.8
+          12,
+          18.2
         ],
         "childPovertyPct": [
-          15.3,
-          30.5
+          14.7,
+          30.7
         ],
         "medianHouseholdIncome": [
-          53166,
-          63872
+          57020,
+          70424
         ]
       },
-      "peopleInPoverty": 1114,
-      "childrenInPoverty": 315,
+      "peopleInPoverty": 1220,
+      "childrenInPoverty": 310,
       "pendingReason": null
     },
     {
@@ -2207,27 +2207,27 @@
       "countyName": "Shiawassee",
       "status": "populated",
       "values": {
-        "povertyPct": 12.4,
-        "childPovertyPct": 15,
-        "schoolAgePovertyPct": 14.5,
-        "medianHouseholdIncome": 71235
+        "povertyPct": 10.5,
+        "childPovertyPct": 12.8,
+        "schoolAgePovertyPct": 11.6,
+        "medianHouseholdIncome": 69306
       },
       "confidence": {
         "povertyPct": [
-          10.3,
-          14.5
+          8.5,
+          12.5
         ],
         "childPovertyPct": [
-          10.9,
-          19.1
+          8.5,
+          17.1
         ],
         "medianHouseholdIncome": [
-          67313,
-          75157
+          62567,
+          76045
         ]
       },
-      "peopleInPoverty": 8324,
-      "childrenInPoverty": 2025,
+      "peopleInPoverty": 7047,
+      "childrenInPoverty": 1709,
       "pendingReason": null
     },
     {
@@ -2235,27 +2235,27 @@
       "countyName": "Tuscola",
       "status": "populated",
       "values": {
-        "povertyPct": 11.3,
-        "childPovertyPct": 15.2,
-        "schoolAgePovertyPct": 14.3,
-        "medianHouseholdIncome": 62492
+        "povertyPct": 12.9,
+        "childPovertyPct": 18.6,
+        "schoolAgePovertyPct": 18.5,
+        "medianHouseholdIncome": 70810
       },
       "confidence": {
         "povertyPct": [
-          9.2,
-          13.4
+          10.1,
+          15.7
         ],
         "childPovertyPct": [
-          10.4,
-          20
+          12.6,
+          24.6
         ],
         "medianHouseholdIncome": [
-          58258,
-          66726
+          65937,
+          75683
         ]
       },
-      "peopleInPoverty": 5888,
-      "childrenInPoverty": 1506,
+      "peopleInPoverty": 6677,
+      "childrenInPoverty": 1861,
       "pendingReason": null
     },
     {
@@ -2263,27 +2263,27 @@
       "countyName": "Van Buren",
       "status": "populated",
       "values": {
-        "povertyPct": 13.6,
-        "childPovertyPct": 18.5,
-        "schoolAgePovertyPct": 17.5,
-        "medianHouseholdIncome": 67463
+        "povertyPct": 12,
+        "childPovertyPct": 16,
+        "schoolAgePovertyPct": 15.6,
+        "medianHouseholdIncome": 72991
       },
       "confidence": {
         "povertyPct": [
-          11.5,
-          15.7
+          9.6,
+          14.4
         ],
         "childPovertyPct": [
-          14.1,
-          22.9
+          10.7,
+          21.3
         ],
         "medianHouseholdIncome": [
-          62948,
-          71978
+          67560,
+          78422
         ]
       },
-      "peopleInPoverty": 10286,
-      "childrenInPoverty": 3097,
+      "peopleInPoverty": 9069,
+      "childrenInPoverty": 2610,
       "pendingReason": null
     },
     {
@@ -2291,27 +2291,27 @@
       "countyName": "Washtenaw",
       "status": "populated",
       "values": {
-        "povertyPct": 13.9,
-        "childPovertyPct": 11.3,
-        "schoolAgePovertyPct": 10.2,
-        "medianHouseholdIncome": 90907
+        "povertyPct": 12,
+        "childPovertyPct": 10.4,
+        "schoolAgePovertyPct": 9.4,
+        "medianHouseholdIncome": 90359
       },
       "confidence": {
         "povertyPct": [
-          12.6,
-          15.2
+          10.7,
+          13.3
         ],
         "childPovertyPct": [
-          8.9,
-          13.7
+          7.3,
+          13.5
         ],
         "medianHouseholdIncome": [
-          87461,
-          94353
+          85381,
+          95337
         ]
       },
-      "peopleInPoverty": 49125,
-      "childrenInPoverty": 7426,
+      "peopleInPoverty": 42150,
+      "childrenInPoverty": 6456,
       "pendingReason": null
     },
     {
@@ -2319,27 +2319,27 @@
       "countyName": "Wayne",
       "status": "populated",
       "values": {
-        "povertyPct": 22.1,
-        "childPovertyPct": 33.2,
-        "schoolAgePovertyPct": 31.5,
-        "medianHouseholdIncome": 59484
+        "povertyPct": 19,
+        "childPovertyPct": 26.6,
+        "schoolAgePovertyPct": 27,
+        "medianHouseholdIncome": 62413
       },
       "confidence": {
         "povertyPct": [
-          21.2,
-          23
+          17.9,
+          20.1
         ],
         "childPovertyPct": [
-          31.3,
-          35.1
+          24.1,
+          29.1
         ],
         "medianHouseholdIncome": [
-          57693,
-          61275
+          60904,
+          63922
         ]
       },
-      "peopleInPoverty": 386973,
-      "childrenInPoverty": 134836,
+      "peopleInPoverty": 332534,
+      "childrenInPoverty": 104514,
       "pendingReason": null
     },
     {
@@ -2347,27 +2347,27 @@
       "countyName": "Wexford",
       "status": "populated",
       "values": {
-        "povertyPct": 14.6,
-        "childPovertyPct": 17.9,
-        "schoolAgePovertyPct": 17.5,
-        "medianHouseholdIncome": 56558
+        "povertyPct": 10.3,
+        "childPovertyPct": 13.2,
+        "schoolAgePovertyPct": 11.8,
+        "medianHouseholdIncome": 64300
       },
       "confidence": {
         "povertyPct": [
-          12.2,
-          17
+          8.1,
+          12.5
         ],
         "childPovertyPct": [
-          13,
-          22.8
+          7.2,
+          19.2
         ],
         "medianHouseholdIncome": [
-          52201,
-          60915
+          59572,
+          69028
         ]
       },
-      "peopleInPoverty": 4949,
-      "childrenInPoverty": 1339,
+      "peopleInPoverty": 3502,
+      "childrenInPoverty": 972,
       "pendingReason": null
     }
   ]

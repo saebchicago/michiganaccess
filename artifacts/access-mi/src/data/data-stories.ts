@@ -1,3 +1,7 @@
+import figures from "@/data/headline-figures.json";
+
+const DENTAL = figures.hpsa.dental;
+
 export interface DataStory {
   id: string;
   title: string;
@@ -57,11 +61,11 @@ export const DATA_STORIES: DataStory[] = [
   {
     id: "dental-desert",
     title: "Dental Shortage Areas",
-    hook: "76 of 83 counties contain a designated dental shortage area.",
+    hook: `${DENTAL.counties} of ${figures.totalCounties} counties contain a designated dental shortage area.`,
     narrative:
-      "76 of Michigan's 83 counties contain at least one HRSA-designated dental Health Professional Shortage Area. A designation can cover a whole county, part of one, a population group or a single facility, so this is not a count of counties without dentists.",
-    stat: { value: 76, label: "of 83 counties with a dental HPSA", suffix: "" },
-    source: "HRSA HPSA Dental Health detail file (dated 11/02/2026), county rollup by AccessMI (MODELED)",
+      `${DENTAL.counties} of Michigan's ${figures.totalCounties} counties contain at least one HRSA-designated dental Health Professional Shortage Area. A designation can cover a whole county, part of one, a population group or a single facility, so this is not a count of counties without dentists.`,
+    stat: { value: DENTAL.counties, label: `of ${figures.totalCounties} counties with a dental HPSA`, suffix: "" },
+    source: `HRSA HPSA Dental Health detail file (dated ${DENTAL.fileDate}), county rollup by AccessMI (MODELED)`,
     sourceUrl: "https://data.hrsa.gov/data/download?data=SHORT",
     href: "/equity",
     color: "hsl(var(--teal-deep))",

@@ -43,7 +43,7 @@ describe("hand-typed claim review registry", () => {
     for (const [key, fp] of Object.entries(rendered)) {
       const review = CLAIM_REVIEWS[key];
       if (!review) problems.push(`${key}: no review record (fingerprint ${fp})`);
-      else if (review.fingerprint !== fp) problems.push(`${key}: text changed since review (${review.fingerprint} -> ${fp}); re-check the evidence, then update the record`);
+      else if (review.basis !== "derived" && review.fingerprint !== fp) problems.push(`${key}: text changed since review (${review.fingerprint} -> ${fp}); re-check the evidence, then update the record`);
     }
     expect(problems).toEqual([]);
   });
@@ -59,7 +59,7 @@ describe("hand-typed claim review registry", () => {
       expect(r.checked, key).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(r.evidence.length, key).toBeGreaterThan(10);
       if (r.basis === "reported" || r.basis === "law") expect(r.url, `${key}: url`).toMatch(/^https:\/\/.+\/.+/);
-      if (r.basis === "dataset") expect(existsSync(path.join(testsRoot, r.test ?? "missing")), `${key}: test file ${r.test}`).toBe(true);
+      if (r.basis === "dataset" || r.basis === "derived") expect(existsSync(path.join(testsRoot, r.test ?? "missing")), `${key}: test file ${r.test}`).toBe(true);
       if (r.basis === "manifest") expect(manifestValues.has(r.manifestValue ?? ""), `${key}: manifest value ${r.manifestValue}`).toBe(true);
     }
   });
