@@ -15,7 +15,7 @@
       "month": "month",
       "deaths": "provisional_drug_overdose"
     },
-    "ingested_at": "2026-12-28T20:35:28.214Z",
+    "ingested_at": "2026-12-28T21:18:46.117Z",
     "ingest_script": "scripts/refresh-nchs-overdose-county.mjs",
     "michigan_county_registry": "src/data/census-geographies.ts",
     "michigan_county_registry_size": 83,

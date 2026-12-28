@@ -8,7 +8,7 @@
         "disciplineId": "primaryCare",
         "label": "Primary Care",
         "file": "BCD_HPSA_FCT_DET_PC.csv",
-        "dwCreateDate": "12/27/2026",
+        "dwCreateDate": "12/28/2026",
         "miDesignatedHpsas": 277,
         "miWithdrawnHpsas": 388,
         "miOtherStatusHpsas": 20
@@ -26,13 +26,13 @@
         "disciplineId": "mental",
         "label": "Mental Health",
         "file": "BCD_HPSA_FCT_DET_MH.csv",
-        "dwCreateDate": "12/27/2026",
+        "dwCreateDate": "12/28/2026",
         "miDesignatedHpsas": 261,
         "miWithdrawnHpsas": 240,
         "miOtherStatusHpsas": 17
       }
     ],
-    "ingested_at": "2026-12-28T20:35:15.605Z",
+    "ingested_at": "2026-12-28T21:18:31.218Z",
     "ingest_script": "scripts/refresh-hrsa-hpsa-county.mjs",
     "michigan_county_registry": "src/data/census-geographies.ts",
     "michigan_county_registry_size": 83,

@@ -11,7 +11,7 @@
     "geography_caveat": "Awards are attributed to the recipient's location. Statewide programs paid to a state agency are counted in the county where that agency is located (Medicaid and SNAP concentrate in Ingham County), so a county figure is not federal spending on that county's residents.",
     "program_bucket_basis": "CFDA assistance listing numbers",
     "program_bucket_caveat": "Program buckets aggregate CFDA-numbered assistance only. Contract obligations without a CFDA number are inside the county total but in no bucket, so buckets do not sum to the total.",
-    "ingested_at": "2026-12-28T20:36:55.030Z",
+    "ingested_at": "2026-12-28T21:19:28.019Z",
     "ingest_script": "scripts/refresh-usaspending-county.mjs",
     "michigan_county_registry": "src/data/census-geographies.ts",
     "michigan_county_registry_size": 83,
