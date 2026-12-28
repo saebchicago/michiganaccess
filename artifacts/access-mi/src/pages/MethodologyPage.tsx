@@ -954,6 +954,14 @@ export default function MethodologyPage() {
           <div className="space-y-3">
             {[
               {
+                fix: "Provider shortage areas: HRSA's file repeats each designation once per census tract, and we counted every row. Designation counts and clinician shortfalls on county pages were far too high (Wayne County primary care read 310 designations and 7,283 clinicians short; it is 18 and about 106). Each designation is now counted once.",
+                date: "December 2026",
+              },
+              {
+                fix: "Household broadband: our figure was labeled as any broadband subscription but used the Census column for cable, fiber and DSL only, so it ran too low in every county. It now uses the any-type column.",
+                date: "December 2026",
+              },
+              {
                 fix: "Removed fabricated impact projections from About page; all impact copy now describes goals qualitatively until measured outcomes are available.",
                 date: "March 2026",
               },
@@ -1270,6 +1278,23 @@ export default function MethodologyPage() {
               </div>
             </CardContent>
           </Card>
+        </section>
+
+        <Separator />
+
+        <section id="how-built" className="space-y-2">
+          <h2 className="text-2xl font-bold text-foreground">
+            How this site is built
+          </h2>
+          <p className="text-sm text-muted-foreground leading-relaxed">
+            Built with help from a range of AI tools and cross-checked across
+            them. Facts are checked against the sources cited. When we get
+            something wrong, we fix it and list it under{" "}
+            <a href="#trust-log" className="underline">
+              Trust & Data Fixes
+            </a>
+            .
+          </p>
         </section>
 
         <Separator />

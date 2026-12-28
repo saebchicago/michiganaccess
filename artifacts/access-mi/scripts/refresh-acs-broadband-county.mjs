@@ -15,7 +15,8 @@
  *   Universe   Households (B28002_001E)
  *   Numerator  Households with a broadband Internet subscription
  *              (any type: cable, fiber, DSL, satellite, cellular data)
- *              (B28002_007E - "With a broadband Internet subscription")
+ *              (B28002_004E - "Broadband of any type"). Until 2026-12-28 this read
+ *              _007E, which is cable, fiber or DSL only, and understated it.
  *
  * Provenance VERIFIED: the value is a direct Census tabulation for the
  * county (not modeled). ACS 5-Year has full 83-county coverage in
@@ -24,12 +25,8 @@
  * Vintage read from the ACS release the endpoint returns; the release
  * year is echoed into the generated provenance block.
  *
- * Follows the seed-trend-series.mjs "pending-ci" pattern for local
- * dev: if CENSUS_API_KEY is not set in the env, this script writes a
- * pending-ci stub (all 83 counties partitioned, values null, status
- * "pending-ci") so downstream code can compile and route/render the
- * coverage state. CI runs with CENSUS_API_KEY set to populate real
- * values.
+ * Reads the key-free Summary File (lib/acs-summary-file.mjs). A failed fetch
+ * is fatal and leaves the committed data untouched.
  *
  * Run with --apply to write both files; without --apply the script
  * prints a summary and exits.
@@ -37,7 +34,8 @@
 import { writeFile, readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { fetchAndRecord, writeManifest } from "./lib/ingest-manifest.mjs";
+import { writeManifest } from "./lib/ingest-manifest.mjs";
+import { fetchCountyVariables, summaryFileBase } from "./lib/acs-summary-file.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(here, "..");
@@ -49,16 +47,14 @@ const outJsonPath = path.join(
 const outTsPath = path.join(projectRoot, "src/data/acs-broadband-county.ts");
 
 const APPLY = process.argv.includes("--apply");
-const REQUIRE_LIVE = process.argv.includes("--require-live");
-const CENSUS_API_KEY = process.env.CENSUS_API_KEY ?? "";
 
 const ACS_VINTAGE = 2024; // 2020-2024 5-Year release
 const ACS_WINDOW = `${ACS_VINTAGE - 4}-${ACS_VINTAGE}`;
-const ACS_BASE = "https://api.census.gov/data";
+const ACS_BASE = summaryFileBase(ACS_VINTAGE);
 const ACS_TABLE = "B28002";
-const ACS_NUMERATOR = "B28002_007E";
+const ACS_NUMERATOR = "B28002_004E";
 const ACS_UNIVERSE = "B28002_001E";
-const ACS_NUMERATOR_MOE = "B28002_007M";
+const ACS_NUMERATOR_MOE = "B28002_004M";
 const ACS_UNIVERSE_MOE = "B28002_001M";
 const ACS_TABLE_URL = `https://data.census.gov/table/ACSDT5Y${ACS_VINTAGE}.B28002`;
 const SOURCE_LANDING =
@@ -82,91 +78,28 @@ async function loadMiCountyFips() {
   return fips;
 }
 
-async function fetchAcs(miFips, manifestEntries) {
-  const params = new URLSearchParams({
-    get: `NAME,${ACS_UNIVERSE},${ACS_NUMERATOR},${ACS_UNIVERSE_MOE},${ACS_NUMERATOR_MOE}`,
-    for: "county:*",
-    in: "state:26",
-    key: CENSUS_API_KEY,
-  });
-  const url = `${ACS_BASE}/${ACS_VINTAGE}/acs/acs5?${params}`;
-  const text = await fetchAndRecord({
-    sourceId: "census-acs5-b28002-broadband-county",
-    url,
-    headers: {
-      "user-agent": "accessmi-data-refresh",
-      accept: "application/json",
-    },
-    vintage: ACS_WINDOW,
-    minBytes: 500,
+async function fetchAcs(manifestEntries) {
+  const rows = await fetchCountyVariables({
+    vintage: ACS_VINTAGE,
+    vars: [ACS_UNIVERSE, ACS_NUMERATOR, ACS_UNIVERSE_MOE, ACS_NUMERATOR_MOE],
+    stateFips: "26",
+    sourcePrefix: "census-acs5-broadband-county",
     entries: manifestEntries,
   });
-  // No status/content-type checks here: fetchAndRecord throws on a non-2xx
-  // response and runs assertShapeOk, which already catches the Census
-  // failure mode that matters - an HTTP 200 carrying an HTML error page when
-  // the API key is missing or rejected - and enforces the minBytes floor.
-  //
-  // A hand-rolled duplicate of those checks used to sit here, left behind by
-  // an incomplete migration to fetchAndRecord. It referenced an undefined
-  // `res` and redeclared `rows`, which made this entire module fail to parse:
-  // `node --check` reported "Identifier 'rows' has already been declared".
-  // The refresh could therefore never run, with or without a valid API key.
-  // See docs/audit-2026-07.md (D10).
-  let rows;
-  try {
-    rows = JSON.parse(text);
-  } catch (err) {
-    throw new Error(`ACS response was not valid JSON: ${err.message}`);
-  }
-  if (!Array.isArray(rows) || rows.length < 2) {
-    throw new Error("ACS returned no rows (schema drift or key rejected)");
-  }
-  const header = rows[0];
-  const idx = Object.fromEntries(header.map((h, i) => [h, i]));
-  const need = [
-    "NAME",
-    ACS_UNIVERSE,
-    ACS_NUMERATOR,
-    ACS_UNIVERSE_MOE,
-    ACS_NUMERATOR_MOE,
-    "state",
-    "county",
-  ];
-  for (const c of need) {
-    if (idx[c] === undefined) {
-      throw new Error(`Schema drift: ACS response missing "${c}" column`);
-    }
-  }
   const byFips = new Map();
-  for (const r of rows.slice(1)) {
-    const fips = `${r[idx["state"]]}${r[idx["county"]]}`;
+  for (const [fips, cells] of rows) {
+    const universe = cells.get(ACS_UNIVERSE);
+    const broadband = cells.get(ACS_NUMERATOR);
+    // A suppressed cell is missing data, never zero.
+    if (universe === null || broadband === null) continue;
     byFips.set(fips, {
-      universe: Number(r[idx[ACS_UNIVERSE]]),
-      broadband: Number(r[idx[ACS_NUMERATOR]]),
-      universeMoe: Number(r[idx[ACS_UNIVERSE_MOE]]),
-      broadbandMoe: Number(r[idx[ACS_NUMERATOR_MOE]]),
+      universe,
+      broadband,
+      universeMoe: cells.get(ACS_UNIVERSE_MOE) ?? NaN,
+      broadbandMoe: cells.get(ACS_NUMERATOR_MOE) ?? NaN,
     });
   }
   return byFips;
-}
-
-function buildStubCounties(miFips) {
-  const records = [];
-  for (const [fips, name] of [...miFips.entries()].sort()) {
-    records.push({
-      countyFips: fips,
-      countyName: name,
-      status: "pending-ci",
-      households: null,
-      householdsWithBroadband: null,
-      broadbandSubscriptionRate: null,
-      householdsMoe: null,
-      householdsWithBroadbandMoe: null,
-      pendingReason:
-        "Requires CENSUS_API_KEY. Run refresh-acs-broadband-county.mjs in CI with the key set to populate real values.",
-    });
-  }
-  return records;
 }
 
 function buildPopulatedCounties(miFips, byFips) {
@@ -230,7 +163,7 @@ function buildProvenance(ingestedAt, populated) {
     value_label: populated ? "VERIFIED" : "PENDING",
     populated,
     notes:
-      "Numerator is broadband subscription in the household (adoption). This is NOT the FCC BDC availability metric (which measures whether service reaches a location). ACS 5-Year has full 83-county coverage in Michigan and does not suppress at county level for this table. When populated, values are direct Census tabulations; when status = 'pending-ci', the ingest environment lacked CENSUS_API_KEY and the file must be re-run in CI to populate. householdsMoe / householdsWithBroadbandMoe are the ACS margins of error for the corresponding estimates, at the same 90% confidence level Census publishes them at; this script stores them raw and does not compute a reliability flag.",
+      "Numerator is broadband subscription in the household (adoption). This is NOT the FCC BDC availability metric (which measures whether service reaches a location). ACS 5-Year has full 83-county coverage in Michigan and does not suppress at county level for this table. Values are direct Census tabulations, read from the table-based Summary File, which needs no API key. householdsMoe / householdsWithBroadbandMoe are the ACS margins of error for the corresponding estimates, at the same 90% confidence level Census publishes them at; this script stores them raw and does not compute a reliability flag.",
   };
 }
 
@@ -252,18 +185,18 @@ export interface AcsBroadbandCountyRecord {
   countyFips: string;
   countyName: string;
   /** "populated" when real values are present, "pending-ci" when the
-   * ingest environment lacked CENSUS_API_KEY and CI must re-run, or
+   * ingest has not run yet, or
    * "no-data" when ACS returned nothing for the county. */
   status: "populated" | "pending-ci" | "no-data";
   /** ACS B28002_001E - total households (universe), or null. */
   households: number | null;
-  /** ACS B28002_007E - households with any broadband subscription, or null. */
+  /** ACS B28002_004E - households with any broadband subscription, or null. */
   householdsWithBroadband: number | null;
   /** Percent, 2 decimals, computed as broadband / households * 100, or null. */
   broadbandSubscriptionRate: number | null;
   /** ACS B28002_001M - margin of error for households (90% confidence), or null. */
   householdsMoe: number | null;
-  /** ACS B28002_007M - margin of error for broadband households (90% confidence), or null. */
+  /** ACS B28002_004M - margin of error for broadband households (90% confidence), or null. */
   householdsWithBroadbandMoe: number | null;
   /** Human-readable reason when the record is not populated. */
   pendingReason: string | null;
@@ -338,40 +271,16 @@ async function main() {
     `[refresh-acs-broadband-county] MI counties in registry: ${miFips.size}`,
   );
 
-  const hasKey = CENSUS_API_KEY.length > 0;
   console.log(
-    `[refresh-acs-broadband-county] CENSUS_API_KEY: ${hasKey ? "set" : "NOT set (will write pending-ci stub)"}`,
+    `[refresh-acs-broadband-county] fetching ACS 5-Year ${ACS_WINDOW} B28002 for MI counties...`,
   );
-  if (REQUIRE_LIVE && !hasKey) {
-    throw new Error(
-      "CENSUS_API_KEY is empty and --require-live was passed. " +
-        "Refusing to write pending-ci stub in CI mode.",
+  const byFips = await fetchAcs(manifestEntries);
+  const { records, missing } = buildPopulatedCounties(miFips, byFips);
+  const populated = missing.length === 0;
+  if (!populated) {
+    console.warn(
+      `[refresh-acs-broadband-county] ACS did not populate ${missing.length} counties: ${missing.join(", ")}`,
     );
-  }
-
-  let records;
-  let populated;
-  let missing = [];
-  if (hasKey) {
-    console.log(
-      `[refresh-acs-broadband-county] fetching ACS 5-Year ${ACS_WINDOW} B28002 for MI counties...`,
-    );
-    const byFips = await fetchAcs(miFips, manifestEntries);
-    console.log(
-      `[refresh-acs-broadband-county] ACS returned rows for ${byFips.size} MI counties`,
-    );
-    const built = buildPopulatedCounties(miFips, byFips);
-    records = built.records;
-    missing = built.missing;
-    populated = missing.length === 0;
-    if (missing.length > 0) {
-      console.warn(
-        `[refresh-acs-broadband-county] ACS did not populate ${missing.length} counties: ${missing.join(", ")}`,
-      );
-    }
-  } else {
-    records = buildStubCounties(miFips);
-    populated = false;
   }
 
   if (records.length !== 83) {

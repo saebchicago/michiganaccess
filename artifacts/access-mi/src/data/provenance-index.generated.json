@@ -6,21 +6,21 @@
     "note": "Derived file. Do not hand-edit; regenerate instead."
   },
   "ingestedAt": {
-    "acs-broadband-county.generated.json": "2026-08-24",
+    "acs-broadband-county.generated.json": "2026-12-28",
     "acs-medicaid-adult-county.generated.json": "2026-11-08",
-    "acs-sdoh-county.generated.json": "2026-09-02",
+    "acs-sdoh-county.generated.json": "2026-12-28",
     "alice-county.generated.json": "2026-08-30",
     "bls-laus-county.generated.json": "2026-11-03",
     "cdc-places-county.generated.json": "2026-11-03",
-    "cdc-places-zcta.generated.json": "2026-11-03",
+    "cdc-places-zcta.generated.json": "2026-12-28",
     "cdc-svi-county.generated.json": "2026-11-03",
     "epa-echo-county.generated.json": "2026-12-22",
-    "hrsa-hpsa-county.generated.json": "2026-11-03",
+    "hrsa-hpsa-county.generated.json": "2026-12-28",
     "hud-chas-county.generated.json": "2026-11-03",
     "mde-county.generated.json": "2026-09-02",
     "mdhhs-county-offices.generated.json": "2026-12-20",
     "nchs-overdose-county.generated.json": "2026-11-03",
-    "saipe-county.generated.json": "2026-11-03",
+    "saipe-county.generated.json": "2026-12-28",
     "usaspending-county.generated.json": "2026-11-03",
     "usda-fara-county.generated.json": "2026-10-23"
   }

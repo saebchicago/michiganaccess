@@ -52,7 +52,7 @@ describe("acs-broadband-county", () => {
       /^https:\/\/data\.census\.gov\/table\/ACSDT5Y\d{4}\.B28002$/,
     );
     expect(ACS_BROADBAND_COUNTY_PROVENANCE.numerator_variable).toBe(
-      "B28002_007E",
+      "B28002_004E",
     );
     expect(ACS_BROADBAND_COUNTY_PROVENANCE.universe_variable).toBe(
       "B28002_001E",

@@ -37,6 +37,7 @@ import {
   COUNTIES_COVERED,
 } from "@/config/platformConstants";
 import { parseNaturalLanguage } from "@/utils/naturalLanguageParser";
+import figures from "@/data/headline-figures.json";
 
 declare global {
   interface Window {
@@ -170,7 +171,7 @@ function FirstTimePrompt() {
 
 export const ROTATING_STATS = [
   {
-    text: "79 of 83 Michigan counties contain a primary care shortage area (HRSA, Nov 2026)",
+    text: `${figures.hpsa.primaryCare.counties} of ${figures.totalCounties} Michigan counties contain a primary care shortage area (HRSA file dated ${figures.hpsa.primaryCare.fileDate})`,
     href: "/health-equity-atlas",
   },
   {

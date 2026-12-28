@@ -4,6 +4,7 @@ import { MemoryRouter } from "react-router-dom";
 import { NeedCapacityCard } from "@/components/shared/NeedCapacityCard";
 import {
   getHpsaForCountyName,
+  HRSA_HPSA_COUNTY_PROVENANCE,
   HRSA_HPSA_COUNTY_RECORDS,
 } from "@/data/hrsa-hpsa-county";
 
@@ -38,10 +39,9 @@ describe("NeedCapacityCard", () => {
   it("reports the real designation count and county coverage for a discipline", () => {
     renderCard(null);
 
-    const expectedCount = HRSA_HPSA_COUNTY_RECORDS.reduce(
-      (n, c) => n + c.disciplines.primaryCare.designatedHpsas,
-      0,
-    );
+    const expectedCount = HRSA_HPSA_COUNTY_PROVENANCE.per_discipline.find(
+      (d) => d.disciplineId === "primaryCare",
+    )!.miDesignatedHpsas;
     const expectedCounties = HRSA_HPSA_COUNTY_RECORDS.filter(
       (c) => c.disciplines.primaryCare.designatedHpsas > 0,
     ).length;
@@ -70,7 +70,7 @@ describe("NeedCapacityCard", () => {
     expect(pc).toBeTruthy();
     expect(
       screen.getAllByText(
-        `${pc!.designatedHpsas.toLocaleString()} designated shortage area`,
+        `${pc!.designatedHpsas.toLocaleString()} designated shortage area${pc!.designatedHpsas === 1 ? "" : "s"}`,
       ).length,
     ).toBeGreaterThan(0);
   });

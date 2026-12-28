@@ -1,0 +1,35 @@
+{
+  "_meta": {
+    "generator": "scripts/generate-provenance-index.mjs",
+    "note": "Derived file. Do not hand-edit; regenerate instead."
+  },
+  "totalCounties": 83,
+  "hpsa": {
+    "primaryCare": {
+      "counties": 79,
+      "without": [
+        "Antrim",
+        "Clinton",
+        "Livingston",
+        "Midland"
+      ],
+      "fileDate": "12/28/2026"
+    },
+    "dental": {
+      "counties": 77,
+      "without": [
+        "Antrim",
+        "Benzie",
+        "Clinton",
+        "Lapeer",
+        "Midland",
+        "Ottawa"
+      ],
+      "fileDate": "12/28/2026"
+    }
+  },
+  "saipe": {
+    "year": 2025,
+    "povertyPct": 12.6
+  }
+}

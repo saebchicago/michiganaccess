@@ -1,3 +1,5 @@
+import figures from "@/data/headline-figures.json";
+
 export interface Signal {
   id: string;
   date: string;
@@ -17,5 +19,5 @@ export const SIGNALS_2026_03: Signal[] = [
   { id: "s9", date: "2026-06", text: "40% of MI households below ALICE Threshold in 2024 (13.4% poverty + 26.3% ALICE)", category: "economic", direction: "alert", source: "United For ALICE 2026 Report (2024 data)", href: "/equity" },
   { id: "s12", date: "2025-07", text: "Recidivism at 21.0%, lowest on state record; prison population lowest since 1991", category: "civic", direction: "down", source: "MDOC", href: "/reentry" },
   { id: "s13", date: "2026-07", text: "350 PFAS sites identified statewide", category: "environment", direction: "alert", source: "EGLE / MPART", href: "/environment#water-safety" },
-  { id: "s15", date: "2026-11", text: "76 of 83 counties contain a designated dental shortage area", category: "health", direction: "alert", source: "HRSA HPSA file, AccessMI rollup", href: "/equity" },
+  { id: "s15", date: "2026-11", text: `${figures.hpsa.dental.counties} of ${figures.totalCounties} counties contain a designated dental shortage area`, category: "health", direction: "alert", source: "HRSA HPSA file, AccessMI rollup", href: "/equity" },
 ];

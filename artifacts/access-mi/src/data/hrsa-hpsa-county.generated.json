@@ -8,31 +8,31 @@
         "disciplineId": "primaryCare",
         "label": "Primary Care",
         "file": "BCD_HPSA_FCT_DET_PC.csv",
-        "dwCreateDate": "11/02/2026",
-        "miDesignatedHpsas": 606,
-        "miWithdrawnHpsas": 2031,
-        "miOtherStatusHpsas": 439
+        "dwCreateDate": "12/28/2026",
+        "miDesignatedHpsas": 277,
+        "miWithdrawnHpsas": 388,
+        "miOtherStatusHpsas": 20
       },
       {
         "disciplineId": "dental",
         "label": "Dental Health",
         "file": "BCD_HPSA_FCT_DET_DH.csv",
-        "dwCreateDate": "11/02/2026",
-        "miDesignatedHpsas": 557,
-        "miWithdrawnHpsas": 1067,
-        "miOtherStatusHpsas": 359
+        "dwCreateDate": "12/28/2026",
+        "miDesignatedHpsas": 270,
+        "miWithdrawnHpsas": 291,
+        "miOtherStatusHpsas": 12
       },
       {
         "disciplineId": "mental",
         "label": "Mental Health",
         "file": "BCD_HPSA_FCT_DET_MH.csv",
-        "dwCreateDate": "11/02/2026",
-        "miDesignatedHpsas": 603,
-        "miWithdrawnHpsas": 830,
-        "miOtherStatusHpsas": 410
+        "dwCreateDate": "12/28/2026",
+        "miDesignatedHpsas": 261,
+        "miWithdrawnHpsas": 240,
+        "miOtherStatusHpsas": 17
       }
     ],
-    "ingested_at": "2026-11-03T07:25:50.281Z",
+    "ingested_at": "2026-12-28T19:59:43.427Z",
     "ingest_script": "scripts/refresh-hrsa-hpsa-county.mjs",
     "michigan_county_registry": "src/data/census-geographies.ts",
     "michigan_county_registry_size": 83,
@@ -43,8 +43,8 @@
       "providerFte",
       "shortageFte"
     ],
-    "non_additive_reason": "HRSA HPSA designations are facility- or population-group based and their service areas overlap, so these four fields already double-count within a county and double-count further if summed across counties. Measured on the June 2026 files: Barry County's dental designationPopulation sums to 1,009,634 against a county population of 64,025, and statewide estimatedUnderservedPopulation sums to 24,282,165 against a state of roughly 10.1 million. Safe to aggregate: designatedHpsas (a count of records) and maxHpsaScore (a maximum). See docs/audit-2026-07.md (D8).",
-    "rollup_method": "Filter each HRSA discipline CSV to Common State Abbreviation='MI' and HPSA Status='Designated', then group by Common State County FIPS Code. Per (county, discipline): designatedHpsas=count of designations; maxHpsaScore=max HPSA Score across designations; designationPopulation=sum of HPSA Designation Population; estimatedUnderservedPopulation=sum of HPSA Estimated Underserved Population; providerFte=sum of HPSA FTE; shortageFte=sum of HPSA Shortage. Counties with zero designated HPSAs render as 0/null, not missing.",
+    "non_additive_reason": "Each value covers the whole designation, even where it crosses a county line, and population-group and facility designations can cover the same residents. Do not add these four fields across counties or disciplines, and do not present them as counts of people. Safe to aggregate: maxHpsaScore (a maximum). For a statewide number of designations use per_discipline.miDesignatedHpsas, because one designation can appear in several counties.",
+    "rollup_method": "Filter each HRSA discipline CSV to Common State Abbreviation='MI' and HPSA Status='Designated', then group by Common State County FIPS Code and keep one row per HPSA ID (the file repeats each designation once per component, usually a census tract). Per (county, discipline): designatedHpsas=count of distinct HPSA IDs; maxHpsaScore=max HPSA Score across designations; designationPopulation=sum of HPSA Designation Population; estimatedUnderservedPopulation=sum of HPSA Estimated Underserved Population; providerFte=sum of HPSA FTE; shortageFte=sum of HPSA Shortage. Counties with zero designated HPSAs render as 0/null, not missing.",
     "notes": "HRSA HPSAs are typically sub-county (census tract, population group, or facility). HRSA does not publish a county summary as a separate artifact, so this rollup is a MODELED aggregation from designation records. HPSA Score is 0-25 for Primary Care and Dental (0-26 for Mental Health); higher = more severe shortage. providerFte + shortageFte together approximate the local supply gap."
   },
   "counties": [
@@ -263,25 +263,25 @@
       "countyName": "Barry",
       "disciplines": {
         "primaryCare": {
-          "designatedHpsas": 4,
+          "designatedHpsas": 3,
           "maxHpsaScore": 14,
-          "designationPopulation": 479440,
+          "designationPopulation": 416241,
           "estimatedUnderservedPopulation": 0,
           "providerFte": 0,
           "shortageFte": 0
         },
         "dental": {
-          "designatedHpsas": 4,
+          "designatedHpsas": 3,
           "maxHpsaScore": 15,
-          "designationPopulation": 1009634,
+          "designationPopulation": 794124,
           "estimatedUnderservedPopulation": 0,
           "providerFte": 0,
           "shortageFte": 0
         },
         "mental": {
-          "designatedHpsas": 4,
+          "designatedHpsas": 3,
           "maxHpsaScore": 10,
-          "designationPopulation": 1009634,
+          "designationPopulation": 794124,
           "estimatedUnderservedPopulation": 0,
           "providerFte": 0,
           "shortageFte": 0
@@ -533,25 +533,25 @@
       "countyName": "Chippewa",
       "disciplines": {
         "primaryCare": {
-          "designatedHpsas": 6,
+          "designatedHpsas": 9,
           "maxHpsaScore": 18,
-          "designationPopulation": 36942,
+          "designationPopulation": 59741,
           "estimatedUnderservedPopulation": 9593,
           "providerFte": 1.4,
           "shortageFte": 5.4
         },
         "dental": {
-          "designatedHpsas": 6,
+          "designatedHpsas": 9,
           "maxHpsaScore": 21,
-          "designationPopulation": 39423,
+          "designationPopulation": 66581,
           "estimatedUnderservedPopulation": 10205,
           "providerFte": 0.5,
           "shortageFte": 4.3
         },
         "mental": {
-          "designatedHpsas": 6,
+          "designatedHpsas": 9,
           "maxHpsaScore": 21,
-          "designationPopulation": 39715,
+          "designationPopulation": 66873,
           "estimatedUnderservedPopulation": 6969,
           "providerFte": 0.4,
           "shortageFte": 2
@@ -713,25 +713,25 @@
       "countyName": "Eaton",
       "disciplines": {
         "primaryCare": {
-          "designatedHpsas": 22,
-          "maxHpsaScore": 14,
-          "designationPopulation": 2360006,
-          "estimatedUnderservedPopulation": 1080970,
-          "providerFte": 426.3,
-          "shortageFte": 360.4
+          "designatedHpsas": 2,
+          "maxHpsaScore": 15,
+          "designationPopulation": 228617,
+          "estimatedUnderservedPopulation": 49135,
+          "providerFte": 19.4,
+          "shortageFte": 16.4
         },
         "dental": {
-          "designatedHpsas": 0,
-          "maxHpsaScore": null,
-          "designationPopulation": 0,
+          "designatedHpsas": 1,
+          "maxHpsaScore": 15,
+          "designationPopulation": 188727,
           "estimatedUnderservedPopulation": 0,
           "providerFte": 0,
           "shortageFte": 0
         },
         "mental": {
-          "designatedHpsas": 0,
-          "maxHpsaScore": null,
-          "designationPopulation": 0,
+          "designatedHpsas": 1,
+          "maxHpsaScore": 7,
+          "designationPopulation": 188727,
           "estimatedUnderservedPopulation": 0,
           "providerFte": 0,
           "shortageFte": 0
@@ -923,25 +923,25 @@
       "countyName": "Hillsdale",
       "disciplines": {
         "primaryCare": {
-          "designatedHpsas": 2,
+          "designatedHpsas": 1,
           "maxHpsaScore": 15,
-          "designationPopulation": 61417,
+          "designationPopulation": 16679,
           "estimatedUnderservedPopulation": 8067,
           "providerFte": 2.9,
           "shortageFte": 2.7
         },
         "dental": {
-          "designatedHpsas": 2,
+          "designatedHpsas": 1,
           "maxHpsaScore": 17,
-          "designationPopulation": 114256,
+          "designationPopulation": 16679,
           "estimatedUnderservedPopulation": 14227,
           "providerFte": 0.6,
           "shortageFte": 3.6
         },
         "mental": {
-          "designatedHpsas": 2,
+          "designatedHpsas": 1,
           "maxHpsaScore": 12,
-          "designationPopulation": 158256,
+          "designationPopulation": 60679,
           "estimatedUnderservedPopulation": 8773,
           "providerFte": 2.6,
           "shortageFte": 1.5
@@ -1013,12 +1013,12 @@
       "countyName": "Ingham",
       "disciplines": {
         "primaryCare": {
-          "designatedHpsas": 14,
+          "designatedHpsas": 3,
           "maxHpsaScore": 17,
-          "designationPopulation": 1496045,
-          "estimatedUnderservedPopulation": 589620,
-          "providerFte": 232.6,
-          "shortageFte": 196.6
+          "designationPopulation": 316042,
+          "estimatedUnderservedPopulation": 49135,
+          "providerFte": 19.4,
+          "shortageFte": 16.4
         },
         "dental": {
           "designatedHpsas": 2,
@@ -1165,7 +1165,7 @@
         "primaryCare": {
           "designatedHpsas": 5,
           "maxHpsaScore": 19,
-          "designationPopulation": 99900,
+          "designationPopulation": 99901,
           "estimatedUnderservedPopulation": 44069,
           "providerFte": 5.8,
           "shortageFte": 18.7
@@ -1173,7 +1173,7 @@
         "dental": {
           "designatedHpsas": 3,
           "maxHpsaScore": 17,
-          "designationPopulation": 99268,
+          "designationPopulation": 99269,
           "estimatedUnderservedPopulation": 34642,
           "providerFte": 7.9,
           "shortageFte": 9.6
@@ -1181,7 +1181,7 @@
         "mental": {
           "designatedHpsas": 4,
           "maxHpsaScore": 14,
-          "designationPopulation": 103208,
+          "designationPopulation": 103209,
           "estimatedUnderservedPopulation": 8773,
           "providerFte": 3.4,
           "shortageFte": 3.5
@@ -1253,12 +1253,12 @@
       "countyName": "Kent",
       "disciplines": {
         "primaryCare": {
-          "designatedHpsas": 5,
+          "designatedHpsas": 4,
           "maxHpsaScore": 18,
-          "designationPopulation": 377957,
-          "estimatedUnderservedPopulation": 33356,
-          "providerFte": 38.7,
-          "shortageFte": 11.1
+          "designationPopulation": 303303,
+          "estimatedUnderservedPopulation": 16678,
+          "providerFte": 19.3,
+          "shortageFte": 5.6
         },
         "dental": {
           "designatedHpsas": 3,
@@ -1269,12 +1269,12 @@
           "shortageFte": 0
         },
         "mental": {
-          "designatedHpsas": 5,
+          "designatedHpsas": 4,
           "maxHpsaScore": 16,
-          "designationPopulation": 383858,
-          "estimatedUnderservedPopulation": 19804,
-          "providerFte": 6.5,
-          "shortageFte": 3.5
+          "designationPopulation": 309204,
+          "estimatedUnderservedPopulation": 9902,
+          "providerFte": 3.2,
+          "shortageFte": 1.7
         }
       }
     },
@@ -1373,9 +1373,9 @@
       "countyName": "Leelanau",
       "disciplines": {
         "primaryCare": {
-          "designatedHpsas": 1,
-          "maxHpsaScore": 12,
-          "designationPopulation": 39331,
+          "designatedHpsas": 2,
+          "maxHpsaScore": 15,
+          "designationPopulation": 41409,
           "estimatedUnderservedPopulation": 0,
           "providerFte": 0,
           "shortageFte": 0
@@ -1584,16 +1584,16 @@
       "disciplines": {
         "primaryCare": {
           "designatedHpsas": 3,
-          "maxHpsaScore": 13,
-          "designationPopulation": 30452,
+          "maxHpsaScore": 15,
+          "designationPopulation": 31580,
           "estimatedUnderservedPopulation": 0,
           "providerFte": 0,
           "shortageFte": 0.8
         },
         "dental": {
           "designatedHpsas": 3,
-          "maxHpsaScore": 13,
-          "designationPopulation": 30635,
+          "maxHpsaScore": 19,
+          "designationPopulation": 31763,
           "estimatedUnderservedPopulation": 0,
           "providerFte": 0.2,
           "shortageFte": 0.3
@@ -1601,7 +1601,7 @@
         "mental": {
           "designatedHpsas": 2,
           "maxHpsaScore": 19,
-          "designationPopulation": 29873,
+          "designationPopulation": 31001,
           "estimatedUnderservedPopulation": 0,
           "providerFte": 0,
           "shortageFte": 0
@@ -2483,28 +2483,28 @@
       "countyName": "Wayne",
       "disciplines": {
         "primaryCare": {
-          "designatedHpsas": 310,
+          "designatedHpsas": 18,
           "maxHpsaScore": 24,
-          "designationPopulation": 32678471,
-          "estimatedUnderservedPopulation": 21847933,
-          "providerFte": 2747,
-          "shortageFte": 7283.3
+          "designationPopulation": 3067889,
+          "estimatedUnderservedPopulation": 318899,
+          "providerFte": 45.7,
+          "shortageFte": 106.3
         },
         "dental": {
-          "designatedHpsas": 305,
+          "designatedHpsas": 17,
           "maxHpsaScore": 25,
-          "designationPopulation": 32264786,
-          "estimatedUnderservedPopulation": 27193320,
-          "providerFte": 626.6,
-          "shortageFte": 6798.2
+          "designationPopulation": 2957884,
+          "estimatedUnderservedPopulation": 337025,
+          "providerFte": 10.2,
+          "shortageFte": 84.3
         },
         "mental": {
-          "designatedHpsas": 342,
+          "designatedHpsas": 19,
           "maxHpsaScore": 22,
-          "designationPopulation": 33895384,
-          "estimatedUnderservedPopulation": 20437647,
-          "providerFte": 544.6,
-          "shortageFte": 1544.5
+          "designationPopulation": 3074543,
+          "estimatedUnderservedPopulation": 324852,
+          "providerFte": 8.5,
+          "shortageFte": 24.5
         }
       }
     },

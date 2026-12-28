@@ -137,8 +137,8 @@ async function fetchCsv(url, sourceId) {
     sourceId,
     url,
     headers: {
-      "user-agent":
-        "Mozilla/5.0 (compatible; accessmi-data-refresh; +https://accessmi.org)",
+      // HRSA answers 403 to the "Mozilla/5.0 (compatible; ...)" form.
+      "user-agent": "accessmi-data-refresh",
       accept: "text/csv,application/octet-stream,*/*",
     },
     minBytes: 500,
@@ -157,6 +157,7 @@ async function loadDiscipline(discipline, miFipsSet) {
   const idx = Object.fromEntries(header.map((h, i) => [h, i]));
 
   const required = [
+    "HPSA ID",
     "HPSA Status",
     "Common State County FIPS Code",
     "Common State Abbreviation",
@@ -178,21 +179,26 @@ async function loadDiscipline(discipline, miFipsSet) {
 
   let dwCreateDate = null;
   const byFips = new Map();
-  let miDesignated = 0;
-  let miWithdrawn = 0;
-  let miOther = 0;
+  // The detail file has one row per component (usually a census tract), and
+  // every row repeats the whole designation's population and FTE. Count each
+  // HPSA ID once per county, and once statewide, or totals inflate many times.
+  const designatedIds = new Set();
+  const withdrawnIds = new Set();
+  const otherIds = new Set();
   for (let r = 1; r < rows.length; r++) {
     const row = rows[r];
     if (row.length < header.length - 1) continue; // trailing empty
     if (row[idx["Common State Abbreviation"]] !== "MI") continue;
     const status = row[idx["HPSA Status"]];
+    const hpsaId = row[idx["HPSA ID"]];
+    if (!hpsaId) throw new Error(`${discipline.file}: designation row without an HPSA ID`);
     if (status === "Designated") {
-      miDesignated++;
+      designatedIds.add(hpsaId);
     } else if (status === "Withdrawn") {
-      miWithdrawn++;
+      withdrawnIds.add(hpsaId);
       continue;
     } else {
-      miOther++;
+      otherIds.add(hpsaId);
       continue;
     }
 
@@ -209,14 +215,15 @@ async function loadDiscipline(discipline, miFipsSet) {
     const shortage = Number(row[idx["HPSA Shortage"]]);
 
     const bucket = byFips.get(fips) ?? {
-      count: 0,
+      ids: new Set(),
       maxScore: 0,
       designationPopulation: 0,
       estimatedUnderserved: 0,
       providerFte: 0,
       shortageFte: 0,
     };
-    bucket.count += 1;
+    if (bucket.ids.has(hpsaId)) continue;
+    bucket.ids.add(hpsaId);
     if (Number.isFinite(score)) bucket.maxScore = Math.max(bucket.maxScore, score);
     if (Number.isFinite(desigPop)) bucket.designationPopulation += desigPop;
     if (Number.isFinite(underserved)) bucket.estimatedUnderserved += underserved;
@@ -230,9 +237,9 @@ async function loadDiscipline(discipline, miFipsSet) {
     label: discipline.label,
     file: discipline.file,
     dwCreateDate,
-    miDesignated,
-    miWithdrawn,
-    miOtherStatus: miOther,
+    miDesignated: designatedIds.size,
+    miWithdrawn: withdrawnIds.size,
+    miOtherStatus: otherIds.size,
     byFips,
   };
 }
@@ -243,7 +250,7 @@ function buildCountyRecord(fips, countyName, disciplines) {
     const b = d.byFips.get(fips);
     per[d.disciplineId] = b
       ? {
-          designatedHpsas: b.count,
+          designatedHpsas: b.ids.size,
           maxHpsaScore: b.maxScore || null,
           designationPopulation: Math.round(b.designationPopulation) || 0,
           estimatedUnderservedPopulation:
@@ -300,9 +307,9 @@ function buildJsonPayload(ingestedAt, records, disciplines) {
         "shortageFte",
       ],
       non_additive_reason:
-        "HRSA HPSA designations are facility- or population-group based and their service areas overlap, so these four fields already double-count within a county and double-count further if summed across counties. Measured on the June 2026 files: Barry County's dental designationPopulation sums to 1,009,634 against a county population of 64,025, and statewide estimatedUnderservedPopulation sums to 24,282,165 against a state of roughly 10.1 million. Safe to aggregate: designatedHpsas (a count of records) and maxHpsaScore (a maximum). See docs/audit-2026-07.md (D8).",
+        "Each value covers the whole designation, even where it crosses a county line, and population-group and facility designations can cover the same residents. Do not add these four fields across counties or disciplines, and do not present them as counts of people. Safe to aggregate: maxHpsaScore (a maximum). For a statewide number of designations use per_discipline.miDesignatedHpsas, because one designation can appear in several counties.",
       rollup_method:
-        "Filter each HRSA discipline CSV to Common State Abbreviation='MI' and HPSA Status='Designated', then group by Common State County FIPS Code. Per (county, discipline): designatedHpsas=count of designations; maxHpsaScore=max HPSA Score across designations; designationPopulation=sum of HPSA Designation Population; estimatedUnderservedPopulation=sum of HPSA Estimated Underserved Population; providerFte=sum of HPSA FTE; shortageFte=sum of HPSA Shortage. Counties with zero designated HPSAs render as 0/null, not missing.",
+        "Filter each HRSA discipline CSV to Common State Abbreviation='MI' and HPSA Status='Designated', then group by Common State County FIPS Code and keep one row per HPSA ID (the file repeats each designation once per component, usually a census tract). Per (county, discipline): designatedHpsas=count of distinct HPSA IDs; maxHpsaScore=max HPSA Score across designations; designationPopulation=sum of HPSA Designation Population; estimatedUnderservedPopulation=sum of HPSA Estimated Underserved Population; providerFte=sum of HPSA FTE; shortageFte=sum of HPSA Shortage. Counties with zero designated HPSAs render as 0/null, not missing.",
       notes:
         "HRSA HPSAs are typically sub-county (census tract, population group, or facility). HRSA does not publish a county summary as a separate artifact, so this rollup is a MODELED aggregation from designation records. HPSA Score is 0-25 for Primary Care and Dental (0-26 for Mental Health); higher = more severe shortage. providerFte + shortageFte together approximate the local supply gap.",
     },

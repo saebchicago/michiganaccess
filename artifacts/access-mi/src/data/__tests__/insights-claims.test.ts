@@ -95,7 +95,7 @@ describe("SAIPE statewide poverty", () => {
   it("quiz matches the published export", () => {
     const saipe = JSON.parse(readFileSync(path.resolve(__dirname, "../../../public/data/michigan-county-income-poverty.json"), "utf8"));
     expect(answer("SAIPE")).toBe(`${saipe.provenance.statewide.povertyPct}%`);
-    expect(quiz("SAIPE").q).toContain(`in ${saipe.provenance.estimate_year}`);
+    expect(quiz("SAIPE").fact).toContain(`in ${saipe.provenance.estimate_year}`);
     expect(saipe.provenance.value_label).toBe("MODELED");
   });
 });
