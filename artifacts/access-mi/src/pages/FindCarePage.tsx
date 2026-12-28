@@ -169,7 +169,7 @@ export default function FindCarePage() {
   usePageMeta({
     title: "Find help near you - Access Michigan",
     description:
-      "Care, food, housing, mental health. Free. Private. No account. Statewide.",
+      "Find doctors, clinics, food, housing and mental health help anywhere in Michigan. Search by ZIP code, service or provider name. Free, private, no account.",
     path: "/find-care",
     jsonLd: {
       "@type": "MedicalWebPage",

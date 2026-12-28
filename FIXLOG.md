@@ -1306,3 +1306,10 @@ Owner direction: minimize dependence on Supabase. This pass moves backend FUNCTI
 - Not changed, needs an owner decision: `dataCatalog.ts` still lists `/quality` under CMS and Leapfrog `poweredSurfaces` (sacrosanct file, no named exception). The About and Methodology pages still describe a quality-weighted ranking that the find-care code does not apply. Other seeded columns on the same table (services, telehealth, accepting new patients, digital capabilities) are still rendered.
 - The Supabase rows themselves are untouched.
 - Follow-up, named exception: `src/data/dataCatalog.ts` (owner approved 2026-12-26). CMS Hospital Compare no longer lists `/quality` and its description says no quality measures are ingested. Leapfrog Hospital Safety Grade is now a `reference` entry powering `/quality` only, since nothing ingests grades. Still open: `sourcesRegistry.ts` keeps the Leapfrog Group feed, so the 52-feed count includes one feed that is linked, not ingested.
+
+## About and Methodology ranking copy corrected (2026-12-28)
+- Both pages described a composite provider ranking (40% distance, 30% quality, 15% digital access, 15% services), a quality tie-break within 2 miles, an "equity boost" and a worked before/after example. None of it exists: `FindCarePage` shows NPI Registry results in the order returned, with name sort and type, gender and care-type filters.
+- Removed the weight cards, formula, weight bars, override rules and the example. Both sections now state what the search does. The "95/100" quality example on Methodology is replaced.
+- `en` and `es` carry the corrected strings. `ar` and `bn` drop the seven stale keys and fall back to English until a reviewed translation lands.
+- `/find-care` meta description lengthened from 73 to 154 characters.
+- Still open: Methodology's CMS Hospital Compare source row still says ratings are mapped "with Leapfrog and ANCC supplementary overlays".

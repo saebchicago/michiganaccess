@@ -106,7 +106,7 @@ const equityPrinciples = [
     title: "Progressive Disclosure for Cognitive Accessibility",
     desc: "Complex data starts simple; users choose depth. No information overload.",
     example:
-      'Hospital quality shows "95/100" upfront; click expands to 15 detailed metrics.',
+      "Find-care opens with one search box; on a phone, filters sit in a panel you open when you want them.",
   },
   {
     icon: Layers,
@@ -118,36 +118,6 @@ const equityPrinciples = [
 ];
 
 const EVIDENCE_ACT_NAME = "Foundations for Evidence-Based Policymaking Act"; // check-copy-ok: official US federal law name
-
-// @fabrication-allow: not external data - this is the platform's own
-// disclosed composite-score weighting methodology, not a claim about an
-// external fact.
-const scoringWeights = [
-  {
-    label: "Geographic Access",
-    pct: 40,
-    color: "bg-primary",
-    desc: "Drive time from user location (not straight-line distance)",
-  },
-  {
-    label: "Clinical Quality",
-    pct: 30,
-    color: "bg-michigan-forest",
-    desc: "CMS scores + Leapfrog grades + specialty accreditations",
-  },
-  {
-    label: "Service Comprehensiveness",
-    pct: 15,
-    color: "bg-michigan-teal",
-    desc: "Integrated services (behavioral health, social work, telehealth)",
-  },
-  {
-    label: "Digital Accessibility",
-    pct: 15,
-    color: "bg-michigan-sky",
-    desc: "Online scheduling, language services, patient portals",
-  },
-];
 
 export default function MethodologyPage() {
   const { t } = useTranslation();
@@ -695,7 +665,7 @@ export default function MethodologyPage() {
 
         <Separator />
 
-        {/* Quality Ranking Methodology */}
+        {/* How search results are ordered */}
         <section>
           <motion.div
             initial="hidden"
@@ -709,147 +679,26 @@ export default function MethodologyPage() {
                 </h2>
           </motion.div>
 
-          {/* Formula */}
-          <div className="mb-6 rounded-xl border border-primary/20 bg-primary/5 p-6">
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-primary">
-              {t("methodologyPage.formulaLabel")}
-            </p>
-            <p className="font-mono text-sm text-foreground leading-relaxed">
-              COMPOSITE = <span className="text-primary font-bold">40%</span>{" "}
-              Geographic Access +{" "}
-              <span className="text-michigan-forest-deep font-bold">30%</span>{" "}
-              Clinical Quality +{" "}
-              <span className="text-michigan-teal-deep font-bold">15%</span>{" "}
-              Service Comprehensiveness +{" "}
-              <span className="text-michigan-sky font-bold">15%</span> Digital
-              Accessibility
-            </p>
-          </div>
-
-          {/* Weight bars */}
-          <div className="space-y-4 mb-8">
-            {scoringWeights.map((w, i) => (
-              <motion.div
-                key={w.label}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true }}
-                variants={fade}
-                custom={i}
+          <p className="mb-4 text-sm text-muted-foreground leading-relaxed">
+            Provider search returns matches from the federal NPI Registry in
+            the order the registry returns them. Access Michigan applies no
+            composite score, no quality weighting and no paid placement.
+          </p>
+          <ul className="space-y-2">
+            {[
+              "You can sort results by name and filter by provider type, gender and care type.",
+              "Condition pathways order programs by specialty and service match only.",
+              "For hospital quality, the site links to Medicare Care Compare and the Leapfrog lookup. It ingests no quality scores.",
+            ].map((rule) => (
+              <li
+                key={rule}
+                className="flex items-start gap-2 text-sm text-muted-foreground"
               >
-                <div className="flex items-center justify-between mb-1">
-                  <span className="text-sm font-semibold text-foreground">
-                    {w.label}
-                  </span>
-                  <span className="text-sm font-bold text-primary">
-                    {w.pct}%
-                  </span>
-                </div>
-                <div className="h-2.5 w-full rounded-full bg-muted">
-                  <motion.div
-                    className={`h-full rounded-full ${w.color}`}
-                    initial={{ width: 0 }}
-                    whileInView={{ width: `${w.pct}%` }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.8, delay: i * 0.1 }}
-                  />
-                </div>
-                <p className="mt-1 text-xs text-muted-foreground">{w.desc}</p>
-              </motion.div>
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-michigan-forest-deep" />
+                {rule}
+              </li>
             ))}
-          </div>
-
-          {/* Equity Override */}
-          <div className="rounded-xl border-2 border-michigan-coral/30 bg-michigan-coral/5 p-6">
-            <div className="flex items-center gap-2 mb-3">
-              <Shield className="h-5 w-5 text-michigan-coral-deep" />
-              <h3 className="text-sm font-bold text-foreground">
-                {t("methodologyPage.equityOverrideTitle")}
-              </h3>
-            </div>
-            <ul className="space-y-2">
-              {[
-                "Safety-net facilities (FQHCs, free clinics) receive automatic visibility boost",
-                "Filters never completely hide safety-net options",
-                '"Recommended for uninsured patients" callouts displayed alongside quality badges',
-              ].map((rule) => (
-                <li
-                  key={rule}
-                  className="flex items-start gap-2 text-xs text-muted-foreground"
-                >
-                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-michigan-coral-deep" />
-                  {rule}
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Side-by-side comparison */}
-          <div className="mt-8 grid gap-4 md:grid-cols-2">
-            <Card className="border-destructive/20">
-              <CardContent className="pt-6">
-                <h4 className="mb-3 text-sm font-bold text-destructive">
-                  {t("methodologyPage.standardRanking")}
-                </h4>
-                <ol className="space-y-2 text-xs text-muted-foreground">
-                  <li className="flex gap-2">
-                    <span className="font-bold text-foreground">1.</span> Large
-                    Health System - 2.1 mi
-                  </li>
-                  <li className="flex gap-2">
-                    <span className="font-bold text-foreground">2.</span>{" "}
-                    Specialty Practice - 3.4 mi
-                  </li>
-                  <li className="flex gap-2">
-                    <span className="font-bold text-foreground">3.</span>{" "}
-                    Private Clinic - 4.0 mi
-                  </li>
-                  <li className="flex gap-2 text-muted-foreground">
-                    <span className="font-bold">7.</span> FQHC (Safety-Net) -
-                    5.8 mi
-                  </li>
-                </ol>
-                <p className="mt-3 text-xs font-medium text-destructive">
-                  ⚠ Safety-net clinic buried at position 7 despite being most
-                  relevant for uninsured
-                </p>
-              </CardContent>
-            </Card>
-            <Card className="border-michigan-forest/20">
-              <CardContent className="pt-6">
-                <h4 className="mb-3 text-sm font-bold text-michigan-forest-deep">
-                  {t("methodologyPage.equityRanking")}
-                </h4>
-                <ol className="space-y-2 text-xs text-muted-foreground">
-                  <li className="flex gap-2">
-                    <span className="font-bold text-foreground">1.</span> Large
-                    Health System - 2.1 mi{" "}
-                    <span className="text-michigan-forest-deep">
-                      · Quality: A
-                    </span>
-                  </li>
-                  <li className="flex gap-2">
-                    <span className="font-bold text-foreground">2.</span>{" "}
-                    <span className="font-semibold text-michigan-forest-deep">
-                      FQHC - 5.8 mi · "No one turned away"
-                    </span>
-                  </li>
-                  <li className="flex gap-2">
-                    <span className="font-bold text-foreground">3.</span>{" "}
-                    Specialty Practice - 3.4 mi
-                  </li>
-                  <li className="flex gap-2">
-                    <span className="font-bold text-foreground">4.</span>{" "}
-                    Private Clinic - 4.0 mi
-                  </li>
-                </ol>
-                <p className="mt-3 text-[11px] text-michigan-forest-deep">
-                  ✅ Safety-net clinic elevated with equity boost for vulnerable
-                  populations
-                </p>
-              </CardContent>
-            </Card>
-          </div>
+          </ul>
         </section>
 
         <Separator />

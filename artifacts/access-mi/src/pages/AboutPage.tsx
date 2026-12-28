@@ -123,45 +123,6 @@ const dataSources = [
   },
 ];
 
-// @fabrication-allow: not real-world data - this is the platform's own
-// facility-ranking weighting methodology (distinct from the dataSources
-// list of external providers elsewhere in this file), not a claim about
-// an external fact requiring citation.
-const rankingFactors = [
-  {
-    factor: "Distance from You",
-    weight: 40,
-    icon: Globe,
-    color: "text-michigan-sky",
-    description:
-      "Closer care is more accessible care. We prioritize healthcare near your location because geographic proximity directly impacts whether residents seek and maintain care.",
-  },
-  {
-    factor: "Quality & Safety Scores",
-    weight: 30,
-    icon: Shield,
-    color: "text-michigan-forest-deep",
-    description:
-      "Independent ratings from Leapfrog (hospital safety), CMS (clinical quality), Blue Distinction Centers (specialty excellence), and ANCC Magnet Recognition (nursing quality). Higher objective ratings rank higher.",
-  },
-  {
-    factor: "Digital Access",
-    weight: 15,
-    icon: BarChart3,
-    color: "text-michigan-teal-deep",
-    description:
-      "Online scheduling, patient portal, telehealth, electronic records, and prescription refills. Digital access reduces barriers, especially for working families and rural residents.",
-  },
-  {
-    factor: "Service Comprehensiveness",
-    weight: 15,
-    icon: Heart,
-    color: "text-michigan-blue",
-    description:
-      "Breadth of specialties, integrated support services (behavioral health, social work, nutrition), and on-site ancillary services. Comprehensive facilities reduce care fragmentation.",
-  },
-];
-
 export default function AboutPage() {
   const { t } = useTranslation();
 
@@ -374,41 +335,9 @@ export default function AboutPage() {
                 </h2>
           </motion.div>
 
-          <p className="mb-8 text-muted-foreground leading-relaxed">
+          <p className="text-muted-foreground leading-relaxed">
             {t("aboutPage.rankingDesc")}
           </p>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            {rankingFactors.map((rf, i) => (
-              <motion.div
-                key={rf.factor}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true }}
-                variants={fadeUp}
-                custom={i}
-              >
-                <Card className="h-full hover-lift">
-                  <CardHeader className="pb-3">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <rf.icon className={`h-5 w-5 ${rf.color}`} />
-                        <CardTitle className="text-base">{rf.factor}</CardTitle>
-                      </div>
-                      <span className="rounded-full bg-primary/10 px-3 py-1 text-sm font-bold text-primary">
-                        {rf.weight}%
-                      </span>
-                    </div>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-sm text-muted-foreground">
-                      {rf.description}
-                    </p>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            ))}
-          </div>
 
           <div className="mt-6 rounded-lg border border-border bg-muted/50 p-4">
             <div className="flex items-start gap-3">
@@ -444,20 +373,20 @@ export default function AboutPage() {
           <div className="space-y-4">
             {[
               {
-                title: "Distance-First, Quality-Enhanced",
-                desc: "Default sort is distance. When facilities are similarly close (within 2 miles), higher quality scores break the tie - nudging toward safer, more comprehensive options naturally.",
+                title: "Registry order, no scoring",
+                desc: "Provider results appear in the order the federal NPI Registry returns them. No quality score, weighting or paid placement changes that order.",
               },
               {
-                title: "Safety-Net Visibility",
-                desc: "FQHCs and community health centers always appear with prominent 'Recommended affordable option' and 'No one turned away' callouts. They are never suppressed by quality filters.",
+                title: "Community health centers shown up front",
+                desc: "The find-care page lists Michigan community health centers before any search, with their sliding-scale fees stated.",
               },
               {
-                title: "Condition-Specific Pathways",
-                desc: "When searching for a specific condition, results default to showing programs with integrated specialty quality, support services (social work, behavioral health, nutrition), and accessible locations.",
+                title: "Condition pathways match on services",
+                desc: "Condition pathways order programs by specialty and service match only. No quality score is applied.",
               },
               {
-                title: "Full User Control",
-                desc: "Users can always re-sort, change filters, and explore all options. Ranking criteria are explained here and linked from every search results page.",
+                title: "Sorting and filters stay with you",
+                desc: "You can sort provider results by name and filter by provider type, gender and care type. Clearing filters restores the full list.",
               },
             ].map((item, i) => (
               <motion.div
