@@ -13,19 +13,19 @@
       {
         "name": "HRSA Health Center Service Delivery and Look-Alike Sites",
         "url": "https://data.hrsa.gov/DataDownload/DD_Files/Health_Center_Service_Delivery_and_LookAlike_Sites.csv",
-        "mi_rows": 461,
+        "mi_rows": 460,
         "filter": "Site State Abbreviation == MI AND Site Status Description == Active AND Health Center Type Description in ('Service Site','Service Delivery Site','Administrative/Service Delivery Site')",
         "dedupe_key": "FQHC Site NPI Number (preferred); BHCMIS Org # + Site Address + Site Name (fallback when NPI missing)"
       }
     ],
-    "fetched_at": "2026-12-26T07:21:45.131Z",
+    "fetched_at": "2026-12-28T11:10:21.110Z",
     "transform_script": "scripts/build-facility-dataset.mjs",
     "counties_covered": 82,
     "counties_total": 83,
     "expected_zero_counties": [
       "Keweenaw"
     ],
-    "mi_total": 611,
+    "mi_total": 610,
     "note": "Per-county counts derived from the same extract as verifiedHealthFacilities.json. The build-time guard (scripts/check-county-facilities.mjs) fails if the seed file drops below these counts."
   },
   "counts": {
@@ -88,7 +88,7 @@
     "Missaukee": 1,
     "Monroe": 28,
     "Montcalm": 5,
-    "Montmorency": 7,
+    "Montmorency": 6,
     "Muskegon": 26,
     "Newaygo": 6,
     "Oakland": 40,
@@ -352,7 +352,7 @@
     },
     "Montmorency": {
       "hospital": 0,
-      "fqhc": 7
+      "fqhc": 6
     },
     "Muskegon": {
       "hospital": 1,
