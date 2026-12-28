@@ -12,7 +12,7 @@
     "universe_label": "Households (universe)",
     "numerator_moe_variable": "B28002_004M",
     "universe_moe_variable": "B28002_001M",
-    "ingested_at": "2026-12-28T19:59:27.556Z",
+    "ingested_at": "2026-12-28T20:10:28.412Z",
     "ingest_script": "scripts/refresh-acs-broadband-county.mjs",
     "michigan_county_registry": "src/data/census-geographies.ts",
     "michigan_county_registry_size": 83,
