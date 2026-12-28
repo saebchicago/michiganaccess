@@ -9,12 +9,15 @@
  * Rule: a title only promises what the page renders. The county help title
  * names hospitals or health centers only when the verified CMS + HRSA extract
  * holds one in that county, and it never names a health department, because
- * the repo holds no verified record of one. The title never names an MDHHS
- * office either; the description names one only when the MDHHS county office
- * directory (src/data/mdhhs-county-offices.generated.json) lists one.
+ * the repo holds no verified record of one. It names an MDHHS office only when
+ * the MDHHS county office directory
+ * (src/data/mdhhs-county-offices.generated.json) lists one, and a city only
+ * when that single office's address is in it. "DHS" is the agency's former
+ * name and what people still search for.
  */
 import type { VerifiedHealthFacility } from "@/data/verifiedHealthFacilities";
 import type { MichiganRegion } from "@/data/michigan-regions";
+import { COUNTY_SEATS } from "@/data/michigan-county-seats";
 
 export interface PlaceSeo {
   title: string;
@@ -25,11 +28,18 @@ function plural(n: number, one: string, many: string): string {
   return `${n} ${n === 1 ? one : many}`;
 }
 
+/** ", Big Rapids" when the county's one office is in its county seat, else "". */
+function officeCity(county: string, offices: { address: string }[]): string {
+  const seat = COUNTY_SEATS[county];
+  return offices.length === 1 && seat && offices[0].address.includes(` ${seat}, MI `) ? `, ${seat}` : "";
+}
+
 export function countyHelpSeo(
   county: string,
   sites: Pick<VerifiedHealthFacility, "type">[],
-  officeCount = 0,
+  offices: { address: string }[] = [],
 ): PlaceSeo {
+  const officeCount = offices.length;
   const hospitals = sites.filter((f) => f.type === "hospital").length;
   const centers = sites.filter((f) => f.type === "fqhc").length;
   const kinds: string[] = [];
@@ -40,7 +50,9 @@ export function countyHelpSeo(
   if (centers > 0)
     counts.push(plural(centers, "health center site", "health center sites"));
   return {
-    title: kinds.length
+    title: officeCount > 0
+      ? `${county} County MDHHS (DHS) ${officeCount > 1 ? "offices" : "office"}${officeCity(county, offices)}: address and phone | Access Michigan`
+      : kinds.length
       ? `${county} County, MI local help: ${kinds.join(", ")} and benefits | Access Michigan`
       : `${county} County, MI local help: benefits and assistance programs | Access Michigan`,
     description:

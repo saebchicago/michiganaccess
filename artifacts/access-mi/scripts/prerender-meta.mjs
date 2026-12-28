@@ -58,6 +58,17 @@ const mdhhsOfficesPath = path.join(
   "src/data/mdhhs-county-offices.generated.json",
 );
 
+/** County name -> county seat, from COUNTY_SEATS in src/data/michigan-county-seats.ts. */
+async function loadCountySeats() {
+  const src = await readFile(path.join(projectRoot, "src/data/michigan-county-seats.ts"), "utf8");
+  const body = src.slice(src.indexOf("COUNTY_SEATS"), src.indexOf("};"));
+  const seats = Object.fromEntries([...body.matchAll(/"([^"]+)":\s*"([^"]+)"/g)].map((m) => [m[1], m[2]]));
+  if (Object.keys(seats).length !== 83) {
+    throw new Error("Expected 83 county seats in src/data/michigan-county-seats.ts");
+  }
+  return seats;
+}
+
 /** County name -> offices, from the MDHHS county office directory. */
 async function loadMdhhsOffices() {
   const raw = JSON.parse(await readFile(mdhhsOfficesPath, "utf8"));
@@ -225,11 +236,16 @@ function plural(n, one, many) {
  * countyHelpSeo() in src/utils/placeSeo.ts (what the page sets after
  * hydration); keep the two in step. The title only names a kind of care site
  * when the verified extract holds one in that county, and it never names a
- * health department: the repo holds no verified record of one. The title
- * never names an MDHHS office; the description names one only when the MDHHS
- * county office directory lists one.
+ * health department: the repo holds no verified record of one. It names an
+ * MDHHS office only when the MDHHS county office directory lists one, and a
+ * city only when that single office's address is in it.
  */
-function countyHelpSeo(name, sites, officeCount = 0) {
+function officeCity(offices, seat) {
+  return offices.length === 1 && seat && offices[0].address.includes(` ${seat}, MI `) ? `, ${seat}` : "";
+}
+
+function countyHelpSeo(name, sites, offices = [], seat = "") {
+  const officeCount = offices.length;
   const hospitals = sites.filter((f) => f.type === "hospital").length;
   const centers = sites.filter((f) => f.type === "fqhc").length;
   const kinds = [];
@@ -238,7 +254,9 @@ function countyHelpSeo(name, sites, officeCount = 0) {
   const counts = [];
   if (hospitals > 0) counts.push(plural(hospitals, "hospital", "hospitals"));
   if (centers > 0) counts.push(plural(centers, "health center site", "health center sites"));
-  const title = kinds.length
+  const title = officeCount > 0
+    ? `${name} County MDHHS (DHS) ${officeCount > 1 ? "offices" : "office"}${officeCity(offices, seat)}: address and phone | Access Michigan`
+    : kinds.length
     ? `${name} County, MI local help: ${kinds.join(", ")} and benefits | Access Michigan`
     : `${name} County, MI local help: benefits and assistance programs | Access Michigan`;
   const description =
@@ -256,9 +274,9 @@ function countyHelpSeo(name, sites, officeCount = 0) {
   return { title, description };
 }
 
-function countyHelpRouteMeta(profile, sites, sourceLabel, offices = [], officesReadOn = "") {
+function countyHelpRouteMeta(profile, sites, sourceLabel, offices = [], officesReadOn = "", seat = "") {
   const slug = countyToSlug(profile.name);
-  const { title, description } = countyHelpSeo(profile.name, sites, offices.length);
+  const { title, description } = countyHelpSeo(profile.name, sites, offices, seat);
   const page = {
     "@context": "https://schema.org",
     "@type": "GovernmentService",
@@ -895,6 +913,7 @@ async function main() {
   const countyProfiles = await loadCountyProfiles();
   const facilities = await loadFacilitiesByCounty();
   const mdhhsOffices = await loadMdhhsOffices();
+  const countySeats = await loadCountySeats();
   const regions = await loadRegions();
   const ctx = { ...buildLinkContext(routeMeta, countyProfiles), regions };
 
@@ -943,6 +962,7 @@ async function main() {
         facilities.sourceLabel,
         mdhhsOffices.byCounty.get(profile.name) ?? [],
         mdhhsOffices.readOn,
+        countySeats[profile.name],
       ),
     ]) {
       const kind = meta.path.endsWith("/help") ? "help" : "county";
