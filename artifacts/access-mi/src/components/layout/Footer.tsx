@@ -240,7 +240,7 @@ const Footer = () => {
         { label: "Site Data Report", href: "/site-report" },
         { label: "How This Was Built", href: "/portfolio" },
         { label: "Replicate for Your State", href: "/replicate" },
-        { label: "ourintel.org", href: "/about/ourintel" },
+        { label: "National Vision", href: "/about/ourintel" },
       ],
     },
     {
@@ -494,14 +494,14 @@ const Footer = () => {
             </p>
           </div>
           <p className="mt-3 text-center text-[10px] text-muted-foreground">
-            Michigan edition. National and global coverage at{" "}
+            Michigan edition. National and global health data at{" "}
             <a
-              href="https://ourintel.org"
+              href="https://conditionmap.com"
               target="_blank"
               rel="noopener noreferrer"
               className="hover:underline"
             >
-              ourintel.org
+              conditionmap.com
             </a>
             .
           </p>

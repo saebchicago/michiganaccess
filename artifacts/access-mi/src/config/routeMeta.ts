@@ -850,10 +850,10 @@ export const ROUTE_META: RouteMeta[] = [
   },
   {
     path: "/about/ourintel",
-    title: "ourintel.org - National Civic Intelligence Vision | Access Michigan",
+    title: "National Civic Intelligence Vision | Access Michigan",
     description:
       "Civic intelligence infrastructure, built for every community, starting with Michigan.",
-    h1: "ourintel.org: civic intelligence for every community",
+    h1: "Civic intelligence for every community",
     summary: "The national vision that grows out of the Access Michigan platform.",
   },
   {

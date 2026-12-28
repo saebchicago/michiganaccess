@@ -341,9 +341,9 @@ export default function ReplicationPage() {
         {/* Collaboration Form */}
         <CollaborationForm />
 
-        {/* ourintel.org link */}
+        {/* National vision link */}
         <section className="rounded-2xl bg-slate-900 p-8 text-center">
-          <p className="text-2xl font-bold text-white mb-2">ourintel.org</p>
+          <p className="text-2xl font-bold text-white mb-2">National Vision</p>
           <p className="text-sm text-slate-300 mb-4">
             The national framework for civic intelligence infrastructure.
             Michigan is the proof of concept. Everything else is the mission.

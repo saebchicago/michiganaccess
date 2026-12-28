@@ -478,7 +478,7 @@ export const APP_ROUTES: RouteEntry[] = [
   {
     path: "/about/ourintel",
     component: pages.OurIntelPage,
-    label: "ourintel.org - National Vision",
+    label: "National Vision",
   },
   {
     path: "/tribal-nations",
@@ -1111,7 +1111,7 @@ export const SITEMAP_SECTIONS: SitemapSection[] = [
       { label: "Zoning & Land Use", href: "/zoning" },
       { label: "Provider Data", href: "/provider-data" },
       { label: "Replicate This Platform", href: "/replicate" },
-      { label: "ourintel.org Vision", href: "/about/ourintel", badge: "New" },
+      { label: "National Vision", href: "/about/ourintel", badge: "New" },
       { label: "Our Story", href: "/story", badge: "New" },
       {
         label: "Michigan Tribal Nations",

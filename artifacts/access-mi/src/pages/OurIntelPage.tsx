@@ -22,7 +22,7 @@ const fadeUp = {
 
 export default function OurIntelPage() {
   usePageMeta({
-    title: "ourintel.org - National Civic Intelligence Vision",
+    title: "National Civic Intelligence Vision",
     description:
       "Civic intelligence infrastructure, built for every community, starting with Michigan.",
     path: "/about/ourintel",
@@ -59,7 +59,10 @@ export default function OurIntelPage() {
   return (
     <Layout>
       <Breadcrumbs
-        items={[{ label: "About", href: "/about" }, { label: "ourintel.org" }]}
+        items={[
+          { label: "About", href: "/about" },
+          { label: "National Vision" },
+        ]}
       />
 
       {/* Hero - navy */}
@@ -73,7 +76,7 @@ export default function OurIntelPage() {
             >
               <Globe className="h-4 w-4 text-white" />
               <span className="text-sm font-medium text-white">
-                ourintel.org
+                National Vision
               </span>
             </motion.div>
             <motion.h1
@@ -144,10 +147,10 @@ export default function OurIntelPage() {
             The National Vision
           </h2>
           <p className="text-base text-muted-foreground leading-relaxed mb-6">
-            ourintel.org is the collaboration framework for building this in
-            every US state - not a national platform built top-down, but a
-            network of state-level implementations built by people who know
-            their communities.
+            The goal is a collaboration framework for building this in every US
+            state - not a national platform built top-down, but a network of
+            state-level implementations built by people who know their
+            communities.
           </p>
           <div className="space-y-3">
             {[
@@ -310,8 +313,8 @@ export default function OurIntelPage() {
         {/* Footer */}
         <div className="text-center pt-8 border-t border-border">
           <p className="text-xs text-muted-foreground">
-            ourintel.org is a project of accessmi.org. Michigan is the proof of
-            concept. Everything else is the mission.
+            A project of accessmi.org. Michigan is the proof of concept.
+            Everything else is the mission.
           </p>
         </div>
       </div>
