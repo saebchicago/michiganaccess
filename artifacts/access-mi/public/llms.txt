@@ -36,7 +36,7 @@ AccessMI organizes authoritative public datasets (including CDC PLACES, Census, 
 - [Health Data Dashboard](/data): Interactive county-level health dashboards.
 - [Data Sources](/data-sources): Public datasets with source and refresh context.
 - [Methodology](/methodology): How AccessMI sources, labels, scores, and surfaces insights.
-- [Our Intel](/about/ourintel): Original analyses and briefings.
+- [National Vision](/about/ourintel): The plan for building state versions of AccessMI beyond Michigan.
 - [Decision Science](/decision-science): Models and scoring methodology.
 - [Quiz](/quiz): Civic and health literacy quiz.
 - [Story](/story): The story behind AccessMI.
