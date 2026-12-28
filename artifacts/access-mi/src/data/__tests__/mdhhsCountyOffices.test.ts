@@ -41,11 +41,12 @@ describe("MDHHS county office directory", () => {
     expect(mdhhsOfficesForCounty("Nowhere")).toEqual([]);
   });
 
-  it("names the office in the description only when one is listed", () => {
+  it("names the office only when one is listed", () => {
     const sites = facilitiesInCounty("Mecosta");
-    expect(countyHelpSeo("Mecosta", sites, 1).description).toContain("MDHHS office address and phone");
-    expect(countyHelpSeo("Mecosta", sites, 0).description).not.toContain("MDHHS office address");
-    // Titles never promise an office.
-    expect(countyHelpSeo("Mecosta", sites, 1).title).not.toMatch(/office/i);
+    const offices = mdhhsOfficesForCounty("Mecosta");
+    expect(countyHelpSeo("Mecosta", sites, offices).description).toContain("MDHHS office address and phone");
+    expect(countyHelpSeo("Mecosta", sites, []).description).not.toContain("MDHHS office address");
+    expect(countyHelpSeo("Mecosta", sites, offices).title).toMatch(/office/i);
+    expect(countyHelpSeo("Mecosta", sites, []).title).not.toMatch(/office/i);
   });
 });

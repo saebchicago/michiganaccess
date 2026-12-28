@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { countyHelpSeo, regionSeo } from "@/utils/placeSeo";
 import { facilitiesInCounty } from "@/data/verifiedHealthFacilities";
+import { mdhhsOfficesForCounty } from "@/data/mdhhsCountyOffices";
 import { MICHIGAN_REGIONS } from "@/data/michigan-regions";
 import { MICHIGAN_COUNTY_NAMES } from "@/data/michigan-county-seats";
 
@@ -20,11 +21,21 @@ describe("countyHelpSeo", () => {
     }
   });
 
-  it("never promises an MDHHS office or health department listing", () => {
+  it("never names an office without one, or a health department at all", () => {
     for (const county of MICHIGAN_COUNTY_NAMES) {
-      const { title } = countyHelpSeo(county, facilitiesInCounty(county));
-      expect(title).not.toMatch(/office|health department/i);
+      const sites = facilitiesInCounty(county);
+      expect(countyHelpSeo(county, sites).title).not.toMatch(/office|health department/i);
+      expect(countyHelpSeo(county, sites, mdhhsOfficesForCounty(county)).title).not.toMatch(/health department/i);
     }
+  });
+
+  it("puts the listed office in the title, with a city only when its address has it", () => {
+    const title = (c: string) => countyHelpSeo(c, facilitiesInCounty(c), mdhhsOfficesForCounty(c)).title;
+    expect(title("Mecosta")).toBe("Mecosta County MDHHS (DHS) office, Big Rapids: address and phone | Access Michigan");
+    // Osceola's office is in Big Rapids, not its county seat.
+    expect(title("Osceola")).toBe("Osceola County MDHHS (DHS) office: address and phone | Access Michigan");
+    expect(title("Wayne")).toBe("Wayne County MDHHS (DHS) offices: address and phone | Access Michigan");
+    expect(new Set(MICHIGAN_COUNTY_NAMES.map(title)).size).toBe(83);
   });
 
   it("counts match the extract and read in the singular for one site", () => {
@@ -62,6 +73,7 @@ describe("prerender parity", () => {
       "utf8",
     );
     for (const fragment of [
+      ": address and phone | Access Michigan",
       "County, MI local help: ${kinds.join(\", \")} and benefits | Access Michigan",
       "County, MI local help: benefits and assistance programs | Access Michigan",
       "counties, health data and local help | Access Michigan",

@@ -35,7 +35,7 @@ export default function CountyHelpPage() {
   // local hospital or health center is what most visitors arrive for.
   const sites = county ? facilitiesInCounty(county) : [];
   const offices = county ? mdhhsOfficesForCounty(county) : [];
-  const seo = county ? countyHelpSeo(county, sites, offices.length) : null;
+  const seo = county ? countyHelpSeo(county, sites, offices) : null;
 
   usePageMeta({
     title: seo ? seo.title : "Get help in your county | Access Michigan",
