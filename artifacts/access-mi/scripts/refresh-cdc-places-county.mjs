@@ -73,7 +73,7 @@ const MEASURES = [
   { measureid: "CHECKUP",      id: "routineCheckup",      category: "preventive", label: "Routine checkup in past year, adults 18+" },
   { measureid: "DENTAL",       id: "dentalVisit",         category: "preventive", label: "Dental visit in past year, adults 18+" },
   { measureid: "MAMMOUSE",     id: "mammogram",           category: "preventive", label: "Mammography in past 2 years, women 50-74" },
-  { measureid: "COLON_SCREEN", id: "colonScreening",      category: "preventive", label: "Colorectal cancer screening, adults 50-75" },
+  { measureid: "COLON_SCREEN", id: "colonScreening",      category: "preventive", label: "Colorectal cancer screening, adults 45-75" },
   { measureid: "CHOLSCREEN",   id: "cholesterolScreen",   category: "preventive", label: "Cholesterol screening in past 5 years, adults 18+" },
 
   { measureid: "MHLTH",        id: "mentalHealthNotGood", category: "status",     label: "Mental health not good >=14 days, adults 18+" },
