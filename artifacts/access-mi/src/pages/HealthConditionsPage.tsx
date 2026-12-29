@@ -1,5 +1,5 @@
 import SisterProjectLinks from "@/components/shared/SisterProjectLinks";
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import {
@@ -7,27 +7,14 @@ import {
   Baby,
   Ribbon,
   Activity,
-  Star,
   MapPin,
-  Phone,
-  ExternalLink,
   Stethoscope,
-  Shield,
-  Users,
-  Wifi,
-  Building2,
-  ChevronRight,
-  Apple,
-  Brain,
 } from "lucide-react";
 import Layout from "@/components/layout/Layout";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useFacilities, type Facility } from "@/hooks/useFacilities";
-import { useProviders, type Provider } from "@/hooks/useProviders";
 import { Link } from "react-router-dom";
 import Breadcrumbs from "@/components/layout/Breadcrumbs";
 
@@ -60,7 +47,7 @@ const pathways: Pathway[] = [
     color: "text-michigan-teal-deep",
     bgColor: "bg-michigan-teal/10",
     description:
-      "Find endocrinologists, diabetes education, nutrition counseling, and community support near you.",
+      "Endocrinology, diabetes education, nutrition counseling, and community support.",
     specialties: ["Endocrinology", "Internal Medicine", "Family Medicine"],
     services: [
       "Diabetes Management",
@@ -81,7 +68,7 @@ const pathways: Pathway[] = [
     color: "text-michigan-coral-deep",
     bgColor: "bg-michigan-coral/10",
     description:
-      "Access oncology centers, treatment facilities, support groups, and financial assistance for cancer care.",
+      "Oncology, treatment services, support groups, and financial help for cancer care.",
     specialties: [
       "Oncology",
       "Surgical Oncology",
@@ -109,7 +96,7 @@ const pathways: Pathway[] = [
     color: "text-michigan-gold-deep",
     bgColor: "bg-michigan-gold/10",
     description:
-      "Find OB/GYN providers, birthing centers, prenatal care, and postpartum support services.",
+      "OB/GYN care, prenatal care, and postpartum support.",
     specialties: [
       "Obstetrics/Gynecology",
       "OB/GYN",
@@ -132,33 +119,6 @@ const pathways: Pathway[] = [
   },
 ];
 
-interface PathwayMatch {
-  pathwayScore: number;
-  matches: boolean;
-}
-
-function scoreFacilityForPathway(f: Facility, pw: Pathway): PathwayMatch {
-  const matchingSpecs =
-    f.specialties?.filter((s) =>
-      pw.specialties.some((ps) => s.toLowerCase().includes(ps.toLowerCase())),
-    ) || [];
-  const matchingSvcs =
-    f.services?.filter((s) =>
-      pw.services.some((ps) => s.toLowerCase().includes(ps.toLowerCase())),
-    ) || [];
-
-  // A facility only belongs in a condition pathway if it actually offers
-  // a matching specialty or service.
-  const matches = matchingSpecs.length > 0 || matchingSvcs.length > 0;
-  if (!matches) return { pathwayScore: 0, matches: false };
-
-  let score = 0;
-  score += matchingSpecs.length * 15;
-  score += matchingSvcs.length * 10;
-  if (f.telehealth_available) score += 5;
-  if (f.accepting_new_patients) score += 5;
-  return { pathwayScore: Math.round(score), matches: true };
-}
 
 export default function HealthConditionsPage() {
   const { t } = useTranslation();
@@ -177,39 +137,9 @@ export default function HealthConditionsPage() {
       url: "https://accessmi.org/conditions",
     },
   });
-  const { data: facilities = [], isLoading: facLoading } = useFacilities();
-  const { data: providers = [], isLoading: provLoading } = useProviders();
   const [activePathway, setActivePathway] = useState("diabetes");
 
   const pw = pathways.find((p) => p.key === activePathway)!;
-
-  const rankedFacilities = useMemo(() => {
-    return facilities
-      .map((f) => {
-        const { pathwayScore, matches } = scoreFacilityForPathway(f, pw);
-        return { facility: f, pathwayScore, matches };
-      })
-      .filter((r) => r.matches)
-      .sort((a, b) => {
-        return b.pathwayScore - a.pathwayScore;
-      })
-      .slice(0, 12);
-  }, [facilities, pw]);
-
-  const relevantProviders = useMemo(() => {
-    return providers
-      .filter((p) =>
-        pw.specialties.some(
-          (s) =>
-            p.specialty.toLowerCase().includes(s.toLowerCase()) ||
-            s.toLowerCase().includes(p.specialty.toLowerCase()),
-        ),
-      )
-      .sort((a, b) => (b.patient_rating || 0) - (a.patient_rating || 0))
-      .slice(0, 8);
-  }, [providers, pw]);
-
-  const isLoading = facLoading || provLoading;
 
   return (
     <Layout>
@@ -284,286 +214,88 @@ export default function HealthConditionsPage() {
           ))}
         </div>
 
-        {isLoading ? (
-          <div className="flex items-center justify-center py-20">
-            <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-          </div>
-        ) : (
-          <Tabs defaultValue="facilities">
-            <TabsList>
-              <TabsTrigger value="facilities">
-                {t("conditions.topFacilities")} ({rankedFacilities.length})
-              </TabsTrigger>
-              <TabsTrigger value="providers">
-                {t("conditions.specialists")} ({relevantProviders.length})
-              </TabsTrigger>
-              <TabsTrigger value="support">
-                {t("conditions.supportServices")}
-              </TabsTrigger>
-            </TabsList>
-
-            <TabsContent value="facilities" className="mt-4 space-y-3">
-              {rankedFacilities.length === 0 ? (
-                <div className="py-12 text-center text-muted-foreground">
-                  No matching facilities found for this pathway.
-                </div>
-              ) : (
-                rankedFacilities.map(({ facility: f, pathwayScore }, i) => (
-                  <motion.div
-                    key={f.id}
-                    initial="hidden"
-                    whileInView="visible"
-                    viewport={{ once: true }}
-                    variants={fadeUp}
-                    custom={i % 10}
-                  >
-                    <Card className="hover-lift">
-                      <CardContent className="py-4">
-                        <div className="flex items-start gap-4">
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-center gap-2 flex-wrap">
-                              <h3 className="font-semibold text-foreground text-sm">
-                                {f.name}
-                              </h3>
-                            </div>
-                            <p className="text-xs text-muted-foreground mt-0.5">
-                              <MapPin className="mr-1 inline h-3 w-3" />
-                              {f.city}, {f.county} County
-                            </p>
-                            <div className="mt-2 flex flex-wrap gap-2 text-xs text-muted-foreground">
-                              {f.accepting_new_patients && (
-                                <span className="flex items-center gap-1">
-                                  <Users className="h-3 w-3" />
-                                  Accepting
-                                </span>
-                              )}
-                              {f.telehealth_available && (
-                                <span className="flex items-center gap-1">
-                                  <Wifi className="h-3 w-3" />
-                                  Telehealth
-                                </span>
-                              )}
-                              {f.system_affiliation && (
-                                <span className="flex items-center gap-1">
-                                  <Building2 className="h-3 w-3" />
-                                  {f.system_affiliation}
-                                </span>
-                              )}
-                            </div>
-                            {f.specialties && f.specialties.length > 0 && (
-                              <div className="mt-2 flex flex-wrap gap-1">
-                                {f.specialties
-                                  .filter((s) =>
-                                    pw.specialties.some((ps) =>
-                                      s
-                                        .toLowerCase()
-                                        .includes(ps.toLowerCase()),
-                                    ),
-                                  )
-                                  .slice(0, 4)
-                                  .map((s) => (
-                                    <Badge
-                                      key={s}
-                                      variant="secondary"
-                                      className="text-[10px]"
-                                    >
-                                      {s}
-                                    </Badge>
-                                  ))}
-                              </div>
-                            )}
-                            <div className="mt-2 flex gap-2">
-                              {f.phone && (
-                                <a href={`tel:${f.phone}`}>
-                                  <Button
-                                    size="sm"
-                                    variant="outline"
-                                    className="h-7 text-xs"
-                                  >
-                                    <Phone className="mr-1 h-3 w-3" />
-                                    {f.phone}
-                                  </Button>
-                                </a>
-                              )}
-                              {f.website && (
-                                <a
-                                  href={f.website}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                >
-                                  <Button
-                                    size="sm"
-                                    variant="outline"
-                                    className="h-7 text-xs"
-                                  >
-                                    <ExternalLink className="mr-1 h-3 w-3" />
-                                    Website
-                                  </Button>
-                                </a>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </motion.div>
-                ))
-              )}
-            </TabsContent>
-
-            <TabsContent value="providers" className="mt-4">
-              {relevantProviders.length === 0 ? (
-                <div className="py-12 text-center text-muted-foreground">
-                  No matching specialists found.
-                </div>
-              ) : (
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  {relevantProviders.map((p, i) => {
-                    const fac = p.facility_id
-                      ? facilities.find((f) => f.id === p.facility_id)
-                      : null;
-                    return (
-                      <motion.div
-                        key={p.id}
-                        initial="hidden"
-                        whileInView="visible"
-                        viewport={{ once: true }}
-                        variants={fadeUp}
-                        custom={i}
-                      >
-                        <Card className="hover-lift h-full">
-                          <CardContent className="py-3 space-y-2">
-                            <div className="flex items-start justify-between">
-                              <div>
-                                <h4 className="text-sm font-semibold text-foreground">
-                                  {p.first_name} {p.last_name},{" "}
-                                  {p.title || "MD"}
-                                </h4>
-                                <p className="text-xs text-primary">
-                                  {p.specialty}
-                                </p>
-                                {p.subspecialty && (
-                                  <p className="text-[11px] text-muted-foreground">
-                                    {p.subspecialty}
-                                  </p>
-                                )}
-                              </div>
-                              {p.patient_rating && (
-                                <div className="flex items-center gap-1 rounded-md bg-michigan-gold/10 px-2 py-0.5">
-                                  <Star className="h-3 w-3 text-michigan-gold-deep fill-michigan-gold" />
-                                  <span className="text-xs font-bold text-michigan-gold-deep">
-                                    {Number(p.patient_rating).toFixed(1)}
-                                  </span>
-                                </div>
-                              )}
-                            </div>
-                            <div className="flex flex-wrap gap-1">
-                              {p.board_certified && (
-                                <Badge className="bg-michigan-forest/10 text-michigan-forest-deep border-michigan-forest/20 text-[10px]">
-                                  Board Certified
-                                </Badge>
-                              )}
-                              {p.accepting_new_patients && (
-                                <Badge className="bg-primary/10 text-primary border-primary/20 text-[10px]">
-                                  Accepting
-                                </Badge>
-                              )}
-                              {p.telehealth_available && (
-                                <Badge className="bg-michigan-teal/10 text-michigan-teal-deep border-michigan-teal/20 text-[10px]">
-                                  Telehealth
-                                </Badge>
-                              )}
-                            </div>
-                            {p.languages && p.languages.length > 1 && (
-                              <p className="text-[11px] text-muted-foreground">
-                                🌐 {p.languages.join(", ")}
-                              </p>
-                            )}
-                            {fac && (
-                              <p className="text-[11px] text-muted-foreground">
-                                <Building2 className="mr-1 inline h-3 w-3" />
-                                {fac.name} · {fac.city}
-                              </p>
-                            )}
-                          </CardContent>
-                        </Card>
-                      </motion.div>
-                    );
-                  })}
-                </div>
-              )}
-            </TabsContent>
-
-            <TabsContent value="support" className="mt-4">
-              <div className="grid gap-4 sm:grid-cols-2">
-                {pw.supportServices.map((svc, i) => (
-                  <motion.div
-                    key={svc}
-                    initial="hidden"
-                    whileInView="visible"
-                    viewport={{ once: true }}
-                    variants={fadeUp}
-                    custom={i}
-                  >
-                    <Card className="hover-lift">
-                      <CardContent className="py-4 flex items-center gap-3">
-                        <div
-                          className={`flex h-10 w-10 items-center justify-center rounded-lg ${pw.bgColor}`}
-                        >
-                          {svc.toLowerCase().includes("nutrition") ? (
-                            <Apple className={`h-5 w-5 ${pw.color}`} />
-                          ) : svc.toLowerCase().includes("support") ||
-                            svc.toLowerCase().includes("social") ? (
-                            <Heart className={`h-5 w-5 ${pw.color}`} />
-                          ) : (
-                            <Brain className={`h-5 w-5 ${pw.color}`} />
-                          )}
-                        </div>
-                        <div>
-                          <p className="text-sm font-medium text-foreground">
-                            {svc}
-                          </p>
-                          <p className="text-xs text-muted-foreground">
-                            Available through participating facilities
-                          </p>
-                        </div>
-                        <ChevronRight className="ml-auto h-4 w-4 text-muted-foreground" />
-                      </CardContent>
-                    </Card>
-                  </motion.div>
+        {/* This page lists no facilities or clinicians. It used to rank a
+            hand-entered facility table and show seeded clinician profiles;
+            neither was sourced. Locations now live on the Health Map and
+            county pages, which draw on CMS and HRSA lists. */}
+        <div className="grid gap-4 md:grid-cols-3">
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="flex items-center gap-2 text-base">
+                <Stethoscope className="h-4 w-4 text-primary" />
+                Care to ask about
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <div className="flex flex-wrap gap-1.5">
+                {pw.specialties.map((s) => (
+                  <Badge key={s} variant="secondary" className="text-xs">
+                    {s}
+                  </Badge>
                 ))}
-                <Card className="border-primary/20">
-                  <CardContent className="py-4">
-                    <p className="text-sm font-medium text-foreground mb-2">
-                      Need help finding the right care?
-                    </p>
-                    <p className="text-xs text-muted-foreground mb-3">
-                      Our resources connect you to quality care, financial help,
-                      and community support.
-                    </p>
-                    <div className="flex gap-2">
-                      <Link to="/find-care">
-                        <Button size="sm" variant="outline" className="text-xs">
-                          Find Care
-                        </Button>
-                      </Link>
-                      <Link to="/financial-help">
-                        <Button size="sm" variant="outline" className="text-xs">
-                          Financial Help
-                        </Button>
-                      </Link>
-                      <Link to="/resources">
-                        <Button size="sm" variant="outline" className="text-xs">
-                          Community Resources
-                        </Button>
-                      </Link>
-                    </div>
-                  </CardContent>
-                </Card>
               </div>
-            </TabsContent>
-          </Tabs>
-        )}
+              <ul className="space-y-1 text-sm text-muted-foreground">
+                {pw.services.map((s) => (
+                  <li key={s}>{s}</li>
+                ))}
+              </ul>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="flex items-center gap-2 text-base">
+                <Heart className="h-4 w-4 text-primary" />
+                {t("conditions.supportServices")}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <ul className="space-y-1 text-sm text-foreground">
+                {pw.supportServices.map((s) => (
+                  <li key={s}>{s}</li>
+                ))}
+              </ul>
+              <p className="text-xs text-muted-foreground">
+                Ask your clinic or health plan which of these they offer, or
+                call or text 211 to find local programs.
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card className="border-primary/20">
+            <CardHeader className="pb-2">
+              <CardTitle className="flex items-center gap-2 text-base">
+                <MapPin className="h-4 w-4 text-primary" />
+                {t("conditions.needHelp")}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <p className="text-xs text-muted-foreground">
+                {t("conditions.needHelpDesc")} Hospitals and community health
+                centers come from CMS and HRSA lists. Community health centers
+                charge on a sliding scale and serve people regardless of
+                ability to pay.
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <Link to="/health-map">
+                  <Button size="sm" variant="outline" className="text-xs">
+                    Health Map
+                  </Button>
+                </Link>
+                <Link to="/find-care">
+                  <Button size="sm" variant="outline" className="text-xs">
+                    Find Care
+                  </Button>
+                </Link>
+                <Link to="/financial-help">
+                  <Button size="sm" variant="outline" className="text-xs">
+                    Financial Help
+                  </Button>
+                </Link>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
 
         <div className="mt-10">
           <SisterProjectLinks

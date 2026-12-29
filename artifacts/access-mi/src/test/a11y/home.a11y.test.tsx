@@ -14,7 +14,8 @@ vi.mock("@/hooks/usePageMeta", () => ({
 vi.mock("@/hooks/useOutageData", () => ({
   useOutageData: () => ({ data: undefined }),
 }));
-vi.mock("@/hooks/useFacilities", () => ({
+vi.mock("@/hooks/useFacilities", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/hooks/useFacilities")>()),
   useFacilities: () => ({ data: [], isLoading: false, error: null }),
 }));
 vi.mock("@/hooks/useCommunityResources", () => ({

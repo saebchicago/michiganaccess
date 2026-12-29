@@ -1,15 +1,11 @@
 import { motion } from "framer-motion";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Hospital, Heart, Brain, Stethoscope, Siren, Pill } from "lucide-react";
+import { Hospital, Heart } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 const LAYERS = [
   { id: "hospital", labelKey: "healthMap.hospitals", icon: Hospital, defaultOn: true },
   { id: "fqhc", labelKey: "healthMap.fqhcs", icon: Heart, defaultOn: true },
-  { id: "behavioral_health", labelKey: "healthMap.behavioralHealth", icon: Brain, defaultOn: true },
-  { id: "specialty", labelKey: "healthMap.specialtyCenters", icon: Stethoscope, defaultOn: true },
-  { id: "urgent_care", labelKey: "healthMap.urgentCare", icon: Siren, defaultOn: true },
-  { id: "pharmacy", labelKey: "healthMap.pharmacies", icon: Pill, defaultOn: false },
 ];
 
 interface MapLayerControlsProps {

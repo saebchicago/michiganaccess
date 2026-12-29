@@ -243,7 +243,7 @@
     "layers": "Layers",
     "loading": "Loading facilities…",
     "dataNotice": "DATA NOTICE",
-    "dataNoticeText": "Facility names and locations are real Michigan healthcare facilities sourced from CMS Hospital Compare.",
+    "dataNoticeText": "Hospitals are CMS-certified hospitals and health centers are active HRSA sites. Hospital pins are placed from street addresses with the U.S. Census geocoder.",
     "qualityScore": "Quality Score",
     "topQuality": "Top Quality (90–100)",
     "highQuality": "High Quality (75–89)",
@@ -357,7 +357,7 @@
   "conditions": {
     "badge": "Care Pathways",
     "title": "Care for your condition.",
-    "subtitle": "Facilities, specialists, and support - ranked by quality and access.",
+    "subtitle": "Where to start, and what support to ask about.",
     "topFacilities": "Top Facilities",
     "specialists": "Specialists",
     "supportServices": "Support Services",
@@ -370,7 +370,7 @@
     "noFacilities": "No matching facilities found for this pathway.",
     "noSpecialists": "No matching specialists found.",
     "needHelp": "Need help finding the right care?",
-    "needHelpDesc": "Our resources connect you to quality care, financial help, and community support.",
+    "needHelpDesc": "Find care, financial help and community support.",
     "availableThrough": "Available through participating facilities"
   },
   "resources": {

@@ -11,7 +11,8 @@ vi.mock("@/components/layout/Layout", () => ({
 vi.mock("@/components/layout/Breadcrumbs", () => ({
   default: () => <nav aria-label="Breadcrumb" />,
 }));
-vi.mock("@/hooks/useFacilities", () => ({
+vi.mock("@/hooks/useFacilities", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/hooks/useFacilities")>()),
   useFacilities: () => ({ data: [], isLoading: false, error: null }),
 }));
 vi.mock("@/hooks/useCommunityResources", () => ({

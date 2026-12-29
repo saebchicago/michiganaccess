@@ -11,12 +11,6 @@ vi.mock("@/components/layout/Layout", () => ({
 vi.mock("@/components/layout/Breadcrumbs", () => ({
   default: () => <nav aria-label="Breadcrumb" />,
 }));
-vi.mock("@/hooks/useFacilities", () => ({
-  useFacilities: () => ({ data: [], isLoading: false, error: null }),
-}));
-vi.mock("@/hooks/useProviders", () => ({
-  useProviders: () => ({ data: [], isLoading: false, error: null }),
-}));
 vi.mock("@/hooks/usePageMeta", () => ({
   usePageMeta: () => {},
 }));

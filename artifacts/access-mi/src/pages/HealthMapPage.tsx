@@ -18,7 +18,6 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import MapFirstVisitTooltip from "@/components/map/MapFirstVisitTooltip";
-import NetworkFilter from "@/components/map/NetworkFilter";
 
 // Lazy-load the heavy map component (520 lines + Leaflet + clustering)
 const HealthMap = lazy(() => import("@/components/map/HealthMap"));
@@ -31,14 +30,13 @@ export default function HealthMapPage() {
   usePageMeta({
     title: "Health Map",
     description:
-      "Interactive map of Michigan healthcare facilities with quality scores, transit access, and layer controls.",
+      "Map of Michigan's CMS-certified hospitals and HRSA community health center sites, with county overlays.",
     path: "/health-map",
   });
   const [activeLayers, setActiveLayers] = useState<string[]>(DEFAULT_LAYERS);
   const [activeOverlays, setActiveOverlays] = useState<string[]>([
     "county-boundaries",
   ]);
-  const [selectedSystem, setSelectedSystem] = useState<string | null>(null);
   const { data: facilities = [], isLoading, isError } = useFacilities(undefined, county);
 
   const toggleLayer = useCallback((layerId: string) => {
@@ -58,8 +56,8 @@ export default function HealthMapPage() {
   return (
     <Layout>
       <h1 className="sr-only">
-        Michigan Health Map - interactive facility locator with quality scores
-        and layer controls
+        Michigan Health Map - hospitals and community health centers,
+        with layer controls
       </h1>
       <div className="relative flex h-[calc(100vh-4rem)] flex-col lg:flex-row">
         {/* Desktop sidebar */}
@@ -91,10 +89,6 @@ export default function HealthMapPage() {
           <SectorOverlayControls
             activeOverlays={activeOverlays}
             onToggleOverlay={toggleOverlay}
-          />
-          <NetworkFilter
-            selectedSystem={selectedSystem}
-            onSelect={setSelectedSystem}
           />
           <MapLegend />
 
@@ -133,10 +127,6 @@ export default function HealthMapPage() {
                 <SectorOverlayControls
                   activeOverlays={activeOverlays}
                   onToggleOverlay={toggleOverlay}
-                />
-                <NetworkFilter
-                  selectedSystem={selectedSystem}
-                  onSelect={setSelectedSystem}
                 />
                 <MapLegend />
               </div>
@@ -185,7 +175,6 @@ export default function HealthMapPage() {
               facilities={facilities}
               activeLayers={activeLayers}
               activeOverlays={activeOverlays}
-              selectedSystem={selectedSystem}
             />
           </Suspense>
         </div>

@@ -5,9 +5,6 @@ import { useTranslation } from "react-i18next";
 const legendItems = (t: (key: string) => string) => [
   { color: "#003B5C", label: t("healthMap.hospitals") },
   { color: "#00A3A1", label: t("healthMap.fqhcs") },
-  { color: "#E85D4A", label: t("healthMap.urgentCare") },
-  { color: "#7C3AED", label: t("healthMap.behavioralHealth") },
-  { color: "#F4A460", label: t("healthMap.specialtyCenters") },
 ];
 
 export default function MapLegend() {

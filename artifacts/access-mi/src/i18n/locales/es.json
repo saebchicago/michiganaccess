@@ -242,7 +242,7 @@
     "layers": "Capas",
     "loading": "Cargando instalaciones…",
     "dataNotice": "AVISO DE DATOS",
-    "dataNoticeText": "Los nombres y ubicaciones de las instalaciones son instalaciones de salud reales de Michigan obtenidas de CMS Hospital Compare.",
+    "dataNoticeText": "Los hospitales son hospitales certificados por CMS y los centros de salud son sitios activos de HRSA. La ubicación de cada hospital se calcula a partir de su dirección con el geocodificador de la Oficina del Censo de EE. UU.",
     "qualityScore": "Puntuación de Calidad",
     "topQuality": "Calidad Superior (90–100)",
     "highQuality": "Alta Calidad (75–89)",
@@ -356,7 +356,7 @@
   "conditions": {
     "badge": "Vías de Atención",
     "title": "Guías de Condiciones de Salud",
-    "subtitle": "Encuentre la mejor atención para su condición - instalaciones, especialistas y servicios de apoyo clasificados por calidad y accesibilidad.",
+    "subtitle": "Por dónde empezar y qué apoyo puede pedir.",
     "topFacilities": "Mejores Instalaciones",
     "specialists": "Especialistas",
     "supportServices": "Servicios de Apoyo",
@@ -369,7 +369,7 @@
     "noFacilities": "No se encontraron instalaciones para esta vía.",
     "noSpecialists": "No se encontraron especialistas.",
     "needHelp": "¿Necesita ayuda para encontrar la atención adecuada?",
-    "needHelpDesc": "Nuestros recursos lo conectan con atención de calidad, ayuda financiera y apoyo comunitario.",
+    "needHelpDesc": "Encuentre atención, ayuda financiera y apoyo comunitario.",
     "availableThrough": "Disponible a través de instalaciones participantes"
   },
   "resources": {

@@ -6,13 +6,42 @@
 // the entry chunk.
 import type { VerifiedHealthFacility } from "@/data/verifiedHealthFacilities";
 
-let cache: Promise<VerifiedHealthFacility[]> | null = null;
+/** Where a facility's map position comes from. */
+export type CoordinateSource = "source" | "census_geocoder";
 
-export function loadVerifiedFacilities(): Promise<VerifiedHealthFacility[]> {
-  cache ??= import("@/data/verifiedHealthFacilities").then(
-    (m) => m.VERIFIED_HEALTH_FACILITIES,
-  );
+export type PositionedVerifiedFacility = VerifiedHealthFacility & {
+  coordinate_source: CoordinateSource | null;
+};
+
+let cache: Promise<PositionedVerifiedFacility[]> | null = null;
+
+/**
+ * The verified list, with Census geocoder positions filled in where the
+ * source publishes none (CMS hospitals). Geocoded positions are MODELED:
+ * interpolated along address ranges. A facility the geocoder could not match
+ * keeps null coordinates and still counts everywhere.
+ */
+export function loadVerifiedFacilities(): Promise<PositionedVerifiedFacility[]> {
+  cache ??= Promise.all([
+    import("@/data/verifiedHealthFacilities"),
+    import("@/data/facilityCoordinates.generated.json"),
+  ]).then(([m, c]) => withPositions(m.VERIFIED_HEALTH_FACILITIES, c.default.coordinates));
   return cache;
+}
+
+export function withPositions(
+  list: VerifiedHealthFacility[],
+  geocoded: Record<string, { lat: number; lng: number }>,
+): PositionedVerifiedFacility[] {
+  return list.map((f) => {
+    if (typeof f.lat === "number" && typeof f.lng === "number") {
+      return { ...f, coordinate_source: "source" };
+    }
+    const g = geocoded[f.id];
+    return g
+      ? { ...f, lat: g.lat, lng: g.lng, coordinate_source: "census_geocoder" }
+      : { ...f, coordinate_source: null };
+  });
 }
 
 const norm = (s: string | null | undefined) => (s ?? "").trim().toLowerCase();
