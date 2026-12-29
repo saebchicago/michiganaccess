@@ -104,6 +104,18 @@ for (const line of body.split(/\r?\n/)) {
   byRow.set(cells[0], cells);
 }
 
+// An HTTP 200 can still carry an error page or a cut-off file. Every row sent
+// must come back with a recognized status, or nothing is written: otherwise a
+// bad response would read as "no matches" and erase every hospital pin.
+const STATUSES = new Set(["Match", "No_Match", "Tie"]);
+const incomplete = ids.filter((id) => !STATUSES.has(byRow.get(id)?.[2]));
+if (incomplete.length) {
+  console.error(
+    `[facility-coordinates] response incomplete or malformed: ${incomplete.length} of ${ids.length} row(s) lack a recognized status. Existing file left unchanged.`,
+  );
+  process.exit(1);
+}
+
 const coordinates = {};
 const unmatched = [];
 missing.forEach((f, i) => {
