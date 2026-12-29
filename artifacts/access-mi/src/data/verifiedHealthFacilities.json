@@ -13,19 +13,19 @@
       {
         "name": "HRSA Health Center Service Delivery and Look-Alike Sites",
         "url": "https://data.hrsa.gov/DataDownload/DD_Files/Health_Center_Service_Delivery_and_LookAlike_Sites.csv",
-        "mi_rows": 461,
+        "mi_rows": 460,
         "filter": "Site State Abbreviation == MI AND Site Status Description == Active AND Health Center Type Description in ('Service Site','Service Delivery Site','Administrative/Service Delivery Site')",
         "dedupe_key": "FQHC Site NPI Number (preferred); BHCMIS Org # + Site Address + Site Name (fallback when NPI missing)"
       }
     ],
-    "fetched_at": "2026-12-26T07:21:45.131Z",
+    "fetched_at": "2026-12-28T11:10:21.110Z",
     "transform_script": "scripts/build-facility-dataset.mjs",
     "counties_covered": 82,
     "counties_total": 83,
     "expected_zero_counties": [
       "Keweenaw"
     ],
-    "mi_total": 611
+    "mi_total": 610
   },
   "facilities": [
     {
@@ -6366,26 +6366,6 @@
       "lng": -83.063387,
       "source": "HRSA_HEALTH_CENTER_SITES",
       "source_id": "052070",
-      "source_url": "https://data.hrsa.gov/DataDownload/DD_Files/Health_Center_Service_Delivery_and_LookAlike_Sites.csv"
-    },
-    {
-      "id": "HRSA:ORG:053160:601 State St:HILLMAN ADMINISTRATIVE SITE",
-      "name": "HILLMAN ADMINISTRATIVE SITE",
-      "type": "fqhc",
-      "subtype": "Service Site",
-      "address": "601 State St",
-      "city": "Hillman",
-      "county": "Montmorency",
-      "zip": "49746-9511",
-      "phone": "989-742-3527",
-      "has_emergency": false,
-      "ownership": "Health Center/Applicant",
-      "operator_org": "THUNDER BAY COMMUNITY HEALTH SERVICE INC",
-      "location_setting": "Permanent",
-      "lat": 45.06850062,
-      "lng": -83.90076821,
-      "source": "HRSA_HEALTH_CENTER_SITES",
-      "source_id": "053160",
       "source_url": "https://data.hrsa.gov/DataDownload/DD_Files/Health_Center_Service_Delivery_and_LookAlike_Sites.csv"
     },
     {
