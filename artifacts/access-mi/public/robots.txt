@@ -56,3 +56,14 @@ Allow: /
 Sitemap: https://accessmi.org/sitemap.xml
 
 # https://accessmi.org/llms.txt
+
+# Crawlers that send no visitors to this site (SEO tools, a search engine
+# without a US audience, and small unidentified bots). Each request costs
+# hosting credits. Search engines and AI search crawlers above stay allowed.
+User-agent: AhrefsBot
+User-agent: Baiduspider
+User-agent: Baiduspider-render
+User-agent: KeenableBot
+User-agent: MirendilBot
+User-agent: ShapBot
+Disallow: /
