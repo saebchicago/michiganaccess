@@ -27,7 +27,7 @@ export const SOURCE_LANDING = `https://data.cdc.gov/500-Cities-Places/PLACES-ZCT
  * preventive services + mental/general status). The remaining 23 extend
  * that set with ourintel's disability and SDOH-module measures (food
  * insecurity, housing insecurity, utility shutoffs, transportation
- * lacking, social isolation) plus a handful of additional chronic/
+ * lacking, loneliness) plus a handful of additional chronic/
  * preventive/status measures ourintel had and accessmi.org did not.
  *
  * `field` is the CDC PLACES column prefix (lowercase; the live resource's
@@ -41,7 +41,9 @@ export const SOURCE_LANDING = `https://data.cdc.gov/500-Cities-Places/PLACES-ZCT
 
 /** @type {MeasureDef[]} */
 export const MEASURES = [
-  // accessmi.org's original 17 (verbatim ids/categories/labels, unchanged).
+  // accessmi.org's original 17 (ids and categories unchanged). Labels follow
+  // CDC's measure definitions for the 2025 release; check them against the
+  // dataset's own measure text when the release changes.
   { field: "diabetes", id: "diabetes", category: "chronic", label: "Diagnosed diabetes among adults 18+" },
   { field: "obesity", id: "obesity", category: "chronic", label: "Obesity among adults 18+ (BMI >= 30)" },
   { field: "bphigh", id: "highBloodPressure", category: "chronic", label: "High blood pressure among adults 18+" },
@@ -54,20 +56,20 @@ export const MEASURES = [
   { field: "checkup", id: "routineCheckup", category: "preventive", label: "Routine checkup in past year, adults 18+" },
   { field: "dental", id: "dentalVisit", category: "preventive", label: "Dental visit in past year, adults 18+" },
   { field: "mammouse", id: "mammogram", category: "preventive", label: "Mammography in past 2 years, women 50-74" },
-  { field: "colon_screen", id: "colonScreening", category: "preventive", label: "Colorectal cancer screening, adults 50-75" },
+  { field: "colon_screen", id: "colonScreening", category: "preventive", label: "Colorectal cancer screening, adults 45-75" },
   { field: "cholscreen", id: "cholesterolScreen", category: "preventive", label: "Cholesterol screening in past 5 years, adults 18+" },
   { field: "mhlth", id: "mentalHealthNotGood", category: "status", label: "Mental health not good >=14 days, adults 18+" },
   { field: "phlth", id: "physicalHealthNotGood", category: "status", label: "Physical health not good >=14 days, adults 18+" },
   { field: "ghlth", id: "generalHealthFairPoor", category: "status", label: "General health fair or poor, adults 18+" },
 
   // Extended from ourintel's 40-measure set (PR #118/#119).
-  { field: "access2", id: "healthcareAccessBarrier", category: "access", label: "Could not see a doctor due to cost in past year, adults 18+" },
+  { field: "access2", id: "healthcareAccessBarrier", category: "access", label: "No health insurance among adults 18-64" },
   { field: "arthritis", id: "arthritis", category: "chronic", label: "Arthritis among adults 18+" },
   { field: "bpmed", id: "bloodPressureMedication", category: "preventive", label: "Taking blood pressure medication among adults 18+ with hypertension" },
-  { field: "cancer", id: "cancer", category: "chronic", label: "Cancer (excluding skin) among adults 18+" },
+  { field: "cancer", id: "cancer", category: "chronic", label: "Cancer (non-skin) or melanoma among adults 18+" },
   { field: "casthma", id: "currentAsthma", category: "chronic", label: "Current asthma among adults 18+" },
   { field: "depression", id: "depression", category: "status", label: "Depression among adults 18+" },
-  { field: "highchol", id: "highCholesterol", category: "chronic", label: "High cholesterol among adults 18+ screened in past 5 years" },
+  { field: "highchol", id: "highCholesterol", category: "chronic", label: "High cholesterol among adults 18+ who have ever been screened" },
   { field: "stroke", id: "stroke", category: "chronic", label: "Stroke among adults 18+" },
   { field: "hearing", id: "hearingDisability", category: "disability", label: "Hearing disability among adults 18+" },
   { field: "vision", id: "visionDisability", category: "disability", label: "Vision disability among adults 18+" },
@@ -76,11 +78,11 @@ export const MEASURES = [
   { field: "selfcare", id: "selfcareDisability", category: "disability", label: "Self-care disability among adults 18+" },
   { field: "indeplive", id: "independentLivingDisability", category: "disability", label: "Independent living disability among adults 18+" },
   { field: "disability", id: "anyDisability", category: "disability", label: "Any disability among adults 18+" },
-  { field: "loneliness", id: "loneliness", category: "sdoh", label: "Feeling socially isolated among adults 18+" },
+  { field: "loneliness", id: "loneliness", category: "sdoh", label: "Loneliness among adults 18+" },
   { field: "foodstamp", id: "foodStampsReceived", category: "sdoh", label: "Received food stamps in past 12 months among adults 18+" },
   { field: "foodinsecu", id: "foodInsecurity", category: "sdoh", label: "Food insecurity in past 12 months among adults 18+" },
   { field: "housinsecu", id: "housingInsecurity", category: "sdoh", label: "Housing insecurity in past 12 months among adults 18+" },
-  { field: "shututility", id: "utilityShutoff", category: "sdoh", label: "Utility services shut off in past 12 months among adults 18+" },
+  { field: "shututility", id: "utilityShutoff", category: "sdoh", label: "Utility services shut-off threat in past 12 months among adults 18+" },
   { field: "lacktrpt", id: "transportationLacking", category: "sdoh", label: "Lack of reliable transportation in past 12 months among adults 18+" },
   { field: "emotionspt", id: "emotionalSupportLacking", category: "sdoh", label: "Lack of social/emotional support among adults 18+" },
   { field: "teethlost", id: "allTeethLost", category: "chronic", label: "All teeth lost among adults 65+" },
