@@ -1,179 +1,179 @@
 {
   "schema": "sourceHealth.v1",
-  "generated_at": "2026-12-28T21:19:28.292Z",
+  "generated_at": "2026-12-29T07:35:43.651Z",
   "sources": {
     "bls-laus-county-batch-0": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:18:20.987Z",
-      "last_valid_retrieved_at": "2026-12-28T21:18:20.987Z",
+      "latest_retrieved_at": "2026-12-29T07:27:01.396Z",
+      "last_valid_retrieved_at": "2026-12-29T07:27:01.396Z",
       "invalid_reason": null
     },
     "bls-laus-county-batch-1": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:18:21.213Z",
-      "last_valid_retrieved_at": "2026-12-28T21:18:21.213Z",
+      "latest_retrieved_at": "2026-12-29T07:27:01.588Z",
+      "last_valid_retrieved_at": "2026-12-29T07:27:01.588Z",
       "invalid_reason": null
     },
     "bls-laus-county-batch-2": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:18:21.446Z",
-      "last_valid_retrieved_at": "2026-12-28T21:18:21.446Z",
+      "latest_retrieved_at": "2026-12-29T07:27:01.826Z",
+      "last_valid_retrieved_at": "2026-12-29T07:27:01.826Z",
       "invalid_reason": null
     },
     "bls-laus-county-batch-3": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:18:21.574Z",
-      "last_valid_retrieved_at": "2026-12-28T21:18:21.574Z",
+      "latest_retrieved_at": "2026-12-29T07:27:01.951Z",
+      "last_valid_retrieved_at": "2026-12-29T07:27:01.951Z",
       "invalid_reason": null
     },
     "cdc-places-county-metadata": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:18:15.711Z",
-      "last_valid_retrieved_at": "2026-12-28T21:18:15.711Z",
+      "latest_retrieved_at": "2026-12-29T07:26:58.715Z",
+      "last_valid_retrieved_at": "2026-12-29T07:26:58.715Z",
       "invalid_reason": null
     },
     "cdc-places-county-rows": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:18:17.234Z",
-      "last_valid_retrieved_at": "2026-12-28T21:18:17.234Z",
+      "latest_retrieved_at": "2026-12-29T07:26:58.863Z",
+      "last_valid_retrieved_at": "2026-12-29T07:26:58.863Z",
       "invalid_reason": null
     },
     "cdc-places-zcta-metadata": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:18:17.537Z",
-      "last_valid_retrieved_at": "2026-12-28T21:18:17.537Z",
+      "latest_retrieved_at": "2026-12-29T07:26:59.157Z",
+      "last_valid_retrieved_at": "2026-12-29T07:26:59.157Z",
       "invalid_reason": null
     },
     "cdc-places-zcta-chunk-0": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:18:18.394Z",
-      "last_valid_retrieved_at": "2026-12-28T21:18:18.394Z",
+      "latest_retrieved_at": "2026-12-29T07:26:59.371Z",
+      "last_valid_retrieved_at": "2026-12-29T07:26:59.371Z",
       "invalid_reason": null
     },
     "cdc-places-zcta-chunk-1": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:18:18.854Z",
-      "last_valid_retrieved_at": "2026-12-28T21:18:18.854Z",
+      "latest_retrieved_at": "2026-12-29T07:26:59.907Z",
+      "last_valid_retrieved_at": "2026-12-29T07:26:59.907Z",
       "invalid_reason": null
     },
     "cdc-places-zcta-chunk-2": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:18:19.384Z",
-      "last_valid_retrieved_at": "2026-12-28T21:18:19.384Z",
+      "latest_retrieved_at": "2026-12-29T07:27:00.323Z",
+      "last_valid_retrieved_at": "2026-12-29T07:27:00.323Z",
       "invalid_reason": null
     },
     "cdc-places-zcta-chunk-3": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:18:19.903Z",
-      "last_valid_retrieved_at": "2026-12-28T21:18:19.903Z",
+      "latest_retrieved_at": "2026-12-29T07:27:00.553Z",
+      "last_valid_retrieved_at": "2026-12-29T07:27:00.553Z",
       "invalid_reason": null
     },
     "cdc-places-zcta-chunk-4": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:18:20.439Z",
-      "last_valid_retrieved_at": "2026-12-28T21:18:20.439Z",
+      "latest_retrieved_at": "2026-12-29T07:27:00.721Z",
+      "last_valid_retrieved_at": "2026-12-29T07:27:00.721Z",
       "invalid_reason": null
     },
     "cdc-svi-county-2022": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:18:44.418Z",
-      "last_valid_retrieved_at": "2026-12-28T21:18:44.418Z",
-      "invalid_reason": null
-    },
-    "chr-county-health-pcp-2025": {
-      "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:18:31.901Z",
-      "last_valid_retrieved_at": "2026-12-28T21:18:31.901Z",
-      "invalid_reason": null
-    },
-    "chr-county-health-food-2025": {
-      "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:18:31.913Z",
-      "last_valid_retrieved_at": "2026-12-28T21:18:31.913Z",
+      "latest_retrieved_at": "2026-12-29T07:27:16.157Z",
+      "last_valid_retrieved_at": "2026-12-29T07:27:16.157Z",
       "invalid_reason": null
     },
     "chr-county-health-uninsured-2025": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:18:31.931Z",
-      "last_valid_retrieved_at": "2026-12-28T21:18:31.931Z",
+      "latest_retrieved_at": "2026-12-29T07:27:08.615Z",
+      "last_valid_retrieved_at": "2026-12-29T07:27:08.615Z",
+      "invalid_reason": null
+    },
+    "chr-county-health-food-2025": {
+      "latest_valid": true,
+      "latest_retrieved_at": "2026-12-29T07:27:08.619Z",
+      "last_valid_retrieved_at": "2026-12-29T07:27:08.619Z",
+      "invalid_reason": null
+    },
+    "chr-county-health-pcp-2025": {
+      "latest_valid": true,
+      "latest_retrieved_at": "2026-12-29T07:27:08.621Z",
+      "last_valid_retrieved_at": "2026-12-29T07:27:08.621Z",
       "invalid_reason": null
     },
     "nhtsa-fars-2020": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:18:33.184Z",
-      "last_valid_retrieved_at": "2026-12-28T21:18:33.184Z",
+      "latest_retrieved_at": "2026-12-29T07:27:09.112Z",
+      "last_valid_retrieved_at": "2026-12-29T07:27:09.112Z",
       "invalid_reason": null
     },
     "nhtsa-fars-2021": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:18:34.808Z",
-      "last_valid_retrieved_at": "2026-12-28T21:18:34.808Z",
+      "latest_retrieved_at": "2026-12-29T07:27:10.034Z",
+      "last_valid_retrieved_at": "2026-12-29T07:27:10.034Z",
       "invalid_reason": null
     },
     "nhtsa-fars-2022": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:18:36.761Z",
-      "last_valid_retrieved_at": "2026-12-28T21:18:36.761Z",
+      "latest_retrieved_at": "2026-12-29T07:27:10.906Z",
+      "last_valid_retrieved_at": "2026-12-29T07:27:10.906Z",
       "invalid_reason": null
     },
     "nhtsa-fars-2023": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:18:38.193Z",
-      "last_valid_retrieved_at": "2026-12-28T21:18:38.193Z",
+      "latest_retrieved_at": "2026-12-29T07:27:11.761Z",
+      "last_valid_retrieved_at": "2026-12-29T07:27:11.761Z",
       "invalid_reason": null
     },
     "nhtsa-fars-2024": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:18:39.797Z",
-      "last_valid_retrieved_at": "2026-12-28T21:18:39.797Z",
+      "latest_retrieved_at": "2026-12-29T07:27:12.564Z",
+      "last_valid_retrieved_at": "2026-12-29T07:27:12.564Z",
       "invalid_reason": null
     },
     "hrsa-hpsa-primarycare-county": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:18:24.716Z",
-      "last_valid_retrieved_at": "2026-12-28T21:18:24.716Z",
+      "latest_retrieved_at": "2026-12-29T07:27:04.691Z",
+      "last_valid_retrieved_at": "2026-12-29T07:27:04.691Z",
       "invalid_reason": null
     },
     "hrsa-hpsa-dental-county": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:18:27.677Z",
-      "last_valid_retrieved_at": "2026-12-28T21:18:27.677Z",
+      "latest_retrieved_at": "2026-12-29T07:27:06.802Z",
+      "last_valid_retrieved_at": "2026-12-29T07:27:06.802Z",
       "invalid_reason": null
     },
     "hrsa-hpsa-mental-county": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:18:30.800Z",
-      "last_valid_retrieved_at": "2026-12-28T21:18:30.800Z",
+      "latest_retrieved_at": "2026-12-29T07:27:08.005Z",
+      "last_valid_retrieved_at": "2026-12-29T07:27:08.005Z",
       "invalid_reason": null
     },
     "hud-chas-county-2018thru2022": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:18:43.472Z",
-      "last_valid_retrieved_at": "2026-12-28T21:18:43.472Z",
+      "latest_retrieved_at": "2026-12-29T07:27:15.710Z",
+      "last_valid_retrieved_at": "2026-12-29T07:27:15.710Z",
       "invalid_reason": null
     },
     "census-zcta-county-relationship-2020": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:18:14.781Z",
-      "last_valid_retrieved_at": "2026-12-28T21:18:14.781Z",
+      "latest_retrieved_at": "2026-12-29T07:26:57.904Z",
+      "last_valid_retrieved_at": "2026-12-29T07:26:57.904Z",
       "invalid_reason": null
     },
     "nchs-overdose-county-metadata": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:18:44.624Z",
-      "last_valid_retrieved_at": "2026-12-28T21:18:44.624Z",
+      "latest_retrieved_at": "2026-12-29T07:27:16.399Z",
+      "last_valid_retrieved_at": "2026-12-29T07:27:16.399Z",
       "invalid_reason": null
     },
     "nchs-overdose-county-rows": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:18:46.091Z",
-      "last_valid_retrieved_at": "2026-12-28T21:18:46.091Z",
+      "latest_retrieved_at": "2026-12-29T07:27:19.215Z",
+      "last_valid_retrieved_at": "2026-12-29T07:27:19.215Z",
       "invalid_reason": null
     },
     "census-saipe-mi-2025": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:28.192Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:28.192Z",
+      "latest_retrieved_at": "2026-12-29T07:35:43.567Z",
+      "last_valid_retrieved_at": "2026-12-29T07:35:43.567Z",
       "invalid_reason": null
     },
     "census-saipe-mi-2024": {
@@ -184,518 +184,518 @@
     },
     "usda-snap-retailer-locator": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:18:41.170Z",
-      "last_valid_retrieved_at": "2026-12-28T21:18:41.170Z",
+      "latest_retrieved_at": "2026-12-29T07:27:13.812Z",
+      "last_valid_retrieved_at": "2026-12-29T07:27:13.812Z",
       "invalid_reason": null
     },
     "usaspending-county-totals": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:18:47.012Z",
-      "last_valid_retrieved_at": "2026-12-28T21:18:47.012Z",
+      "latest_retrieved_at": "2026-12-29T07:27:30.835Z",
+      "last_valid_retrieved_at": "2026-12-29T07:27:30.835Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26001": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:18:47.312Z",
-      "last_valid_retrieved_at": "2026-12-28T21:18:47.312Z",
+      "latest_retrieved_at": "2026-12-29T07:27:34.205Z",
+      "last_valid_retrieved_at": "2026-12-29T07:27:34.205Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26003": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:18:47.542Z",
-      "last_valid_retrieved_at": "2026-12-28T21:18:47.542Z",
+      "latest_retrieved_at": "2026-12-29T07:27:36.807Z",
+      "last_valid_retrieved_at": "2026-12-29T07:27:36.807Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26005": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:18:47.902Z",
-      "last_valid_retrieved_at": "2026-12-28T21:18:47.902Z",
+      "latest_retrieved_at": "2026-12-29T07:27:38.419Z",
+      "last_valid_retrieved_at": "2026-12-29T07:27:38.419Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26007": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:18:48.110Z",
-      "last_valid_retrieved_at": "2026-12-28T21:18:48.110Z",
+      "latest_retrieved_at": "2026-12-29T07:27:41.828Z",
+      "last_valid_retrieved_at": "2026-12-29T07:27:41.828Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26009": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:18:50.672Z",
-      "last_valid_retrieved_at": "2026-12-28T21:18:50.672Z",
+      "latest_retrieved_at": "2026-12-29T07:27:48.394Z",
+      "last_valid_retrieved_at": "2026-12-29T07:27:48.394Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26011": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:18:50.861Z",
-      "last_valid_retrieved_at": "2026-12-28T21:18:50.861Z",
+      "latest_retrieved_at": "2026-12-29T07:27:53.028Z",
+      "last_valid_retrieved_at": "2026-12-29T07:27:53.028Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26013": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:18:51.004Z",
-      "last_valid_retrieved_at": "2026-12-28T21:18:51.004Z",
+      "latest_retrieved_at": "2026-12-29T07:27:55.310Z",
+      "last_valid_retrieved_at": "2026-12-29T07:27:55.310Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26015": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:18:52.085Z",
-      "last_valid_retrieved_at": "2026-12-28T21:18:52.085Z",
+      "latest_retrieved_at": "2026-12-29T07:28:01.297Z",
+      "last_valid_retrieved_at": "2026-12-29T07:28:01.297Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26017": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:18:52.300Z",
-      "last_valid_retrieved_at": "2026-12-28T21:18:52.300Z",
+      "latest_retrieved_at": "2026-12-29T07:28:05.384Z",
+      "last_valid_retrieved_at": "2026-12-29T07:28:05.384Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26019": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:18:53.158Z",
-      "last_valid_retrieved_at": "2026-12-28T21:18:53.158Z",
+      "latest_retrieved_at": "2026-12-29T07:28:10.484Z",
+      "last_valid_retrieved_at": "2026-12-29T07:28:10.484Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26021": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:18:53.977Z",
-      "last_valid_retrieved_at": "2026-12-28T21:18:53.977Z",
+      "latest_retrieved_at": "2026-12-29T07:28:15.027Z",
+      "last_valid_retrieved_at": "2026-12-29T07:28:15.027Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26023": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:18:54.138Z",
-      "last_valid_retrieved_at": "2026-12-28T21:18:54.138Z",
+      "latest_retrieved_at": "2026-12-29T07:28:25.600Z",
+      "last_valid_retrieved_at": "2026-12-29T07:28:25.600Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26025": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:18:54.397Z",
-      "last_valid_retrieved_at": "2026-12-28T21:18:54.397Z",
+      "latest_retrieved_at": "2026-12-29T07:28:35.090Z",
+      "last_valid_retrieved_at": "2026-12-29T07:28:35.090Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26027": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:18:54.591Z",
-      "last_valid_retrieved_at": "2026-12-28T21:18:54.591Z",
+      "latest_retrieved_at": "2026-12-29T07:28:37.698Z",
+      "last_valid_retrieved_at": "2026-12-29T07:28:37.698Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26029": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:18:56.333Z",
-      "last_valid_retrieved_at": "2026-12-28T21:18:56.333Z",
+      "latest_retrieved_at": "2026-12-29T07:28:40.012Z",
+      "last_valid_retrieved_at": "2026-12-29T07:28:40.012Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26031": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:18:56.488Z",
-      "last_valid_retrieved_at": "2026-12-28T21:18:56.488Z",
+      "latest_retrieved_at": "2026-12-29T07:28:42.902Z",
+      "last_valid_retrieved_at": "2026-12-29T07:28:42.902Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26033": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:18:58.298Z",
-      "last_valid_retrieved_at": "2026-12-28T21:18:58.298Z",
+      "latest_retrieved_at": "2026-12-29T07:28:46.000Z",
+      "last_valid_retrieved_at": "2026-12-29T07:28:46.000Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26035": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:18:58.466Z",
-      "last_valid_retrieved_at": "2026-12-28T21:18:58.466Z",
+      "latest_retrieved_at": "2026-12-29T07:28:53.485Z",
+      "last_valid_retrieved_at": "2026-12-29T07:28:53.485Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26037": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:18:58.610Z",
-      "last_valid_retrieved_at": "2026-12-28T21:18:58.610Z",
+      "latest_retrieved_at": "2026-12-29T07:28:57.058Z",
+      "last_valid_retrieved_at": "2026-12-29T07:28:57.058Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26039": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:18:59.782Z",
-      "last_valid_retrieved_at": "2026-12-28T21:18:59.782Z",
+      "latest_retrieved_at": "2026-12-29T07:28:59.335Z",
+      "last_valid_retrieved_at": "2026-12-29T07:28:59.335Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26041": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:00.673Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:00.673Z",
+      "latest_retrieved_at": "2026-12-29T07:29:02.369Z",
+      "last_valid_retrieved_at": "2026-12-29T07:29:02.369Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26043": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:00.868Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:00.868Z",
+      "latest_retrieved_at": "2026-12-29T07:29:07.929Z",
+      "last_valid_retrieved_at": "2026-12-29T07:29:07.929Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26045": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:02.381Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:02.381Z",
+      "latest_retrieved_at": "2026-12-29T07:29:11.615Z",
+      "last_valid_retrieved_at": "2026-12-29T07:29:11.615Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26047": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:02.650Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:02.650Z",
+      "latest_retrieved_at": "2026-12-29T07:29:16.628Z",
+      "last_valid_retrieved_at": "2026-12-29T07:29:16.628Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26049": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:02.789Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:02.789Z",
+      "latest_retrieved_at": "2026-12-29T07:29:19.814Z",
+      "last_valid_retrieved_at": "2026-12-29T07:29:19.814Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26051": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:02.942Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:02.942Z",
+      "latest_retrieved_at": "2026-12-29T07:29:24.567Z",
+      "last_valid_retrieved_at": "2026-12-29T07:29:24.567Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26053": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:03.088Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:03.088Z",
+      "latest_retrieved_at": "2026-12-29T07:29:30.125Z",
+      "last_valid_retrieved_at": "2026-12-29T07:29:30.125Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26055": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:03.246Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:03.246Z",
+      "latest_retrieved_at": "2026-12-29T07:29:38.171Z",
+      "last_valid_retrieved_at": "2026-12-29T07:29:38.171Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26057": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:03.398Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:03.398Z",
+      "latest_retrieved_at": "2026-12-29T07:29:43.535Z",
+      "last_valid_retrieved_at": "2026-12-29T07:29:43.535Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26059": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:04.472Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:04.472Z",
+      "latest_retrieved_at": "2026-12-29T07:29:47.894Z",
+      "last_valid_retrieved_at": "2026-12-29T07:29:47.894Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26061": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:05.089Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:05.089Z",
+      "latest_retrieved_at": "2026-12-29T07:29:51.302Z",
+      "last_valid_retrieved_at": "2026-12-29T07:29:51.302Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26063": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:05.290Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:05.290Z",
+      "latest_retrieved_at": "2026-12-29T07:29:55.555Z",
+      "last_valid_retrieved_at": "2026-12-29T07:29:55.555Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26065": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:05.651Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:05.651Z",
+      "latest_retrieved_at": "2026-12-29T07:29:58.075Z",
+      "last_valid_retrieved_at": "2026-12-29T07:29:58.075Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26067": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:05.786Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:05.786Z",
+      "latest_retrieved_at": "2026-12-29T07:30:03.192Z",
+      "last_valid_retrieved_at": "2026-12-29T07:30:03.192Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26069": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:05.947Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:05.947Z",
+      "latest_retrieved_at": "2026-12-29T07:30:08.311Z",
+      "last_valid_retrieved_at": "2026-12-29T07:30:08.311Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26071": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:06.107Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:06.107Z",
+      "latest_retrieved_at": "2026-12-29T07:30:12.140Z",
+      "last_valid_retrieved_at": "2026-12-29T07:30:12.140Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26073": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:06.694Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:06.694Z",
+      "latest_retrieved_at": "2026-12-29T07:30:17.367Z",
+      "last_valid_retrieved_at": "2026-12-29T07:30:17.367Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26075": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:06.850Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:06.850Z",
+      "latest_retrieved_at": "2026-12-29T07:30:21.412Z",
+      "last_valid_retrieved_at": "2026-12-29T07:30:21.412Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26077": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:07.166Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:07.166Z",
+      "latest_retrieved_at": "2026-12-29T07:30:24.634Z",
+      "last_valid_retrieved_at": "2026-12-29T07:30:24.634Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26079": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:07.318Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:07.318Z",
+      "latest_retrieved_at": "2026-12-29T07:30:30.256Z",
+      "last_valid_retrieved_at": "2026-12-29T07:30:30.256Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26081": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:07.527Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:07.527Z",
+      "latest_retrieved_at": "2026-12-29T07:30:37.371Z",
+      "last_valid_retrieved_at": "2026-12-29T07:30:37.371Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26083": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:07.674Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:07.674Z",
+      "latest_retrieved_at": "2026-12-29T07:30:45.523Z",
+      "last_valid_retrieved_at": "2026-12-29T07:30:45.523Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26085": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:08.276Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:08.276Z",
+      "latest_retrieved_at": "2026-12-29T07:30:53.905Z",
+      "last_valid_retrieved_at": "2026-12-29T07:30:53.905Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26087": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:08.515Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:08.515Z",
+      "latest_retrieved_at": "2026-12-29T07:30:59.955Z",
+      "last_valid_retrieved_at": "2026-12-29T07:30:59.955Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26089": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:08.725Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:08.725Z",
+      "latest_retrieved_at": "2026-12-29T07:31:09.236Z",
+      "last_valid_retrieved_at": "2026-12-29T07:31:09.236Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26091": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:08.868Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:08.868Z",
+      "latest_retrieved_at": "2026-12-29T07:31:23.941Z",
+      "last_valid_retrieved_at": "2026-12-29T07:31:23.941Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26093": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:09.010Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:09.010Z",
+      "latest_retrieved_at": "2026-12-29T07:31:32.609Z",
+      "last_valid_retrieved_at": "2026-12-29T07:31:32.609Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26095": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:09.212Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:09.212Z",
+      "latest_retrieved_at": "2026-12-29T07:31:46.325Z",
+      "last_valid_retrieved_at": "2026-12-29T07:31:46.325Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26097": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:09.703Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:09.703Z",
+      "latest_retrieved_at": "2026-12-29T07:31:51.513Z",
+      "last_valid_retrieved_at": "2026-12-29T07:31:51.513Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26099": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:10.266Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:10.266Z",
+      "latest_retrieved_at": "2026-12-29T07:32:03.151Z",
+      "last_valid_retrieved_at": "2026-12-29T07:32:03.151Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26101": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:10.451Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:10.451Z",
+      "latest_retrieved_at": "2026-12-29T07:32:10.975Z",
+      "last_valid_retrieved_at": "2026-12-29T07:32:10.975Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26103": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:10.738Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:10.738Z",
+      "latest_retrieved_at": "2026-12-29T07:32:19.068Z",
+      "last_valid_retrieved_at": "2026-12-29T07:32:19.068Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26105": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:10.914Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:10.914Z",
+      "latest_retrieved_at": "2026-12-29T07:32:24.239Z",
+      "last_valid_retrieved_at": "2026-12-29T07:32:24.239Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26107": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:11.120Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:11.120Z",
+      "latest_retrieved_at": "2026-12-29T07:32:31.189Z",
+      "last_valid_retrieved_at": "2026-12-29T07:32:31.189Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26109": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:11.383Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:11.383Z",
+      "latest_retrieved_at": "2026-12-29T07:32:41.988Z",
+      "last_valid_retrieved_at": "2026-12-29T07:32:41.988Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26111": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:12.518Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:12.518Z",
+      "latest_retrieved_at": "2026-12-29T07:32:45.455Z",
+      "last_valid_retrieved_at": "2026-12-29T07:32:45.455Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26113": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:12.929Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:12.929Z",
+      "latest_retrieved_at": "2026-12-29T07:32:53.564Z",
+      "last_valid_retrieved_at": "2026-12-29T07:32:53.564Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26115": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:13.524Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:13.524Z",
+      "latest_retrieved_at": "2026-12-29T07:33:01.365Z",
+      "last_valid_retrieved_at": "2026-12-29T07:33:01.365Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26117": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:13.756Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:13.756Z",
+      "latest_retrieved_at": "2026-12-29T07:33:08.429Z",
+      "last_valid_retrieved_at": "2026-12-29T07:33:08.429Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26119": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:13.884Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:13.884Z",
+      "latest_retrieved_at": "2026-12-29T07:33:15.606Z",
+      "last_valid_retrieved_at": "2026-12-29T07:33:15.606Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26121": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:14.197Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:14.197Z",
+      "latest_retrieved_at": "2026-12-29T07:33:23.795Z",
+      "last_valid_retrieved_at": "2026-12-29T07:33:23.795Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26123": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:15.244Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:15.244Z",
+      "latest_retrieved_at": "2026-12-29T07:33:30.410Z",
+      "last_valid_retrieved_at": "2026-12-29T07:33:30.410Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26125": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:15.497Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:15.497Z",
+      "latest_retrieved_at": "2026-12-29T07:33:34.101Z",
+      "last_valid_retrieved_at": "2026-12-29T07:33:34.101Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26127": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:15.627Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:15.627Z",
+      "latest_retrieved_at": "2026-12-29T07:33:42.438Z",
+      "last_valid_retrieved_at": "2026-12-29T07:33:42.438Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26129": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:16.172Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:16.172Z",
+      "latest_retrieved_at": "2026-12-29T07:33:47.350Z",
+      "last_valid_retrieved_at": "2026-12-29T07:33:47.350Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26131": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:16.377Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:16.377Z",
+      "latest_retrieved_at": "2026-12-29T07:33:52.028Z",
+      "last_valid_retrieved_at": "2026-12-29T07:33:52.028Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26133": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:17.244Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:17.244Z",
+      "latest_retrieved_at": "2026-12-29T07:33:55.754Z",
+      "last_valid_retrieved_at": "2026-12-29T07:33:55.754Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26135": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:17.673Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:17.673Z",
+      "latest_retrieved_at": "2026-12-29T07:34:03.095Z",
+      "last_valid_retrieved_at": "2026-12-29T07:34:03.095Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26137": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:17.868Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:17.868Z",
+      "latest_retrieved_at": "2026-12-29T07:34:09.417Z",
+      "last_valid_retrieved_at": "2026-12-29T07:34:09.417Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26139": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:18.028Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:18.028Z",
+      "latest_retrieved_at": "2026-12-29T07:34:18.587Z",
+      "last_valid_retrieved_at": "2026-12-29T07:34:18.587Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26141": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:18.672Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:18.672Z",
+      "latest_retrieved_at": "2026-12-29T07:34:27.365Z",
+      "last_valid_retrieved_at": "2026-12-29T07:34:27.365Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26143": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:19.297Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:19.297Z",
+      "latest_retrieved_at": "2026-12-29T07:34:34.259Z",
+      "last_valid_retrieved_at": "2026-12-29T07:34:34.259Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26145": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:19.447Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:19.447Z",
+      "latest_retrieved_at": "2026-12-29T07:34:42.267Z",
+      "last_valid_retrieved_at": "2026-12-29T07:34:42.267Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26151": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:20.129Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:20.129Z",
+      "latest_retrieved_at": "2026-12-29T07:34:46.145Z",
+      "last_valid_retrieved_at": "2026-12-29T07:34:46.145Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26153": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:21.374Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:21.374Z",
+      "latest_retrieved_at": "2026-12-29T07:34:51.768Z",
+      "last_valid_retrieved_at": "2026-12-29T07:34:51.768Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26155": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:21.515Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:21.515Z",
+      "latest_retrieved_at": "2026-12-29T07:34:56.329Z",
+      "last_valid_retrieved_at": "2026-12-29T07:34:56.329Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26147": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:21.661Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:21.661Z",
+      "latest_retrieved_at": "2026-12-29T07:35:07.507Z",
+      "last_valid_retrieved_at": "2026-12-29T07:35:07.507Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26149": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:21.868Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:21.868Z",
+      "latest_retrieved_at": "2026-12-29T07:35:15.299Z",
+      "last_valid_retrieved_at": "2026-12-29T07:35:15.299Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26157": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:22.914Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:22.914Z",
+      "latest_retrieved_at": "2026-12-29T07:35:19.034Z",
+      "last_valid_retrieved_at": "2026-12-29T07:35:19.034Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26159": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:23.751Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:23.751Z",
+      "latest_retrieved_at": "2026-12-29T07:35:25.974Z",
+      "last_valid_retrieved_at": "2026-12-29T07:35:25.974Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26161": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:26.291Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:26.291Z",
+      "latest_retrieved_at": "2026-12-29T07:35:30.801Z",
+      "last_valid_retrieved_at": "2026-12-29T07:35:30.801Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26163": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:26.807Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:26.807Z",
+      "latest_retrieved_at": "2026-12-29T07:35:38.373Z",
+      "last_valid_retrieved_at": "2026-12-29T07:35:38.373Z",
       "invalid_reason": null
     },
     "usaspending-cfda-26165": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:19:28.019Z",
-      "last_valid_retrieved_at": "2026-12-28T21:19:28.019Z",
+      "latest_retrieved_at": "2026-12-29T07:35:43.272Z",
+      "last_valid_retrieved_at": "2026-12-29T07:35:43.272Z",
       "invalid_reason": null
     },
     "census-zcta-county-crosswalk-2020": {
       "latest_valid": true,
-      "latest_retrieved_at": "2026-12-28T21:18:15.201Z",
-      "last_valid_retrieved_at": "2026-12-28T21:18:15.201Z",
+      "latest_retrieved_at": "2026-12-29T07:26:58.330Z",
+      "last_valid_retrieved_at": "2026-12-29T07:26:58.330Z",
       "invalid_reason": null
     }
   }
