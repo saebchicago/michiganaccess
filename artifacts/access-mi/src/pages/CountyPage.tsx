@@ -41,7 +41,7 @@ import {
 } from "@/data/michigan-county-profiles";
 import { getRegionForCounty } from "@/data/michigan-regions";
 import { useCounty, type MichiganCounty } from "@/contexts/CountyContext";
-import { useFacilities } from "@/hooks/useFacilities";
+import { hasPosition, useFacilities } from "@/hooks/useFacilities";
 import { useCommunityResources } from "@/hooks/useCommunityResources";
 import { useCommunityEvents } from "@/hooks/useCommunityEvents";
 import SpotlightTabs from "@/components/shared/SpotlightTabs";
@@ -180,15 +180,16 @@ export default function CountyPage() {
   // health systems (including the maintainer's employer) above smaller
   // independent clinics, FQHCs, and rural hospitals regardless of objective
   // quality - a credibility risk on a neutrality-claiming civic platform.
+  const locatedF = safeF.filter(hasPosition);
   const facilityCentroid = (() => {
-    if (safeF.length === 0) return null;
+    if (locatedF.length === 0) return null;
     let sumLat = 0;
     let sumLon = 0;
-    for (const f of safeF) {
+    for (const f of locatedF) {
       sumLat += f.latitude;
       sumLon += f.longitude;
     }
-    return { lat: sumLat / safeF.length, lon: sumLon / safeF.length };
+    return { lat: sumLat / locatedF.length, lon: sumLon / locatedF.length };
   })();
 
   // Squared great-circle proxy (Haversine without the sqrt or trig calls -
@@ -202,9 +203,13 @@ export default function CountyPage() {
     return dLat * dLat + dLon * dLon;
   };
 
-  const sortedFacilities = [...safeF].sort(
-    (a, b) => distSq(a.latitude, a.longitude) - distSq(b.latitude, b.longitude),
-  );
+  // Sites without a map position go last, by name.
+  const sortedFacilities = [
+    ...[...locatedF].sort(
+      (a, b) => distSq(a.latitude, a.longitude) - distSq(b.latitude, b.longitude),
+    ),
+    ...safeF.filter((f) => !hasPosition(f)).sort((a, b) => a.name.localeCompare(b.name)),
+  ];
 
   const facilityCounts = safeF.reduce(
     (acc, f) => {
@@ -659,17 +664,12 @@ export default function CountyPage() {
                             {f.name}
                           </h3>
                         </div>
-                        {f.system_affiliation && (
-                          <p className="text-[10px] text-primary font-medium">
-                            {f.system_affiliation}
-                          </p>
-                        )}
                         <p className="text-xs text-muted-foreground">
                           <MapPin className="inline h-3 w-3 mr-1" />
                           {f.address}, {f.city}
                         </p>
                         <Badge variant="secondary" className="text-[10px]">
-                          {f.facility_type.replace(/_/g, " ")}
+                          {f.facility_type === "fqhc" ? "Health center (HRSA)" : "Hospital (CMS)"}
                         </Badge>
                         <div className="flex flex-wrap gap-2 pt-1">
                           <a
@@ -695,22 +695,6 @@ export default function CountyPage() {
                               >
                                 <Phone className="mr-1 h-3 w-3" />
                                 Call
-                              </Button>
-                            </a>
-                          )}
-                          {f.website && (
-                            <a
-                              href={f.website}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                            >
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                className="h-6 text-[10px] px-2"
-                              >
-                                <ExternalLink className="mr-1 h-3 w-3" />
-                                Website
                               </Button>
                             </a>
                           )}

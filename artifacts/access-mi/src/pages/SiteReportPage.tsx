@@ -1,7 +1,6 @@
 import { useMemo } from "react";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { useFacilities } from "@/hooks/useFacilities";
-import { useProviders } from "@/hooks/useProviders";
 import { useCommunityResources } from "@/hooks/useCommunityResources";
 import { useFinancialPrograms } from "@/hooks/useFinancialPrograms";
 import { Printer } from "lucide-react";
@@ -43,26 +42,15 @@ export default function SiteReportPage() {
   usePageMeta({
     title: "Site Report",
     description:
-      "Printable Access Michigan site report summarizing facilities, providers, community resources, and financial programs data.",
+      "Printable Access Michigan site report summarizing facilities, community resources, and financial programs data.",
     path: "/site-report",
     noindex: true,
   });
   const { data: facilities = [], isLoading: fl } = useFacilities();
-  const { data: providers = [], isLoading: pl } = useProviders();
   const { data: resources = [], isLoading: rl } = useCommunityResources();
   const { data: programs = [], isLoading: prl } = useFinancialPrograms();
-  const loading = fl || pl || rl || prl;
+  const loading = fl || rl || prl;
 
-  const facilityMap = useMemo(() => {
-    const m: Record<string, (typeof facilities)[0]> = {};
-    facilities.forEach((f) => (m[f.id] = f));
-    return m;
-  }, [facilities]);
-
-  const specialties = useMemo(() => {
-    const s = new Set(providers.map((p) => p.specialty));
-    return Array.from(s).sort();
-  }, [providers]);
 
   const resourceTypes = useMemo(() => {
     const s = new Set(resources.map((r) => r.resource_type));
@@ -124,7 +112,7 @@ export default function SiteReportPage() {
           <li>Site Overview & Architecture</li>
           <li>Home Page</li>
           <li>Find Care - Facilities ({facilities.length})</li>
-          <li>Find Care - Provider Directory ({providers.length})</li>
+          <li>Provider Directory (removed)</li>
           <li>Health Map</li>
           <li>Financial Help - Programs ({programs.length})</li>
           <li>Quality Ratings (retired, links to official sources)</li>
@@ -175,7 +163,7 @@ export default function SiteReportPage() {
           <tbody>
             {[
               ["/", "Home"],
-              ["/find-care", "Find Care (Facilities + Providers)"],
+              ["/find-care", "Find Care (Facilities)"],
               ["/health-map", "Interactive Health Map"],
               ["/financial-help", "Financial Assistance Programs"],
               ["/quality", "Quality Ratings & Metrics"],
@@ -210,11 +198,10 @@ export default function SiteReportPage() {
       <Section title={`3. Find Care - Facilities (${facilities.length} total)`}>
         <Note>
           The live site has filter controls: facility type dropdown, county
-          dropdown, search input, and toggle switches for
-          telehealth/walk-in/accepting patients. A Leaflet map shows facility
+          dropdown and search input. A Leaflet map shows facility
           pins. Clicking a facility card scrolls to details.
         </Note>
-        <p className="mb-2">All facilities in the database:</p>
+        <p className="mb-2">All facilities in the CMS and HRSA lists:</p>
         <table className="w-full text-[10px] border border-border">
           <thead>
             <tr className="bg-muted">
@@ -223,7 +210,6 @@ export default function SiteReportPage() {
               <th className="p-1 text-left border-b">City</th>
               <th className="p-1 text-left border-b">County</th>
               <th className="p-1 text-left border-b">Phone</th>
-              <th className="p-1 text-left border-b">Services</th>
             </tr>
           </thead>
           <tbody>
@@ -234,10 +220,6 @@ export default function SiteReportPage() {
                 <td className="p-1">{f.city}</td>
                 <td className="p-1">{f.county}</td>
                 <td className="p-1">{f.phone ?? "–"}</td>
-                <td className="p-1">
-                  {f.services?.slice(0, 3).join(", ")}
-                  {f.services && f.services.length > 3 ? "…" : ""}
-                </td>
               </tr>
             ))}
           </tbody>
@@ -245,55 +227,12 @@ export default function SiteReportPage() {
       </Section>
 
       {/* ── 4. PROVIDERS ── */}
-      <Section
-        title={`4. Find Care - Provider Directory (${providers.length} total)`}
-      >
-        <Note>
-          The live site has filters: search by name/specialty, specialty
-          dropdown ({specialties.length} specialties available), language
-          dropdown. Cards show ratings, board certification badges, telehealth
-          availability, and linked facility info.
-        </Note>
-        <p className="mb-1">
-          <strong>Specialties:</strong> {specialties.join(", ") || "None"}
+      <Section title="4. Provider Directory (removed)">
+        <p>
+          Removed in December 2026. The directory showed seeded clinician
+          profiles with ratings and badges that no source supported. The site
+          lists facilities only, from CMS and HRSA.
         </p>
-        <table className="w-full text-[10px] border border-border">
-          <thead>
-            <tr className="bg-muted">
-              <th className="p-1 text-left border-b">Name</th>
-              <th className="p-1 text-left border-b">Specialty</th>
-              <th className="p-1 text-left border-b">Rating</th>
-              <th className="p-1 text-left border-b">Board Cert</th>
-              <th className="p-1 text-left border-b">Telehealth</th>
-              <th className="p-1 text-left border-b">Languages</th>
-              <th className="p-1 text-left border-b">Facility</th>
-            </tr>
-          </thead>
-          <tbody>
-            {providers.map((p) => (
-              <tr key={p.id} className="border-b border-border/30">
-                <td className="p-1 font-medium">
-                  {p.first_name} {p.last_name}, {p.title || "MD"}
-                </td>
-                <td className="p-1">
-                  {p.specialty}
-                  {p.subspecialty ? ` (${p.subspecialty})` : ""}
-                </td>
-                <td className="p-1">
-                  {p.patient_rating ? Number(p.patient_rating).toFixed(1) : "–"}
-                </td>
-                <td className="p-1">{p.board_certified ? "Yes" : "No"}</td>
-                <td className="p-1">{p.telehealth_available ? "Yes" : "No"}</td>
-                <td className="p-1">{p.languages?.join(", ") ?? "English"}</td>
-                <td className="p-1">
-                  {p.facility_id
-                    ? (facilityMap[p.facility_id]?.name ?? "–")
-                    : "–"}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
       </Section>
 
       {/* ── 5. HEALTH MAP ── */}
@@ -473,45 +412,9 @@ export default function SiteReportPage() {
               ],
               [
                 "Find Care",
-                "Telehealth toggle",
-                "Switch",
-                "Filters telehealth-enabled facilities",
-              ],
-              [
-                "Find Care",
-                "Walk-in toggle",
-                "Switch",
-                "Filters walk-in facilities",
-              ],
-              [
-                "Find Care",
-                "Accepting patients toggle",
-                "Switch",
-                "Filters accepting-new-patients",
-              ],
-              [
-                "Find Care",
                 "Facility cards",
                 "Clickable cards",
                 "Shows facility details",
-              ],
-              [
-                "Find Care",
-                "Provider search",
-                "Text input",
-                "Searches providers by name/specialty",
-              ],
-              [
-                "Find Care",
-                "Specialty filter",
-                "Dropdown (Select)",
-                "Filters providers by specialty",
-              ],
-              [
-                "Find Care",
-                "Language filter",
-                "Dropdown (Select)",
-                "Filters providers by language",
               ],
               [
                 "Health Map",
@@ -605,12 +508,8 @@ export default function SiteReportPage() {
         </p>
         {[
           {
-            name: "facilities",
-            cols: "id, name, facility_type, address, city, county, state, zip, phone, website, hours, latitude, longitude, services[], specialties[], insurance_accepted[], languages[], telehealth_available, walk_in, accepting_new_patients, wheelchair_accessible, public_transit, system_affiliation, leapfrog_grade, is_magnet, is_blue_distinction, joint_commission, digital_capabilities",
-          },
-          {
-            name: "providers",
-            cols: "id, first_name, last_name, title, specialty, subspecialty, facility_id→facilities, patient_rating, board_certified, accepting_new_patients, telehealth_available, years_experience, languages[], medical_school, gender, photo_url",
+            name: "facilities (static file, not a table)",
+            cols: "verifiedHealthFacilities.json from CMS Hospital General Information and HRSA Health Center Sites: id, name, type, subtype, address, city, county, zip, phone, has_emergency, ownership, operator_org, lat, lng, source_url. Hospital coordinates from the Census geocoder.",
           },
           {
             name: "financial_programs",

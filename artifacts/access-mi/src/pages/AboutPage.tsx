@@ -381,8 +381,8 @@ export default function AboutPage() {
                 desc: "The find-care page lists Michigan community health centers before any search, with their sliding-scale fees stated.",
               },
               {
-                title: "Condition pathways match on services",
-                desc: "Condition pathways order programs by specialty and service match only. No quality score is applied.",
+                title: "Condition pathways rank nothing",
+                desc: "Condition pathways list the kinds of care and support to ask about. They list and rank no facilities or clinicians.",
               },
               {
                 title: "Sorting and filters stay with you",

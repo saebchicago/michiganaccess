@@ -198,32 +198,26 @@ interface RowData {
   population: number;
   uninsured: string;
   healthCount: number | null;
-  sudCount: number | null;
   foodInsec: string;
 }
 
 function useRowData(sel: GeoSelection): RowData {
   const profile = getCountyProfile(sel.countyName);
   const { data: facilities } = useFacilities(undefined, sel.countyName);
-  const healthCount = facilities?.filter((f) =>
-    ["hospital", "clinic", "fqhc", "urgent_care"].includes(f.facility_type)
-  ).length ?? null;
-  const sudCount = facilities?.filter((f) =>
-    f.facility_type === "sud" || f.facility_type === "behavioral_health" ||
-    (f.specialties ?? []).some((s: string) => /substance|addiction|behavioral/i.test(s))
-  ).length ?? null;
+  // CMS-certified hospitals plus HRSA health center sites.
+  const healthCount = facilities?.length ?? null;
   const uninsured = profile.healthHighlights.find((h) => h.label === "Uninsured rate")?.value ?? "-";
   const foodInsec = profile.healthHighlights.find((h) => h.label === "Food insecurity")?.value ?? "-";
-  return { sel, population: profile.population, uninsured, healthCount, sudCount, foodInsec };
+  return { sel, population: profile.population, uninsured, healthCount, foodInsec };
 }
 
 function RowDataCollector({ sel, onData }: { sel: GeoSelection; onData: (d: RowData) => void }) {
   const data = useRowData(sel);
-  React.useEffect(() => { onData(data); }, [data.population, data.healthCount, data.sudCount, data.uninsured, data.foodInsec]);
+  React.useEffect(() => { onData(data); }, [data.population, data.healthCount, data.uninsured, data.foodInsec]);
   return null;
 }
 
-type SortKey = "label" | "population" | "uninsured" | "healthCount" | "sudCount" | "foodInsec";
+type SortKey = "label" | "population" | "uninsured" | "healthCount" | "foodInsec";
 type SortDir = "asc" | "desc";
 
 function parseNumeric(v: string | number | null): number | null {
@@ -295,10 +289,9 @@ function ComparisonSummaryTable({ selections }: { selections: GeoSelection[] }) 
       population: rows.map((r) => (r.population > 0 ? r.population : null)),
       uninsured: rows.map((r) => parseNumeric(r.uninsured)),
       healthCount: rows.map((r) => r.healthCount),
-      sudCount: rows.map((r) => (r.sudCount !== null && r.sudCount > 0 ? r.sudCount : null)),
       foodInsec: rows.map((r) => parseNumeric(r.foodInsec)),
     };
-  }, [rows.length, ...rows.map(r => `${r.population}|${r.uninsured}|${r.healthCount}|${r.sudCount}|${r.foodInsec}`)]);
+  }, [rows.length, ...rows.map(r => `${r.population}|${r.uninsured}|${r.healthCount}|${r.foodInsec}`)]);
 
   const hl = (rowIdx: number, key: string) =>
     getHighlightClass(colValues[key]?.[rowIdx] ?? null, colValues[key] ?? [], key);
@@ -308,8 +301,8 @@ function ComparisonSummaryTable({ selections }: { selections: GeoSelection[] }) 
   const sorted = [...rows].sort((a, b) => {
     const mul = sortDir === "asc" ? 1 : -1;
     if (sortKey === "label") return mul * a.sel.label.localeCompare(b.sel.label);
-    const aVal = parseNumeric(sortKey === "population" ? a.population : sortKey === "healthCount" ? a.healthCount : sortKey === "sudCount" ? a.sudCount : a[sortKey]);
-    const bVal = parseNumeric(sortKey === "population" ? b.population : sortKey === "healthCount" ? b.healthCount : sortKey === "sudCount" ? b.sudCount : b[sortKey]);
+    const aVal = parseNumeric(sortKey === "population" ? a.population : sortKey === "healthCount" ? a.healthCount : a[sortKey]);
+    const bVal = parseNumeric(sortKey === "population" ? b.population : sortKey === "healthCount" ? b.healthCount : b[sortKey]);
     if (aVal === null && bVal === null) return 0;
     if (aVal === null) return 1;
     if (bVal === null) return -1;
@@ -334,7 +327,6 @@ function ComparisonSummaryTable({ selections }: { selections: GeoSelection[] }) 
                 <SortableHead label="Population" sortKey="population" current={sortKey} dir={sortDir} onSort={handleSort} />
                 <SortableHead label="Uninsured" sortKey="uninsured" current={sortKey} dir={sortDir} onSort={handleSort} />
                 <SortableHead label="Health Facilities" sortKey="healthCount" current={sortKey} dir={sortDir} onSort={handleSort} />
-                <SortableHead label="SUD/BH" sortKey="sudCount" current={sortKey} dir={sortDir} onSort={handleSort} />
                 <SortableHead label="Food Insecurity" sortKey="foodInsec" current={sortKey} dir={sortDir} onSort={handleSort} />
               </TableRow>
             </TableHeader>
@@ -348,7 +340,6 @@ function ComparisonSummaryTable({ selections }: { selections: GeoSelection[] }) 
                   <TableCell className={`text-xs ${hl(r._origIdx, "population")}`}>{r.population > 0 ? r.population.toLocaleString() : "-"}</TableCell>
                   <TableCell className={`text-xs ${hl(r._origIdx, "uninsured")}`}>{r.uninsured}</TableCell>
                   <TableCell className={`text-xs ${hl(r._origIdx, "healthCount")}`}>{r.healthCount !== null ? r.healthCount : "-"}</TableCell>
-                  <TableCell className={`text-xs ${hl(r._origIdx, "sudCount")}`}>{r.sudCount !== null && r.sudCount > 0 ? r.sudCount : "-"}</TableCell>
                   <TableCell className={`text-xs ${hl(r._origIdx, "foodInsec")}`}>{r.foodInsec}</TableCell>
                 </TableRow>
               ))}

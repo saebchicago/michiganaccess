@@ -4,7 +4,7 @@ import "leaflet/dist/leaflet.css";
 import "leaflet.markercluster/dist/MarkerCluster.css";
 import "leaflet.markercluster/dist/MarkerCluster.Default.css";
 import "leaflet.markercluster";
-import { Facility } from "@/hooks/useFacilities";
+import { type Facility, hasPosition } from "@/hooks/useFacilities";
 import { useCounty } from "@/contexts/CountyContext";
 import { useNavigate } from "react-router-dom";
 import { countyToSlug, COUNTY_CENTERS } from "@/utils/countyUtils";
@@ -14,7 +14,6 @@ import UtilityOutageLayer from "./UtilityOutageLayer";
 import VehiclePositionLayer from "./VehiclePositionLayer";
 import SemcogSidewalkLayer from "./SemcogSidewalkLayer";
 import { useArcGISData, type ArcGISLayer } from "@/hooks/useArcGISData";
-import { matchesSystem } from "./NetworkFilter";
 import { useGTFSRealtime } from "@/hooks/useGTFSRealtime";
 import { useAirQuality } from "@/hooks/useAirQuality";
 
@@ -92,53 +91,40 @@ function createMarkerIcon(color: string, type: string, pulse = false) {
   });
 }
 
+const escapeHtml = (v: string) =>
+  v.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+
 function buildPopupContent(facility: Facility): string {
   const typeLabel =
     FACILITY_TYPE_LABELS[facility.facility_type] || facility.facility_type;
+  const place = [facility.address, facility.city].filter(Boolean).join(", ");
 
-  const choiceLabels: string[] = [];
+  // Both lines restate the source: HRSA health centers must offer a sliding
+  // fee scale and serve people regardless of ability to pay; CMS reports
+  // whether a hospital provides emergency services.
+  const notes: string[] = [];
   if (facility.facility_type === "fqhc")
-    choiceLabels.push(
-      '<div style="background:#2D5F3F;color:#fff;padding:3px 8px;border-radius:4px;font-size:10px;font-weight:600;margin-bottom:6px;">✅ No one turned away · Sliding scale fees</div>',
+    notes.push(
+      '<div style="background:#2D5F3F;color:#fff;padding:3px 8px;border-radius:4px;font-size:10px;font-weight:600;margin-bottom:6px;">Sliding-scale fees · Serves people regardless of ability to pay</div>',
     );
-  if (facility.services && facility.services.length >= 7)
-    choiceLabels.push(
-      '<div style="background:#0A4C95;color:#fff;padding:3px 8px;border-radius:4px;font-size:10px;font-weight:600;margin-bottom:6px;">🏥 Comprehensive care</div>',
+  if (facility.facility_type === "hospital" && facility.has_emergency)
+    notes.push(
+      '<div style="background:#0A4C95;color:#fff;padding:3px 8px;border-radius:4px;font-size:10px;font-weight:600;margin-bottom:6px;">Emergency services (CMS)</div>',
     );
-
-  const dc = facility.digital_capabilities as Record<string, boolean> | null;
-  const digitalFeatures: string[] = [];
-  if (dc?.online_scheduling) digitalFeatures.push("Schedule Online");
-  if (dc?.patient_portal) digitalFeatures.push("Patient Portal");
-  if (facility.telehealth_available) digitalFeatures.push("Telehealth");
 
   return `
-    <div style="min-width:260px;max-width:320px;font-family:system-ui,sans-serif;">
-      ${choiceLabels.join("")}
-      <div style="font-size:14px;font-weight:700;color:#003B5C;margin-bottom:2px;">${facility.name}</div>
-      ${facility.system_affiliation ? `<div style="font-size:11px;color:#64748b;margin-bottom:6px;">${facility.system_affiliation}</div>` : ""}
+    <div style="min-width:240px;max-width:320px;font-family:system-ui,sans-serif;">
+      ${notes.join("")}
+      <div style="font-size:14px;font-weight:700;color:#003B5C;margin-bottom:4px;">${escapeHtml(facility.name)}</div>
       <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px;">
-        <span style="background:${getTypeColor(facility.facility_type)};color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;">${typeLabel}</span>
+        <span style="background:${getTypeColor(facility.facility_type)};color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;">${escapeHtml(typeLabel)}</span>
       </div>
-      <div style="font-size:12px;color:#334155;margin-bottom:4px;">📍 ${facility.address}, ${facility.city}, MI ${facility.zip}</div>
-      ${facility.phone ? `<div style="font-size:12px;color:#334155;margin-bottom:4px;">📞 <a href="tel:${facility.phone}" style="color:#0A4C95;">${facility.phone}</a></div>` : ""}
-      ${digitalFeatures.length > 0 ? `<div style="margin:6px 0;display:flex;flex-wrap:wrap;gap:3px;">${digitalFeatures.map((f) => `<span style="background:#e0f7f7;color:#00A3A1;padding:1px 6px;border-radius:3px;font-size:10px;font-weight:500;">🖥️ ${f}</span>`).join("")}</div>` : ""}
-      ${
-        facility.services && facility.services.length > 0
-          ? `<div style="margin-top:4px;display:flex;flex-wrap:wrap;gap:3px;">${facility.services
-              .slice(0, 5)
-              .map(
-                (s) =>
-                  `<span style="background:#f1f5f9;color:#475569;padding:1px 6px;border-radius:3px;font-size:10px;">${s}</span>`,
-              )
-              .join(
-                "",
-              )}${facility.services.length > 5 ? `<span style="color:#64748b;font-size:10px;">+${facility.services.length - 5} more</span>` : ""}</div>`
-          : ""
-      }
-      ${facility.website ? `<div style="margin-top:8px;"><a href="${facility.website}" target="_blank" rel="noopener noreferrer" style="color:#0A4C95;font-size:12px;font-weight:600;text-decoration:none;">Visit Website →</a></div>` : ""}
-      <div style="margin-top:6px;padding-top:4px;font-size:9px;color:#94a3b8;">
-        ${facility.county ? `<a href="/county/${countyToSlug(facility.county)}" style="color:#0A4C95;">View ${facility.county} County →</a>` : ""}
+      ${place ? `<div style="font-size:12px;color:#334155;margin-bottom:4px;">${escapeHtml(place)}, MI ${escapeHtml(facility.zip ?? "")}</div>` : ""}
+      ${facility.phone ? `<div style="font-size:12px;color:#334155;margin-bottom:4px;"><a href="tel:${escapeHtml(facility.phone)}" style="color:#0A4C95;">${escapeHtml(facility.phone)}</a></div>` : ""}
+      <div style="margin-top:6px;padding-top:4px;font-size:10px;color:#64748b;">
+        ${facility.coordinate_source === "census_geocoder" ? "Pin placed from the street address (Census geocoder). " : ""}
+        <a href="${escapeHtml(facility.source_url)}" target="_blank" rel="noopener noreferrer" style="color:#0A4C95;">Source</a>
+        ${facility.county ? ` · <a href="/county/${countyToSlug(facility.county)}" style="color:#0A4C95;">View ${escapeHtml(facility.county)} County</a>` : ""}
       </div>
     </div>
   `;
@@ -148,7 +134,6 @@ interface HealthMapProps {
   facilities: Facility[];
   activeLayers: string[];
   activeOverlays?: string[];
-  selectedSystem?: string | null;
   onSearchLocation?: (lat: number, lon: number) => void;
 }
 
@@ -179,7 +164,6 @@ export default function HealthMap({
   facilities,
   activeLayers,
   activeOverlays = [],
-  selectedSystem = null,
 }: HealthMapProps) {
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
@@ -282,9 +266,8 @@ export default function HealthMap({
 
     facilities.forEach((f) => {
       if (!activeLayers.includes(f.facility_type)) return;
-      const isMatch =
-        !selectedSystem || matchesSystem(f.system_affiliation, selectedSystem);
-      const color = isMatch ? getTypeColor(f.facility_type) : "#d1d5db";
+      if (!hasPosition(f)) return;
+      const color = getTypeColor(f.facility_type);
       const icon = createMarkerIcon(color, f.facility_type);
       const typeLabel =
         FACILITY_TYPE_LABELS[f.facility_type] || f.facility_type;
@@ -293,7 +276,6 @@ export default function HealthMap({
         .join(", ");
       const marker = L.marker([f.latitude, f.longitude], {
         icon,
-        opacity: isMatch ? 1 : 0.4,
         alt: accessibleName,
         title: accessibleName,
         keyboard: true,
@@ -310,7 +292,7 @@ export default function HealthMap({
     } catch {
       // Map destroyed during layer add
     }
-  }, [facilities, activeLayers, selectedSystem]);
+  }, [facilities, activeLayers]);
 
   // Sector overlay layers
   useEffect(() => {

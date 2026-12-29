@@ -17,7 +17,6 @@ import {
   Building2,
   Stethoscope,
   MapPin,
-  Activity,
   Users,
 } from "lucide-react";
 import PillarInsightCard from "./PillarInsightCard";
@@ -60,22 +59,12 @@ function useCountyFacilityDensity(countyName: string | undefined) {
     if (!facilities || !geo || !profile) return null;
 
     const hospitals = facilities.filter((f) => f.facility_type === "hospital");
-    const clinics = facilities.filter((f) =>
-      ["clinic", "fqhc", "urgent_care", "community_health_center"].includes(
-        f.facility_type,
-      ),
-    );
-    const sud = facilities.filter(
-      (f) =>
-        f.specialties?.some((s) => s.toLowerCase().includes("substance")) ||
-        f.facility_type === "behavioral_health",
-    );
+    const clinics = facilities.filter((f) => f.facility_type === "fqhc");
 
     return {
       totalFacilities: facilities.length,
       hospitals: hospitals.length,
       clinics: clinics.length,
-      sudFacilities: sud.length,
       population: profile.population,
       facilitiesPerCapita: ratePer(facilities.length, profile.population),
       hospitalsPerCapita: ratePer(hospitals.length, profile.population),
@@ -97,9 +86,6 @@ const FACILITY_TYPE_OPTIONS = [
   { value: "all", label: "All Types" },
   { value: "hospital", label: "Hospital" },
   { value: "fqhc", label: "Community Health Center (FQHC)" },
-  { value: "urgent_care", label: "Urgent Care" },
-  { value: "behavioral_health", label: "Behavioral Health" },
-  { value: "specialty", label: "Specialty" },
 ] as const;
 
 export default function HealthAccessCards({
@@ -168,14 +154,10 @@ export default function HealthAccessCards({
             ))}
           </SelectContent>
         </Select>
-        {/* This count comes from the live facilities table, while the card
-            below headlines the static CMS/HRSA extract. The two are counted
-            differently, so each says which source it is reporting instead of
-            showing two bare numbers that appear to contradict. */}
         {facilityTypeFilter !== "all" && filteredCount !== null && (
           <span className="text-xs text-muted-foreground tabular-nums">
             {filteredCount} {filteredCount === 1 ? "facility" : "facilities"} in
-            our directory
+            the CMS and HRSA lists
           </span>
         )}
 
@@ -250,24 +232,6 @@ export default function HealthAccessCards({
           description="Population-to-primary care physician ratio. Lower ratios indicate better provider access (more doctors per patient)."
         />
 
-        {/* SUD/Behavioral Health */}
-        <PillarInsightCard
-          title="SUD & Behavioral Health"
-          pattern="count-summary"
-          geography={geo}
-          value={primary?.sudFacilities ?? null}
-          unit="facilities"
-          icon={Activity}
-          source="Community resources database"
-          status={primary ? "live" : "empty"}
-          description={
-            primary
-              ? primary.sudFacilities > 0
-                ? `${primary.sudFacilities} substance use disorder and behavioral health facilities in ${countyName} County.`
-                : `No dedicated SUD facilities found in ${countyName} County database.`
-              : undefined
-          }
-        />
 
         {/* Food Insecurity */}
         <PillarInsightCard
@@ -294,7 +258,7 @@ export default function HealthAccessCards({
             compareLabel={`${compareCounty} County`}
             unit="facilities per 10,000"
             icon={Building2}
-            source="Access Michigan database"
+            source={VERIFIED_FACILITY_SOURCE_LABEL}
             status={primary && compare ? "live" : "empty"}
             description={
               primary && compare

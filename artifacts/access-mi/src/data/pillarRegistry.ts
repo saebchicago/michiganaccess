@@ -50,25 +50,17 @@ export interface PillarDataset {
 export const HEALTH_DATASETS: PillarDataset[] = [
   {
     id: "health-facilities",
-    name: "Health Facilities (Hospitals, Clinics, FQHCs)",
+    name: "Health Facilities (Hospitals and Community Health Centers)",
     pillar: "health",
     geographyLevel: "county",
-    keyMetrics: [
-      "facility_type",
-      "county",
-      "latitude",
-      "longitude",
-      "specialties",
-      "walk_in",
-      "telehealth_available",
-    ],
-    sourceUrl: "https://data.michigan.gov",
-    refreshCadence: "Quarterly",
-    ingestionMethod: "supabase-table",
-    ingestionTarget: "facilities",
+    keyMetrics: ["facility_type", "county", "address", "phone", "has_emergency"],
+    sourceUrl: "https://data.cms.gov/provider-data/dataset/xubh-q36u",
+    refreshCadence: "Weekly",
+    ingestionMethod: "csv-download",
+    ingestionTarget: "verifiedHealthFacilities.json",
     status: "live",
     description:
-      "Licensed health facilities across Michigan including hospitals, clinics, FQHCs, and specialty centers. Sourced from state licensing data.",
+      "CMS-certified hospitals (CMS Hospital General Information) and active HRSA health center service sites in Michigan. Hospital map positions come from the U.S. Census geocoder.",
   },
   {
     id: "health-community-resources",

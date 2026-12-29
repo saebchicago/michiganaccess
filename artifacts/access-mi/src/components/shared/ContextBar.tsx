@@ -18,7 +18,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { supabase } from "@/integrations/supabase/client";
+import countyFacilityReference from "@/data/countyFacilityReference.json";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Badge } from "@/components/ui/badge";
 import { OPEN_MENU_EVENT } from "@/lib/menuEvents";
@@ -30,6 +30,15 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+
+// Date the CMS and HRSA facility extract was fetched (small reference file,
+// so the shared layout does not pull in the full facility list).
+const lastUpdated: string | null = (() => {
+  const d = new Date(countyFacilityReference.provenance.fetched_at);
+  return Number.isFinite(d.getTime())
+    ? d.toLocaleDateString("en-US", { month: "short", year: "numeric" })
+    : null;
+})();
 import { Slider } from "@/components/ui/slider";
 
 const AUDIENCE_LABELS: Record<string, string> = {
@@ -215,7 +224,6 @@ export default function ContextBar() {
     eligibility,
     clearEligibility,
   } = useCounty();
-  const [lastUpdated, setLastUpdated] = useState<string | null>(null);
   const [mobileExpanded, setMobileExpanded] = useState(false);
   const isMobile = useIsMobile();
   // Persona, income (FPL), and the "What's this?" explainer are analyst-facing
@@ -223,32 +231,6 @@ export default function ContextBar() {
   // when Data & Nerd (Analyst) mode is on.
   const { nerdMode } = useNerdMode();
 
-  useEffect(() => {
-    (async () => {
-      try {
-        const { data } = await supabase
-          .from("facilities")
-          .select("updated_at")
-          .order("updated_at", { ascending: false })
-          .limit(1)
-          .single();
-        const row = data as { updated_at?: string } | null;
-        if (row?.updated_at) {
-          const dbDate = new Date(row.updated_at);
-          if (Number.isFinite(dbDate.getTime())) {
-            setLastUpdated(
-              dbDate.toLocaleDateString("en-US", {
-                month: "short",
-                year: "numeric",
-              }),
-            );
-          }
-        }
-      } catch {
-        // Omit freshness when the source cannot provide a date.
-      }
-    })();
-  }, []);
 
   const handleClear = () => {
     setCounty(null);

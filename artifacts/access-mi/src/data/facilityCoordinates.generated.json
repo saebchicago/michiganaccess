@@ -1,0 +1,722 @@
+{
+  "provenance": {
+    "source_name": "U.S. Census Bureau Geocoder, batch address endpoint",
+    "source_url": "https://geocoding.geo.census.gov/geocoder/locations/addressbatch",
+    "benchmark": "Public_AR_Current",
+    "value_label": "MODELED",
+    "method": "Street address from CMS Hospital General Information, matched to Census address ranges. Positions are interpolated along the street segment.",
+    "fetched_at": "2026-12-29T15:48:18.287Z",
+    "addresses_sent": 150,
+    "matched": 139,
+    "unmatched_ids": [
+      "CMS:230002",
+      "CMS:230031",
+      "CMS:230047",
+      "CMS:230095",
+      "CMS:230110",
+      "CMS:230197",
+      "CMS:230222",
+      "CMS:230227",
+      "CMS:230244",
+      "CMS:231322",
+      "CMS:234052"
+    ]
+  },
+  "coordinates": {
+    "CMS:230003": {
+      "lat": 42.819561,
+      "lng": -85.988123,
+      "match": "exact"
+    },
+    "CMS:230005": {
+      "lat": 41.965152,
+      "lng": -84.004518,
+      "match": "exact"
+    },
+    "CMS:230015": {
+      "lat": 41.935134,
+      "lng": -85.647386,
+      "match": "exact"
+    },
+    "CMS:230017": {
+      "lat": 42.286152,
+      "lng": -85.581267,
+      "match": "exact"
+    },
+    "CMS:230019": {
+      "lat": 42.459159,
+      "lng": -83.204986,
+      "match": "exact"
+    },
+    "CMS:230020": {
+      "lat": 42.291905,
+      "lng": -83.212055,
+      "match": "exact"
+    },
+    "CMS:230021": {
+      "lat": 42.090415,
+      "lng": -86.478469,
+      "match": "exact"
+    },
+    "CMS:230022": {
+      "lat": 41.938913,
+      "lng": -84.990567,
+      "match": "exact"
+    },
+    "CMS:230024": {
+      "lat": 42.420013,
+      "lng": -83.18197,
+      "match": "exact"
+    },
+    "CMS:230029": {
+      "lat": 42.614178,
+      "lng": -83.274489,
+      "match": "exact"
+    },
+    "CMS:230030": {
+      "lat": 43.391508,
+      "lng": -84.66422,
+      "match": "exact"
+    },
+    "CMS:230035": {
+      "lat": 43.175118,
+      "lng": -85.268802,
+      "match": "exact"
+    },
+    "CMS:230036": {
+      "lat": 45.075619,
+      "lng": -83.449215,
+      "match": "exact"
+    },
+    "CMS:230037": {
+      "lat": 41.912033,
+      "lng": -84.631774,
+      "match": "exact"
+    },
+    "CMS:230038": {
+      "lat": 42.970452,
+      "lng": -85.666461,
+      "match": "exact"
+    },
+    "CMS:230041": {
+      "lat": 43.58937,
+      "lng": -83.870393,
+      "match": "exact"
+    },
+    "CMS:230046": {
+      "lat": 42.281399,
+      "lng": -83.726782,
+      "match": "exact"
+    },
+    "CMS:230053": {
+      "lat": 42.366928,
+      "lng": -83.082687,
+      "match": "exact"
+    },
+    "CMS:230054": {
+      "lat": 46.54305,
+      "lng": -87.410522,
+      "match": "exact"
+    },
+    "CMS:230058": {
+      "lat": 44.668837,
+      "lng": -84.707811,
+      "match": "exact"
+    },
+    "CMS:230059": {
+      "lat": 42.959442,
+      "lng": -85.664037,
+      "match": "exact"
+    },
+    "CMS:23005F": {
+      "lat": 45.811494,
+      "lng": -88.063436,
+      "match": "exact"
+    },
+    "CMS:230066": {
+      "lat": 43.205053,
+      "lng": -86.208531,
+      "match": "non_exact"
+    },
+    "CMS:230069": {
+      "lat": 42.615028,
+      "lng": -83.939319,
+      "match": "exact"
+    },
+    "CMS:230070": {
+      "lat": 43.428102,
+      "lng": -83.955624,
+      "match": "non_exact"
+    },
+    "CMS:230071": {
+      "lat": 42.464493,
+      "lng": -83.260448,
+      "match": "non_exact"
+    },
+    "CMS:230072": {
+      "lat": 42.774048,
+      "lng": -86.113252,
+      "match": "exact"
+    },
+    "CMS:230075": {
+      "lat": 42.330261,
+      "lng": -85.1803,
+      "match": "exact"
+    },
+    "CMS:230077": {
+      "lat": 43.426087,
+      "lng": -83.941815,
+      "match": "exact"
+    },
+    "CMS:230078": {
+      "lat": 42.185982,
+      "lng": -86.247616,
+      "match": "exact"
+    },
+    "CMS:230080": {
+      "lat": 43.59862,
+      "lng": -84.760591,
+      "match": "exact"
+    },
+    "CMS:230081": {
+      "lat": 44.24614,
+      "lng": -85.390432,
+      "match": "exact"
+    },
+    "CMS:230085": {
+      "lat": 42.390883,
+      "lng": -86.263995,
+      "match": "non_exact"
+    },
+    "CMS:230089": {
+      "lat": 42.384263,
+      "lng": -82.915347,
+      "match": "exact"
+    },
+    "CMS:230092": {
+      "lat": 42.250653,
+      "lng": -84.393662,
+      "match": "exact"
+    },
+    "CMS:230093": {
+      "lat": 43.693182,
+      "lng": -85.475687,
+      "match": "exact"
+    },
+    "CMS:230097": {
+      "lat": 44.761581,
+      "lng": -85.641459,
+      "match": "exact"
+    },
+    "CMS:230099": {
+      "lat": 41.925211,
+      "lng": -83.388948,
+      "match": "exact"
+    },
+    "CMS:230100": {
+      "lat": 44.275274,
+      "lng": -83.51136,
+      "match": "non_exact"
+    },
+    "CMS:230104": {
+      "lat": 42.350798,
+      "lng": -83.057486,
+      "match": "exact"
+    },
+    "CMS:230105": {
+      "lat": 45.373925,
+      "lng": -84.96919,
+      "match": "exact"
+    },
+    "CMS:230108": {
+      "lat": 47.141316,
+      "lng": -88.585153,
+      "match": "exact"
+    },
+    "CMS:230117": {
+      "lat": 42.305608,
+      "lng": -85.5598,
+      "match": "exact"
+    },
+    "CMS:23011F": {
+      "lat": 42.287581,
+      "lng": -83.714698,
+      "match": "exact"
+    },
+    "CMS:230121": {
+      "lat": 43.005092,
+      "lng": -84.180346,
+      "match": "exact"
+    },
+    "CMS:23012F": {
+      "lat": 42.342583,
+      "lng": -85.297838,
+      "match": "exact"
+    },
+    "CMS:230130": {
+      "lat": 42.5177,
+      "lng": -83.191114,
+      "match": "exact"
+    },
+    "CMS:230132": {
+      "lat": 43.021341,
+      "lng": -83.704415,
+      "match": "exact"
+    },
+    "CMS:230133": {
+      "lat": 45.034967,
+      "lng": -84.67398,
+      "match": "exact"
+    },
+    "CMS:230141": {
+      "lat": 43.014587,
+      "lng": -83.733436,
+      "match": "exact"
+    },
+    "CMS:230142": {
+      "lat": 42.274223,
+      "lng": -83.365471,
+      "match": "non_exact"
+    },
+    "CMS:230144": {
+      "lat": 42.238334,
+      "lng": -83.601845,
+      "match": "exact"
+    },
+    "CMS:230146": {
+      "lat": 42.210419,
+      "lng": -83.148891,
+      "match": "exact"
+    },
+    "CMS:230151": {
+      "lat": 42.443754,
+      "lng": -83.324853,
+      "match": "exact"
+    },
+    "CMS:230156": {
+      "lat": 42.259927,
+      "lng": -83.654058,
+      "match": "non_exact"
+    },
+    "CMS:230165": {
+      "lat": 42.419027,
+      "lng": -82.914929,
+      "match": "exact"
+    },
+    "CMS:230167": {
+      "lat": 42.702026,
+      "lng": -84.498885,
+      "match": "exact"
+    },
+    "CMS:230174": {
+      "lat": 43.050717,
+      "lng": -86.227996,
+      "match": "exact"
+    },
+    "CMS:230176": {
+      "lat": 42.116242,
+      "lng": -83.211514,
+      "match": "exact"
+    },
+    "CMS:230180": {
+      "lat": 43.820635,
+      "lng": -84.768452,
+      "match": "exact"
+    },
+    "CMS:230193": {
+      "lat": 43.062094,
+      "lng": -83.319375,
+      "match": "exact"
+    },
+    "CMS:230195": {
+      "lat": 42.507118,
+      "lng": -83.00342,
+      "match": "exact"
+    },
+    "CMS:230207": {
+      "lat": 42.638507,
+      "lng": -83.291047,
+      "match": "exact"
+    },
+    "CMS:230208": {
+      "lat": 43.17593,
+      "lng": -84.842623,
+      "match": "exact"
+    },
+    "CMS:230216": {
+      "lat": 42.986742,
+      "lng": -82.427949,
+      "match": "non_exact"
+    },
+    "CMS:230217": {
+      "lat": 42.273081,
+      "lng": -84.957689,
+      "match": "non_exact"
+    },
+    "CMS:230230": {
+      "lat": 42.73365,
+      "lng": -84.535439,
+      "match": "exact"
+    },
+    "CMS:230236": {
+      "lat": 42.857261,
+      "lng": -85.722943,
+      "match": "exact"
+    },
+    "CMS:230239": {
+      "lat": 46.498272,
+      "lng": -84.349451,
+      "match": "non_exact"
+    },
+    "CMS:230241": {
+      "lat": 42.785754,
+      "lng": -82.478073,
+      "match": "exact"
+    },
+    "CMS:230254": {
+      "lat": 42.681718,
+      "lng": -83.148367,
+      "match": "exact"
+    },
+    "CMS:230259": {
+      "lat": 42.310066,
+      "lng": -84.020882,
+      "match": "exact"
+    },
+    "CMS:230264": {
+      "lat": 42.450754,
+      "lng": -83.083475,
+      "match": "exact"
+    },
+    "CMS:230269": {
+      "lat": 42.621034,
+      "lng": -83.091391,
+      "match": "exact"
+    },
+    "CMS:230270": {
+      "lat": 42.233277,
+      "lng": -83.269733,
+      "match": "exact"
+    },
+    "CMS:230273": {
+      "lat": 42.353967,
+      "lng": -83.053516,
+      "match": "non_exact"
+    },
+    "CMS:230275": {
+      "lat": 43.456747,
+      "lng": -84.051993,
+      "match": "exact"
+    },
+    "CMS:230277": {
+      "lat": 42.590775,
+      "lng": -83.497276,
+      "match": "exact"
+    },
+    "CMS:230279": {
+      "lat": 42.517635,
+      "lng": -83.696128,
+      "match": "exact"
+    },
+    "CMS:230297": {
+      "lat": 42.351518,
+      "lng": -83.057955,
+      "match": "non_exact"
+    },
+    "CMS:230301": {
+      "lat": 42.457439,
+      "lng": -83.202749,
+      "match": "exact"
+    },
+    "CMS:230302": {
+      "lat": 42.541512,
+      "lng": -83.408145,
+      "match": "exact"
+    },
+    "CMS:230303": {
+      "lat": 44.272206,
+      "lng": -86.27391,
+      "match": "exact"
+    },
+    "CMS:23037F": {
+      "lat": 42.355154,
+      "lng": -83.060329,
+      "match": "non_exact"
+    },
+    "CMS:230779": {
+      "lat": 41.794271,
+      "lng": -85.408574,
+      "match": "exact"
+    },
+    "CMS:231300": {
+      "lat": 44.637289,
+      "lng": -86.2444,
+      "match": "exact"
+    },
+    "CMS:231301": {
+      "lat": 44.737871,
+      "lng": -85.179903,
+      "match": "non_exact"
+    },
+    "CMS:231303": {
+      "lat": 45.941218,
+      "lng": -86.281364,
+      "match": "non_exact"
+    },
+    "CMS:231304": {
+      "lat": 46.352809,
+      "lng": -85.515743,
+      "match": "exact"
+    },
+    "CMS:231305": {
+      "lat": 43.982749,
+      "lng": -83.96725,
+      "match": "exact"
+    },
+    "CMS:231306": {
+      "lat": 45.891072,
+      "lng": -84.727561,
+      "match": "exact"
+    },
+    "CMS:231307": {
+      "lat": 46.732729,
+      "lng": -88.427934,
+      "match": "exact"
+    },
+    "CMS:231308": {
+      "lat": 46.424444,
+      "lng": -86.624172,
+      "match": "exact"
+    },
+    "CMS:231310": {
+      "lat": 43.834112,
+      "lng": -83.279434,
+      "match": "exact"
+    },
+    "CMS:231311": {
+      "lat": 43.527858,
+      "lng": -82.733863,
+      "match": "exact"
+    },
+    "CMS:231312": {
+      "lat": 43.2155,
+      "lng": -85.073604,
+      "match": "exact"
+    },
+    "CMS:231313": {
+      "lat": 43.842654,
+      "lng": -82.652501,
+      "match": "exact"
+    },
+    "CMS:231314": {
+      "lat": 43.42342,
+      "lng": -82.832855,
+      "match": "non_exact"
+    },
+    "CMS:231315": {
+      "lat": 41.982307,
+      "lng": -86.1147,
+      "match": "exact"
+    },
+    "CMS:231316": {
+      "lat": 43.604449,
+      "lng": -83.181306,
+      "match": "exact"
+    },
+    "CMS:231318": {
+      "lat": 46.104317,
+      "lng": -88.618314,
+      "match": "exact"
+    },
+    "CMS:231319": {
+      "lat": 47.239053,
+      "lng": -88.44299,
+      "match": "non_exact"
+    },
+    "CMS:231320": {
+      "lat": 43.60782,
+      "lng": -86.364601,
+      "match": "exact"
+    },
+    "CMS:231321": {
+      "lat": 46.502152,
+      "lng": -87.682873,
+      "match": "non_exact"
+    },
+    "CMS:231323": {
+      "lat": 43.878542,
+      "lng": -85.522866,
+      "match": "non_exact"
+    },
+    "CMS:231324": {
+      "lat": 42.49642,
+      "lng": -84.657457,
+      "match": "exact"
+    },
+    "CMS:231325": {
+      "lat": 43.976591,
+      "lng": -84.495332,
+      "match": "exact"
+    },
+    "CMS:231326": {
+      "lat": 42.993093,
+      "lng": -84.555745,
+      "match": "non_exact"
+    },
+    "CMS:231327": {
+      "lat": 42.565025,
+      "lng": -84.832882,
+      "match": "exact"
+    },
+    "CMS:231328": {
+      "lat": 42.518379,
+      "lng": -85.857735,
+      "match": "exact"
+    },
+    "CMS:231329": {
+      "lat": 43.493204,
+      "lng": -83.407189,
+      "match": "exact"
+    },
+    "CMS:231330": {
+      "lat": 43.332861,
+      "lng": -83.080349,
+      "match": "exact"
+    },
+    "CMS:231331": {
+      "lat": 42.935899,
+      "lng": -85.074693,
+      "match": "exact"
+    },
+    "CMS:231332": {
+      "lat": 42.220968,
+      "lng": -85.897933,
+      "match": "exact"
+    },
+    "CMS:231333": {
+      "lat": 46.481898,
+      "lng": -90.105662,
+      "match": "exact"
+    },
+    "CMS:231337": {
+      "lat": 45.745692,
+      "lng": -87.100898,
+      "match": "exact"
+    },
+    "CMS:231338": {
+      "lat": 43.465157,
+      "lng": -85.950653,
+      "match": "non_exact"
+    },
+    "CMS:231339": {
+      "lat": 42.644324,
+      "lng": -85.301974,
+      "match": "exact"
+    },
+    "CMS:231340": {
+      "lat": 43.80244,
+      "lng": -83.032819,
+      "match": "exact"
+    },
+    "CMS:231342": {
+      "lat": 45.808377,
+      "lng": -88.046093,
+      "match": "exact"
+    },
+    "CMS:233300": {
+      "lat": 42.351815,
+      "lng": -83.053843,
+      "match": "exact"
+    },
+    "CMS:234006": {
+      "lat": 42.840671,
+      "lng": -85.656305,
+      "match": "exact"
+    },
+    "CMS:234011": {
+      "lat": 42.446004,
+      "lng": -83.161319,
+      "match": "exact"
+    },
+    "CMS:234021": {
+      "lat": 42.676042,
+      "lng": -82.756746,
+      "match": "exact"
+    },
+    "CMS:234023": {
+      "lat": 42.660557,
+      "lng": -83.249581,
+      "match": "exact"
+    },
+    "CMS:234025": {
+      "lat": 43.452153,
+      "lng": -83.441911,
+      "match": "exact"
+    },
+    "CMS:234026": {
+      "lat": 42.279162,
+      "lng": -85.601596,
+      "match": "exact"
+    },
+    "CMS:234030": {
+      "lat": 42.943172,
+      "lng": -85.557522,
+      "match": "non_exact"
+    },
+    "CMS:234035": {
+      "lat": 42.296392,
+      "lng": -83.346945,
+      "match": "exact"
+    },
+    "CMS:234038": {
+      "lat": 42.443777,
+      "lng": -82.971876,
+      "match": "exact"
+    },
+    "CMS:234040": {
+      "lat": 42.391257,
+      "lng": -82.980564,
+      "match": "non_exact"
+    },
+    "CMS:234041": {
+      "lat": 42.170576,
+      "lng": -83.697644,
+      "match": "exact"
+    },
+    "CMS:234042": {
+      "lat": 42.505639,
+      "lng": -83.067063,
+      "match": "non_exact"
+    },
+    "CMS:234043": {
+      "lat": 42.986843,
+      "lng": -84.559005,
+      "match": "exact"
+    },
+    "CMS:234044": {
+      "lat": 42.771306,
+      "lng": -84.503014,
+      "match": "exact"
+    },
+    "CMS:234045": {
+      "lat": 42.296799,
+      "lng": -83.210964,
+      "match": "exact"
+    },
+    "CMS:234046": {
+      "lat": 42.252938,
+      "lng": -85.189641,
+      "match": "exact"
+    },
+    "CMS:234047": {
+      "lat": 42.23292,
+      "lng": -85.677326,
+      "match": "exact"
+    },
+    "CMS:234048": {
+      "lat": 42.635651,
+      "lng": -83.309678,
+      "match": "exact"
+    }
+  }
+}

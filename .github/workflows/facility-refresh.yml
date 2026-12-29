@@ -37,6 +37,8 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Fetch latest facility data
         run: node artifacts/access-mi/scripts/build-facility-dataset.mjs
+      - name: Geocode hospitals without coordinates (Census geocoder)
+        run: node artifacts/access-mi/scripts/build-facility-coordinates.mjs
       - name: Refresh Census PEP population (owner-dispatch only)
         if: inputs.run_population_refresh == true
         run: node artifacts/access-mi/scripts/refresh-county-population.mjs --apply
@@ -51,6 +53,7 @@ jobs:
           if git diff --quiet \
             artifacts/access-mi/src/data/verifiedHealthFacilities.json \
             artifacts/access-mi/src/data/countyFacilityReference.json \
+            artifacts/access-mi/src/data/facilityCoordinates.generated.json \
             artifacts/access-mi/src/data/trendSeries.json; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
             echo "No facility drift - skipping PR."
@@ -103,6 +106,7 @@ jobs:
           git add \
             artifacts/access-mi/src/data/verifiedHealthFacilities.json \
             artifacts/access-mi/src/data/countyFacilityReference.json \
+            artifacts/access-mi/src/data/facilityCoordinates.generated.json \
             artifacts/access-mi/src/data/trendSeries.json
           git commit -m "data: facility dataset refresh $(date -u +%Y-%m-%d)"
           git push --force origin "$BRANCH"

@@ -49,25 +49,14 @@ export default function MarketIntelligence({ region, facilities }: Props) {
       .map((c) => {
         const gap = computeAccessGap(c);
         const countyFacilities = facilities.filter((f) => f.county === c);
-        const pcpCount = countyFacilities.filter(
-          (f) => f.facility_type === "fqhc" || f.facility_type === "hospital" || f.specialties?.some((s) => s.toLowerCase().includes("primary"))
-        ).length;
+        // HRSA health center sites: the primary care safety net.
+        const pcpCount = countyFacilities.filter((f) => f.facility_type === "fqhc").length;
         return { ...gap, facilityCount: countyFacilities.length, pcpCount };
       })
       .sort((a, b) => b.sviScore - a.sviScore);
   }, [region, facilities]);
 
-  const systemDensity = useMemo(() => {
-    const counts: Record<string, number> = {};
-    facilities.forEach((f) => {
-      if (f.system_affiliation) {
-        counts[f.system_affiliation] = (counts[f.system_affiliation] || 0) + 1;
-      }
-    });
-    return Object.entries(counts)
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 6);
-  }, [facilities]);
+  const healthCenterSites = facilities.filter((f) => f.facility_type === "fqhc").length;
 
   const highNeedCounties = gaps.filter((g) => g.sviScore >= 3);
   const totalFacilities = facilities.length;
@@ -110,10 +99,10 @@ export default function MarketIntelligence({ region, facilities }: Props) {
           <Card>
             <CardContent className="py-4 space-y-1">
               <p className="text-xs text-muted-foreground flex items-center gap-1">
-                <Building2 className="h-3 w-3" /> System Networks
+                <Building2 className="h-3 w-3" /> Health Center Sites
               </p>
-              <p className="text-2xl font-bold text-foreground">{systemDensity.length}</p>
-              <p className="text-[10px] text-muted-foreground">Active health systems in region</p>
+              <p className="text-2xl font-bold text-foreground">{healthCenterSites}</p>
+              <p className="text-[10px] text-muted-foreground">Active HRSA sites in region</p>
             </CardContent>
           </Card>
         </motion.div>
@@ -129,7 +118,7 @@ export default function MarketIntelligence({ region, facilities }: Props) {
                   <th className="py-3 text-left font-medium text-muted-foreground text-xs">County</th>
                   <th className="py-3 text-center font-medium text-muted-foreground text-xs">Population</th>
                   <th className="py-3 text-center font-medium text-muted-foreground text-xs">Facilities</th>
-                  <th className="py-3 text-center font-medium text-muted-foreground text-xs">Primary Care Sites</th>
+                  <th className="py-3 text-center font-medium text-muted-foreground text-xs">Health Center Sites</th>
                   <th className="py-3 text-center font-medium text-muted-foreground text-xs">Vulnerability</th>
                 </tr>
               </thead>
@@ -159,19 +148,6 @@ export default function MarketIntelligence({ region, facilities }: Props) {
         </CardContent>
       </Card>
 
-      {/* System Density */}
-      {systemDensity.length > 0 && (
-        <div>
-          <h3 className="mb-3 text-sm font-semibold text-foreground">Regional System Presence</h3>
-          <div className="flex flex-wrap gap-2">
-            {systemDensity.map(([system, count]) => (
-              <Badge key={system} variant="outline" className="text-xs py-1 px-3">
-                {system} · {count} site{count > 1 ? "s" : ""}
-              </Badge>
-            ))}
-          </div>
-        </div>
-      )}
 
       <div className="flex items-center justify-between flex-wrap gap-2">
         <p className="text-[9px] text-muted-foreground">
@@ -179,7 +155,7 @@ export default function MarketIntelligence({ region, facilities }: Props) {
         </p>
         <div className="flex gap-2">
           <ShareButton title={`Market Brief: ${region.name}`} description={`Ambulatory gap analysis for ${region.name} - ${totalFacilities} facilities across ${region.counties.length} counties.`} />
-          <Button size="sm" variant="outline" className="text-xs gap-1.5" onClick={() => downloadMarketBrief(region, gaps, systemDensity, totalFacilities, highNeedCounties.length)}>
+          <Button size="sm" variant="outline" className="text-xs gap-1.5" onClick={() => downloadMarketBrief(region, gaps, healthCenterSites, totalFacilities, highNeedCounties.length)}>
             <FileDown className="h-3.5 w-3.5" />
             Download Market Brief
           </Button>
@@ -192,7 +168,7 @@ export default function MarketIntelligence({ region, facilities }: Props) {
 function downloadMarketBrief(
   region: MichiganRegion,
   gaps: { county: string; sviScore: number; population: number; facilityCount: number; pcpCount: number }[],
-  systemDensity: [string, number][],
+  healthCenterSites: number,
   totalFacilities: number,
   highNeedCount: number
 ) {
@@ -200,7 +176,6 @@ function downloadMarketBrief(
   const rows = (gaps as any[])
     .map((g) => `<tr><td>${g.county}</td><td style="text-align:center">${g.population.toLocaleString()}</td><td style="text-align:center">${g.facilityCount}</td><td style="text-align:center">${g.pcpCount}</td><td style="text-align:center;font-weight:600;color:${g.sviScore >= 4 ? "#dc2626" : g.sviScore >= 3 ? "#ea580c" : "#16a34a"}">${g.sviScore >= 4 ? "Critical" : g.sviScore >= 3 ? "High" : g.sviScore >= 1 ? "Moderate" : "Low"}</td></tr>`)
     .join("");
-  const systemList = systemDensity.map(([s, c]) => `${s} (${c} site${c > 1 ? "s" : ""})`).join(" · ");
 
   const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Market Brief – ${region.name}</title>
 <style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:system-ui,-apple-system,sans-serif;color:#1a1a1a;padding:40px 48px;max-width:900px;margin:auto}
@@ -216,11 +191,10 @@ th{font-size:10px;color:#6b7280;font-weight:500;text-transform:uppercase}.system
 <div class="grid">
 <div class="card"><p class="label">Total Facilities</p><p class="value">${totalFacilities}</p><p class="sub">Across ${region.counties.length} counties</p></div>
 <div class="card"><p class="label">High-Need Counties</p><p class="value">${highNeedCount}</p><p class="sub">SVI proxy ≥ 3</p></div>
-<div class="card"><p class="label">System Networks</p><p class="value">${systemDensity.length}</p><p class="sub">Active in region</p></div></div>
+<div class="card"><p class="label">Health Center Sites</p><p class="value">${healthCenterSites}</p><p class="sub">Active HRSA sites</p></div></div>
 <h2>County Access Gap Analysis</h2>
-<table><thead><tr><th>County</th><th style="text-align:center">Population</th><th style="text-align:center">Facilities</th><th style="text-align:center">PCP Sites</th><th style="text-align:center">Vulnerability</th></tr></thead><tbody>${rows}</tbody></table>
-${systemDensity.length > 0 ? `<h2>Regional System Presence</h2><p class="systems">${systemList}</p>` : ""}
-<p class="footer">Vulnerability scores derived from uninsured rate, food insecurity, and primary care ratios. Not a clinical SVI - for planning purposes only. Source: Michigan Access (accessmi.org)</p>
+<table><thead><tr><th>County</th><th style="text-align:center">Population</th><th style="text-align:center">Facilities</th><th style="text-align:center">Health Center Sites</th><th style="text-align:center">Vulnerability</th></tr></thead><tbody>${rows}</tbody></table>
+<p class="footer">Vulnerability scores derived from uninsured rate, food insecurity, and primary care ratios. Not a clinical SVI - for planning purposes only. Facilities: CMS Hospital General Information and HRSA Health Center Service Delivery Sites. Source: Access Michigan (accessmi.org)</p>
 </body></html>`;
 
   const blob = new Blob([html], { type: "text/html" });
