@@ -411,10 +411,7 @@
     "serviceFactor": "Servicios ofrecidos",
     "userControl": "Control del Usuario",
     "userControlDesc": "Puede ordenar los proveedores por nombre y filtrar por tipo de proveedor, género y tipo de atención. Para la calidad hospitalaria, el sitio enlaza a Medicare Care Compare y a la consulta de Leapfrog.",
-    "choiceArchTitle": "Cómo se fijan los valores por defecto",
-    "communityBenefitTitle": "Beneficio comunitario y equidad en salud",
     "dataSourcesTitle": "Fuentes de Datos",
-    "technologyTitle": "Cómo está construido",
     "limitationsTitle": "Limitaciones y Descargos de Responsabilidad",
     "portfolioTitle": "Replicar esto",
     "portfolioDesc": "{{sourceCount}} fuentes de datos públicas. Nada aquí depende de datos privados o con licencia, así que otro estado podría reconstruirlo."

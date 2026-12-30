@@ -3,10 +3,8 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { usePageMeta } from "@/hooks/usePageMeta";
 
-import UpdateLog from "@/components/shared/UpdateLog";
 import Layout from "@/components/layout/Layout";
 import Breadcrumbs from "@/components/layout/Breadcrumbs";
-import HealthEquitySection from "@/components/home/HealthEquitySection";
 import CapabilityStrip from "@/components/home/CapabilityStrip";
 import MichiganPulse from "@/components/home/MichiganPulse";
 import ExploreQuestionsPanel from "@/components/home/ExploreQuestionsPanel";
@@ -18,20 +16,13 @@ import { Suspense } from "react";
 import {
   Shield,
   BarChart3,
-  Globe,
-  Users,
   Heart,
-  Scale,
   Database,
   ExternalLink,
-  BookOpen,
-  Award,
   Target,
-  CheckCircle2,
   Info,
   Sparkles,
   MapPin,
-  AlertTriangle,
   Activity,
 } from "lucide-react";
 
@@ -69,7 +60,7 @@ const dataSources = [
     name: "ANCC Magnet Recognition Program",
     url: "https://www.nursingworld.org/organizational-programs/magnet/",
     description:
-      "Gold standard for nursing excellence; recognizes superior nursing processes and outcomes",
+      "Voluntary recognition program for hospital nursing",
     update: "Ongoing designation",
   },
   {
@@ -212,46 +203,6 @@ export default function AboutPage() {
             </p>
           </motion.div>
 
-          {/* Problem → Solution → Mission */}
-          <motion.div
-            variants={fadeUp}
-            custom={3}
-            initial="hidden"
-            animate="visible"
-            className="mx-auto max-w-3xl mt-8 grid gap-4 sm:grid-cols-3"
-          >
-            {[
-              {
-                icon: AlertTriangle,
-                label: "PROBLEM",
-                desc: "Michigan's public data is scattered across 12+ agency websites",
-              },
-              {
-                icon: Database,
-                label: "SOLUTION",
-                desc: `One platform. ${DATA_SOURCE_DISPLAY} verified sources. Structured for action.`,
-              },
-              {
-                icon: Target,
-                label: "MISSION",
-                desc: "Make civic intelligence accessible to every Michigander",
-              },
-            ].map((item, i) => (
-              <motion.div
-                key={item.label}
-                variants={fadeUp}
-                custom={i + 3}
-                className="rounded-xl border border-border p-5 text-center"
-              >
-                <item.icon className="h-6 w-6 text-primary mx-auto mb-2" />
-                <p className="text-xs font-bold uppercase tracking-wider text-primary mb-1">
-                  {item.label}
-                </p>
-                <p className="text-xs text-muted-foreground">{item.desc}</p>
-              </motion.div>
-            ))}
-          </motion.div>
-
           {/* See it in action */}
           <motion.div
             variants={fadeUp}
@@ -261,7 +212,7 @@ export default function AboutPage() {
             className="mx-auto max-w-2xl mt-6"
           >
             <p className="text-xs font-semibold text-foreground mb-2">
-              See it in action:
+              Examples:
             </p>
             <div className="flex flex-wrap gap-2">
               <Link
@@ -287,9 +238,6 @@ export default function AboutPage() {
           </motion.div>
         </div>
       </section>
-
-      {/* Health Equity in Action */}
-      <HealthEquitySection />
 
       <div className="container max-w-5xl py-12 space-y-16">
         {/* Mission */}
@@ -356,133 +304,6 @@ export default function AboutPage() {
 
         <Separator />
 
-        {/* Choice Architecture Transparency */}
-        <section>
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            variants={fadeUp}
-            custom={0}
-          >
-            <h2 className="mb-6 text-2xl font-bold text-foreground">
-                  {t("aboutPage.choiceArchTitle")}
-                </h2>
-          </motion.div>
-
-          <div className="space-y-4">
-            {[
-              {
-                title: "Registry order, no scoring",
-                desc: "Provider results appear in the order the federal NPI Registry returns them. No quality score, weighting or paid placement changes that order.",
-              },
-              {
-                title: "Community health centers shown up front",
-                desc: "The find-care page lists Michigan community health centers before any search, with their sliding-scale fees stated.",
-              },
-              {
-                title: "Condition pathways rank nothing",
-                desc: "Condition pathways list the kinds of care and support to ask about. They list and rank no facilities or clinicians.",
-              },
-              {
-                title: "Sorting and filters stay with you",
-                desc: "You can sort provider results by name and filter by provider type, gender and care type. Clearing filters restores the full list.",
-              },
-            ].map((item, i) => (
-              <motion.div
-                key={item.title}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true }}
-                variants={fadeUp}
-                custom={i}
-                className="flex gap-3"
-              >
-                <CheckCircle2 className="mt-0.5 h-5 w-5 flex-shrink-0 text-michigan-forest-deep" />
-                <div>
-                  <h3 className="text-sm font-semibold text-foreground">
-                    {item.title}
-                  </h3>
-                  <p className="text-sm text-muted-foreground">{item.desc}</p>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </section>
-
-        <Separator />
-
-        {/* Community Benefit & Health Equity */}
-        <section>
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            variants={fadeUp}
-            custom={0}
-          >
-            <h2 className="mb-6 text-2xl font-bold text-foreground">
-                  {t("aboutPage.communityBenefitTitle")}
-                </h2>
-          </motion.div>
-
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {[
-              {
-                icon: Users,
-                title: "Social Determinants Integration",
-                desc: "Food, housing, transportation, and financial assistance navigation integrated alongside clinical care - not as afterthought, but as core infrastructure.",
-              },
-              {
-                icon: Shield,
-                title: "Health Equity Focus",
-                desc: "HPSA overlay maps, Social Vulnerability Index data, and health equity metrics highlight communities needing the most support.",
-              },
-              {
-                icon: Globe,
-                title: "Culturally Appropriate",
-                desc: "Language service indicators, cultural competency data, and multilingual resource guides for Michigan's diverse populations.",
-              },
-              {
-                icon: Scale,
-                title: "Financial Navigation",
-                desc: "Charity care programs, Medicaid enrollment, prescription assistance, and sliding-scale services surfaced for every facility.",
-              },
-              {
-                icon: BookOpen,
-                title: "Health Literacy",
-                desc: "All content written at 8th-grade reading level. Plain-language explanations of complex medical and insurance topics.",
-              },
-              {
-                icon: Award,
-                title: "Vulnerable Populations",
-                desc: "Dedicated pathways for uninsured, low-income, elderly, pediatric, and disability populations with tailored resource guides.",
-              },
-            ].map((item, i) => (
-              <motion.div
-                key={item.title}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true }}
-                variants={fadeUp}
-                custom={i}
-              >
-                <Card className="h-full hover-lift">
-                  <CardContent className="pt-6">
-                    <item.icon className="mb-3 h-5 w-5 text-michigan-coral-deep" />
-                    <h3 className="mb-1 text-sm font-semibold text-foreground">
-                      {item.title}
-                    </h3>
-                    <p className="text-xs text-muted-foreground">{item.desc}</p>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            ))}
-          </div>
-        </section>
-
-        <Separator />
-
         {/* Data Sources */}
         <section id="data-sources">
           <motion.div
@@ -496,6 +317,10 @@ export default function AboutPage() {
                   {t("aboutPage.dataSourcesTitle")}
                 </h2>
           </motion.div>
+
+          <p className="mb-4 text-sm text-muted-foreground">
+            {`${DATA_SOURCE_DISPLAY} public data feeds. These are the main ones.`}
+          </p>
 
           <div className="space-y-3">
             {dataSources.map((source, i) => (
@@ -558,66 +383,6 @@ export default function AboutPage() {
 
         <Separator />
 
-        {/* Technology & Scalability */}
-        <section>
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            variants={fadeUp}
-            custom={0}
-          >
-            <h2 className="mb-6 text-2xl font-bold text-foreground">
-                  {t("aboutPage.technologyTitle")}
-                </h2>
-          </motion.div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            {[
-              {
-                title: "Modern Stack",
-                desc: "React 18, TypeScript, Tailwind CSS, Framer Motion. Production-grade architecture with code splitting, lazy loading, and optimized bundling.",
-              },
-              {
-                title: "Data Pipeline",
-                desc: "Database-backed with structured APIs. Designed for automated data updates from CMS, HRSA, CDC, and state feeds; refresh cadence varies by source.",
-              },
-              {
-                title: "Michigan-Wide, Expandable",
-                desc: "Currently covers all 83 Michigan counties. Architecture supports expansion to additional states with minimal modification.",
-              },
-              {
-                title: "Accessible & Performant",
-                desc: "WCAG 2.1 AA compliant. Mobile-first responsive design. Lazy-loaded maps and images. Optimized for performance; actual load times vary by device and connection.",
-              },
-            ].map((item, i) => (
-              <motion.div
-                key={item.title}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true }}
-                variants={fadeUp}
-                custom={i}
-              >
-                <Card className="h-full">
-                  <CardContent className="pt-6">
-                    <h3 className="mb-1 text-sm font-semibold text-foreground">
-                      {item.title}
-                    </h3>
-                    <p className="text-xs text-muted-foreground">{item.desc}</p>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            ))}
-          </div>
-        </section>
-
-        <Separator />
-
-        <UpdateLog />
-
-        <Separator />
-
         {/* Limitations */}
         <section>
           <motion.div
@@ -633,11 +398,11 @@ export default function AboutPage() {
           </motion.div>
           <div className="space-y-3">
             {[
-              "This platform is not a substitute for professional medical advice. Always consult healthcare providers for medical decisions.",
-              "Not all facilities and providers in Michigan are listed. Coverage is expanding continuously.",
-              "Data has inherent time lag from source agencies. Quality metrics may be 3–12 months behind current performance.",
-              "Data is sourced from public APIs including CMS, CDC PLACES, HRSA, and Michigan EGLE. Some metrics may have a 3–12 month lag from source agencies.",
-              "We are not liable for inaccuracies. Use information as a starting point and verify with providers directly.",
+              "This site is not medical advice. Ask a clinician about your care.",
+              "Some Michigan facilities and providers are missing. If we have no data for a place, we say so.",
+              "Agency data runs late. Some measures are 3 to 12 months behind.",
+              
+              "We are not liable for errors. Call a provider to confirm details before you go.",
             ].map((item, i) => (
               <motion.div
                 key={i}
@@ -672,24 +437,14 @@ export default function AboutPage() {
                 </h2>
               </div>
               <p className="text-sm text-muted-foreground leading-relaxed">
-                Access Michigan is a nonpartisan, non-commercial civic platform.
-                We do not advocate for political positions, sell access to
-                public services, or monetize resident interactions. Our sole
-                purpose is to improve how Michigan residents, caregivers, and
-                communities find and understand the services available to them.
+                Access Michigan is nonpartisan and has no commercial backers. We
+                take no political positions and do not sell residents' data or
+                access to public services.
               </p>
               <p className="text-sm text-muted-foreground leading-relaxed">
-                Access Michigan complements - but does not replace - government
-                services, 2-1-1, or direct service providers. We organize
-                publicly available data into an accessible, navigable format so
-                residents can make informed decisions and institutions can
-                better understand the communities they serve.
-              </p>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                Inspired by civic technology research and built using open civic
-                data principles, this platform is maintained independently and
-                funded without commercial obligations. Future sustainability
-                will prioritize public benefit over commercial interests.
+                It does not replace government services, 2-1-1 or the people who
+                provide care. It puts public data where residents and
+                institutions can use it.
               </p>
             </div>
           </motion.div>
@@ -708,78 +463,15 @@ export default function AboutPage() {
               <div className="flex items-center gap-2">
                 <Info className="h-5 w-5 text-primary" />
                 <h2 className="text-lg font-bold text-foreground">
-                  Optional Personalization
+                  Your settings
                 </h2>
               </div>
               <p className="text-sm text-muted-foreground leading-relaxed">
-                Access Michigan offers an optional "My Settings" feature (the
-                gear icon in the header) where you can set your ZIP code,
-                coverage type, and other preferences. This information is stored
-                only in your browser's local storage on your device - it is
-                never sent to our servers. You can clear it at any time from the
-                same panel.
-              </p>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                In the future, we may offer an optional, paid{" "}
-                <strong>Access Michigan Pro</strong> lane where you can securely
-                sign in, save your profile, and connect your health plan's
-                Patient Access API. That will always be opt-in, separate from
-                the free tools, and designed with strict privacy and security
-                safeguards. No timeline has been set for this feature.
+                Use the gear icon in the header to save your ZIP code, coverage type and other preferences. They stay in your browser and are never sent to our servers. Clear them from the same panel.
               </p>
             </CardContent>
           </Card>
         </motion.div>
-
-        {/* How we keep this honest */}
-        <section id="trust-methods">
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            variants={fadeUp}
-            custom={0}
-          >
-            <Card className="border-michigan-forest/20 bg-michigan-forest/[0.03]">
-              <CardContent className="pt-6 space-y-4">
-                <div className="flex items-center gap-2">
-                  <Shield className="h-5 w-5 text-michigan-forest-deep" />
-                  <h2 className="text-lg font-bold text-foreground">
-                    How we keep this honest
-                  </h2>
-                </div>
-                <ul className="space-y-2.5">
-                  {[
-                    "No pay-to-play listings.",
-                    "If we don't have data for a ZIP or topic, we say so instead of guessing.",
-                    "Every number is either from a named public dataset or a clearly labeled modeled index, with methods in one place.",
-                    "When we find mistakes or better methods, we fix them and update this page.",
-                  ].map((bullet) => (
-                    <li
-                      key={bullet}
-                      className="flex items-start gap-2 text-sm text-muted-foreground"
-                    >
-                      <CheckCircle2 className="h-4 w-4 mt-0.5 shrink-0 text-michigan-forest-deep" />
-                      {bullet}
-                    </li>
-                  ))}
-                </ul>
-                <p className="text-xs text-muted-foreground italic">
-                  We invite researchers, journalists, and community partners to
-                  audit our methods and tell us what they see.
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  <Link
-                    to="/methodology#trust-log"
-                    className="text-primary hover:underline"
-                  >
-                    See change log & data updates →
-                  </Link>
-                </p>
-              </CardContent>
-            </Card>
-          </motion.div>
-        </section>
 
         {/* Collaborate */}
         <motion.div
@@ -795,15 +487,10 @@ export default function AboutPage() {
             Collaborate With Access Michigan
           </h3>
           <p className="mx-auto max-w-2xl text-sm text-muted-foreground">
-            Nonprofits, researchers, civic groups, and public agencies are
-            invited to explore how Access Michigan can support their work -
-            whether through data sharing, community feedback, or joint
-            navigation improvements. We welcome informal advisors, domain
-            experts, and community leaders who share our commitment to equitable
-            access.
+            Nonprofits, researchers, journalists and public agencies: use the data, check our methods, and tell us what we got wrong. We are also looking for advisors who know Michigan's health and benefits systems.
           </p>
           <p className="mt-4 text-sm text-muted-foreground">
-            Interested in contributing or learning more?{" "}
+            
             <Link
               to="/contact"
               className="font-medium text-primary hover:underline"
@@ -918,8 +605,7 @@ export default function AboutPage() {
       <section className="container mx-auto px-4 py-12 border-t border-border">
         <h2 className="text-2xl font-bold mb-2">What's on AccessMI</h2>
         <p className="text-sm text-muted-foreground mb-8">
-          The fuller tour of the platform's capabilities, live signals, and the
-          questions the community is asking.
+          Tools, current figures and common questions.
         </p>
 
         <SectionErrorBoundary title="Capability strip didn't load">

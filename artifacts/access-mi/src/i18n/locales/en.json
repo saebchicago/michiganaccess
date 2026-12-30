@@ -412,10 +412,7 @@
     "serviceFactor": "Services offered",
     "userControl": "User Control",
     "userControlDesc": "You can sort provider results by name and filter by provider type, gender and care type. For hospital quality, the site links to Medicare Care Compare and the Leapfrog lookup.",
-    "choiceArchTitle": "How the defaults are set",
-    "communityBenefitTitle": "Community benefit and health equity",
     "dataSourcesTitle": "Data Sources",
-    "technologyTitle": "How it is built",
     "limitationsTitle": "Limitations & Disclaimers",
     "portfolioTitle": "Replicating this",
     "portfolioDesc": "{{sourceCount}} public data feeds. Nothing here depends on private or licensed data, so another state could rebuild it."
