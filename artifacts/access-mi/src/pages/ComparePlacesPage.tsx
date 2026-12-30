@@ -644,6 +644,7 @@ export default function ComparePlacesPage() {
             <Button
               size="sm"
               variant="outline"
+              data-track="Export PDF"
               onClick={handlePrint}
               disabled={selected.length < 2}
               className="gap-1.5 text-xs print:hidden"

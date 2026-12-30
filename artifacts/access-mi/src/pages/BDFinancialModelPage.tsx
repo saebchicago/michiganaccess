@@ -1683,6 +1683,7 @@ function ExportShareTab({ slState, sdohState }: ExportShareTabProps) {
         ).map((card) => (
           <button
             key={card.title}
+            data-track={card.id === null ? "Export PDF" : undefined}
             onClick={card.action}
             className="flex flex-col items-center gap-3 rounded-lg border border-border p-6 text-center hover:border-michigan-teal transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-michigan-teal"
           >
