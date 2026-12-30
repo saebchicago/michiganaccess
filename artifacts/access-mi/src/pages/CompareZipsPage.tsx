@@ -791,6 +791,7 @@ export default function CompareZipsPage() {
             <Button
               variant="outline"
               size="sm"
+              data-track="Export PDF"
               onClick={() => window.print()}
               className="gap-1.5"
             >
