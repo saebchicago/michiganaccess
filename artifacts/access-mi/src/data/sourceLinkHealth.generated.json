@@ -1,9 +1,9 @@
 {
   "schema": "sourceLinkHealth.v1",
-  "generated_at": "2026-12-23T13:32:20.882Z",
+  "generated_at": "2026-12-30T13:31:56.680Z",
   "checked": 74,
   "dead": 1,
-  "timed_out": 4,
+  "timed_out": 3,
   "redirected": 0,
   "results": [
     {
@@ -202,8 +202,8 @@
     },
     {
       "url": "https://findhelp.org",
-      "status": "ok",
-      "httpStatus": 200,
+      "status": "blocked",
+      "httpStatus": 403,
       "finalUrl": "https://findhelp.org/",
       "contexts": [
         "Trinity Health preventable hospitalization reduction"
@@ -292,10 +292,9 @@
     },
     {
       "url": "https://waterservices.usgs.gov/",
-      "status": "timeout",
-      "httpStatus": null,
+      "status": "ok",
+      "httpStatus": 200,
       "finalUrl": null,
-      "error": "This operation was aborted",
       "contexts": [
         "USGS Water Services"
       ]
