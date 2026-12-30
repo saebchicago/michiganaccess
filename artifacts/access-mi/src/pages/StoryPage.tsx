@@ -66,7 +66,7 @@ export default function StoryPage() {
   usePageMeta({
     title: "About Access Michigan | Independent Michigan Civic Intelligence",
     description:
-      "An independent citizen initiative. Built by and for fellow citizens.",
+      "Michigan health, benefits and safety data, by county, with sources.",
     path: "/story",
   });
 
@@ -138,11 +138,12 @@ export default function StoryPage() {
         <div className="container max-w-3xl">
           <motion.div {...fadeIn}>
             <p className="text-lg lg:text-xl text-muted-foreground leading-relaxed mb-8">
-              Of <strong className="text-foreground">1.77 million</strong>{" "}
-              Medicaid beneficiaries, only{" "}
+              <strong className="text-foreground">1.77 million</strong> people
+              are in Michigan Medicaid managed care. National and health-system
+              rates suggest about{" "}
               <strong className="text-foreground">27%</strong> are screened for
-              social needs. Of those screened, just{" "}
-              <strong className="text-red-600">11%</strong> get connected to
+              social needs, and about{" "}
+              <strong className="text-red-600">11%</strong> of referrals end in
               help.
             </p>
             <p className="text-[10px] text-muted-foreground/60 -mt-6 mb-8">
@@ -165,8 +166,7 @@ export default function StoryPage() {
             transition={{ duration: 0.6, delay: 0.4 }}
             className="text-base text-muted-foreground mt-8 border-l-4 border-red-500 pl-4"
           >
-            89% of identified needs never reach resolution. That's not a
-            knowledge problem. It's an infrastructure problem.
+            At that national rate, about 89% of referrals never end in help.
           </motion.p>
         </div>
       </section>
@@ -422,12 +422,12 @@ export default function StoryPage() {
               {
                 icon: Shield,
                 title: "Verifies",
-                desc: "Every data point traced to a public source. 26+ verified anchors.",
+                desc: "Figures link to the public source they came from.",
               },
               {
                 icon: Heart,
                 title: "Navigates",
-                desc: "3-question triage routes residents to help in 60 seconds",
+                desc: "Three questions point you to help",
               },
             ].map((item, i) => (
               <motion.div
