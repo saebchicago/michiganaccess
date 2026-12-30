@@ -63,11 +63,24 @@ export default function CountyHelpPage() {
             Get help in {county} County
           </h1>
           <p className="mt-2 text-muted-foreground">
-            Every need measured in this county, and the programs that answer it.
-            Care sites listed here are physically located in {county} County.
-            Assistance programs show their own coverage area, so a statewide
-            program is never presented as a local one.
+            Find care in {county} County or look up assistance programs.
+            Check each program’s service area before applying.
           </p>
+          <nav aria-label="Find local help" className="mt-2 flex flex-wrap gap-x-5 text-sm font-semibold text-primary">
+            {offices.length > 0 && (
+              <a className="py-3 underline underline-offset-4" href="#benefits-office">
+                MDHHS address and phone
+              </a>
+            )}
+            {sites.length > 0 && (
+              <a className="py-3 underline underline-offset-4" href="#care-sites">
+                Local care sites
+              </a>
+            )}
+            <Link className="py-3 underline underline-offset-4" to="/community-resources">
+              Browse assistance programs
+            </Link>
+          </nav>
           <p className="mt-3 text-sm">
             <a
               href="tel:211"
@@ -129,7 +142,7 @@ export default function CountyHelpPage() {
         <Card>
           <CardContent className="py-5 space-y-3">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-sm font-bold text-foreground flex items-center gap-1.5">
+              <h2 id="care-sites" tabIndex={-1} className="scroll-mt-24 text-sm font-bold text-foreground flex items-center gap-1.5">
                 <Hospital className="h-4 w-4 text-primary" />
                 Hospitals and health centers in {county} County
               </h2>
@@ -183,7 +196,7 @@ export default function CountyHelpPage() {
 
         <Card>
           <CardContent className="py-5 space-y-2">
-            <h2 className="text-sm font-bold text-foreground flex items-center gap-1.5">
+            <h2 id="benefits-office" tabIndex={-1} className="scroll-mt-24 text-sm font-bold text-foreground flex items-center gap-1.5">
               <Landmark className="h-4 w-4 text-primary" />
               MDHHS {offices.length > 1 ? "offices" : "office"} for {county} County
             </h2>
