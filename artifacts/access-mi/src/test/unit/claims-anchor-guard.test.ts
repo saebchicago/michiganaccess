@@ -54,7 +54,7 @@ describe("Claims anchor guard  -  VERIFIED rows", () => {
   it("V-2: AboutPage renders the source count from DATA_SOURCE_DISPLAY, not a literal", () => {
     const src = read("src/pages/AboutPage.tsx");
     expect(src).toContain("DATA_SOURCE_DISPLAY");
-    expect(src).toContain("verified sources. Structured for action.");
+    expect(src).toContain("${DATA_SOURCE_DISPLAY} public data feeds.");
   });
 
   // V-3: AccessChat renders "Ask Access Michigan" and calls the civic-copilot

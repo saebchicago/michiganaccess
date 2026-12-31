@@ -405,10 +405,7 @@
     "digitalFactor": "الوصول الرقمي",
     "serviceFactor": "الخدمات المتاحة",
     "userControl": "تحكم المستخدم",
-    "choiceArchTitle": "كيف تُضبط الإعدادات الافتراضية",
-    "communityBenefitTitle": "النفع المجتمعي وعدالة الصحة",
     "dataSourcesTitle": "مصادر البيانات",
-    "technologyTitle": "كيف بُني",
     "limitationsTitle": "القيود وإخلاء المسؤولية",
     "portfolioTitle": "إعادة بناء هذا",
     "portfolioDesc": "{{sourceCount}} مصدر بيانات عام. لا شيء هنا يعتمد على بيانات خاصة أو مرخّصة، فبإمكان ولاية أخرى إعادة بنائه."

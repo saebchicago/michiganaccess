@@ -405,10 +405,7 @@
     "digitalFactor": "ডিজিটাল অ্যাক্সেস",
     "serviceFactor": "প্রদত্ত সেবা",
     "userControl": "ব্যবহারকারীর নিয়ন্ত্রণ",
-    "choiceArchTitle": "ডিফল্ট কীভাবে ঠিক করা হয়",
-    "communityBenefitTitle": "সম্প্রদায়ের উপকার ও স্বাস্থ্য সমতা",
     "dataSourcesTitle": "তথ্যের উৎস",
-    "technologyTitle": "এটি কীভাবে তৈরি",
     "limitationsTitle": "সীমাবদ্ধতা ও দায়মুক্তি",
     "portfolioTitle": "এটি পুনরায় তৈরি করা",
     "portfolioDesc": "{{sourceCount}}টি সরকারি ডেটা উৎস। এখানে কিছুই ব্যক্তিগত বা লাইসেন্সকৃত তথ্যের উপর নির্ভর করে না, তাই অন্য রাজ্যও এটি তৈরি করতে পারে।"
