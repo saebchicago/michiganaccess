@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
@@ -44,48 +43,6 @@ const FUNNEL_CURRENT = [
   },
 ];
 
-// Source: HMA March 2025 baseline (see FUNNEL_CURRENT above) with an
-// "Access Michigan" scenario applied to the referral/resolution stages;
-// those two rows are explicitly labeled "Projected" per-row below.
-const FUNNEL_WITH_AM = [
-  {
-    stage: "Medicaid MCO Beneficiaries",
-    value: 1772000,
-    pct: 100,
-    source: "HMA March 2025",
-  },
-  {
-    stage: "Screened for SDOH",
-    value: 708800,
-    pct: 40.0,
-    source: "Projected: unified screening via Access Michigan",
-  },
-  {
-    stage: "Needs Identified",
-    value: 191376,
-    pct: 27.0,
-    source: "Same positive rate, larger screened pool",
-  },
-  {
-    stage: "Referred to Services",
-    value: 114826,
-    pct: 60.0,
-    source: "Projected: improved referral w/ CIE integration",
-  },
-  {
-    stage: "Referral Completed",
-    value: 39041,
-    pct: 34.0,
-    source: "Projected: 11% → 34% w/ closed-loop tracking",
-  },
-  {
-    stage: "Health Improvement Documented",
-    value: null,
-    pct: null,
-    source: "Future measurement framework",
-  },
-];
-
 const STAGE_COLORS = [
   "#0A4C95",
   "#0E6B8A",
@@ -95,15 +52,8 @@ const STAGE_COLORS = [
   "#4b5563",
 ];
 
-interface DetectionGapFunnelProps {
-  variant?: "full" | "compact";
-}
-
-export default function DetectionGapFunnel({
-  variant = "full",
-}: DetectionGapFunnelProps) {
-  const [mode, setMode] = useState<"current" | "projected">("current");
-  const data = mode === "current" ? FUNNEL_CURRENT : FUNNEL_WITH_AM;
+export default function DetectionGapFunnel() {
+  const data = FUNNEL_CURRENT;
   const maxVal = data[0].value ?? 1;
 
   return (
@@ -136,22 +86,6 @@ export default function DetectionGapFunnel({
             </Link>
           </p>
         </div>
-        {variant === "full" && (
-          <div className="flex gap-1">
-            <button
-              onClick={() => setMode("current")}
-              className={`text-[10px] px-3 py-1 rounded-full border transition-all ${mode === "current" ? "bg-primary text-primary-foreground border-primary" : "border-border text-muted-foreground"}`}
-            >
-              Current State
-            </button>
-            <button
-              onClick={() => setMode("projected")}
-              className={`text-[10px] px-3 py-1 rounded-full border transition-all ${mode === "projected" ? "bg-michigan-teal text-white border-michigan-teal" : "border-border text-muted-foreground"}`}
-            >
-              With Access Michigan
-            </button>
-          </div>
-        )}
       </div>
 
       <div className="space-y-2">
@@ -223,8 +157,6 @@ export default function DetectionGapFunnel({
         Sources: HMA March 2025 (MCO enrollment), Trinity Health FY2025
         (screening reference), NACHC (positive rate), AHC Model (referral rate),
         Health Affairs 2023 (resolution rate).
-        {mode === "projected" &&
-          " Projected improvements are platform targets, not achieved outcomes."}
       </p>
     </div>
   );
