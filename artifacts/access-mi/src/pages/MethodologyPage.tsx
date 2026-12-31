@@ -836,15 +836,6 @@ export default function MethodologyPage() {
                 Not quantified - no publicly available Michigan-specific data.
               </li>
             </ul>
-            <p>
-              The "With Access Michigan" projection is an{" "}
-              <strong className="text-foreground">
-                projected platform target
-              </strong>
-              , not an achieved outcome. Projected screening, referral, and
-              completion rates assume unified intake, closed-loop tracking, and
-              CIE integration - none of which are retrospectively measured.
-            </p>
             <p className="text-xs text-muted-foreground/70">
               What this funnel is not: a count of Michigan residents whose needs
               were actually met, a peer-reviewed study, or a claim that the

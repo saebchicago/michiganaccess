@@ -158,7 +158,7 @@ export default function StoryPage() {
                 <div className="h-64 animate-pulse bg-muted rounded-xl" />
               }
             >
-              <DetectionGapFunnel variant="full" />
+              <DetectionGapFunnel />
             </Suspense>
           </motion.div>
           <motion.p

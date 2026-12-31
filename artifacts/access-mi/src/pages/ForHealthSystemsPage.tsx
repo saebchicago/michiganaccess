@@ -331,7 +331,7 @@ const ForHealthSystemsPage = () => {
                 <div className="h-48 animate-pulse bg-muted rounded-xl" />
               }
             >
-              <DetectionGapFunnel variant="full" />
+              <DetectionGapFunnel />
             </Suspense>
           </CardContent>
         </Card>
