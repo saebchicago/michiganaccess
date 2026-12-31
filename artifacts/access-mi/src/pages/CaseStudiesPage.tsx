@@ -4,19 +4,10 @@ import { motion } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import {
-  MapPin,
-  Users,
-  ArrowRight,
-  Info,
-  AlertTriangle,
-} from "lucide-react";
+import { MapPin, Users, ArrowRight, Info, AlertTriangle } from "lucide-react";
 import ShareButton from "@/components/shared/ShareButton";
 import { Link } from "react-router-dom";
-import {
-  COUNTIES_COVERED,
-  LANGUAGES_SUPPORTED,
-} from "@/config/platformConstants";
+import { COUNTIES_COVERED } from "@/config/platformConstants";
 
 const fade = {
   hidden: { opacity: 0, y: 20 },
@@ -33,30 +24,13 @@ const studies = [
     tag: "Ambulatory Gap Analysis",
     title: "Identifying PCP Shortage Corridors in SE Michigan",
     challenge:
-      "Monroe and Lenawee counties are designated Health Professional Shortage Areas (HPSAs) with primary care ratios exceeding 2,500:1 - well above the state benchmark of 1,200:1. Residents in these areas face extended drive times to the nearest accepting provider.",
-    challengeSource: "HRSA HPSA designations (2024); County Health Rankings",
+      "The federal government lists primary care shortage designations (HPSAs) in both Monroe and Lenawee counties: one in Monroe and two in Lenawee.",
+    challengeSource: "HRSA HPSA files, December 2026",
     approach: [
       "SVI-weighted gap analysis to identify underserved ZIP codes using Census + CDC data",
       "Drive-time isochrone modeling to map optimal service area catchments",
       "Facility density analysis to reveal high-opportunity corridors with low provider coverage",
       "Community needs assessment integration using publicly available CHNA reports",
-    ],
-    projectedOutcomes: [
-      {
-        label: "Underserved ZIPs identified",
-        value: "12",
-        basis: "HRSA HPSA data",
-      },
-      {
-        label: "Drive-time reduction potential",
-        value: "45→15 min",
-        basis: "Isochrone modeling",
-      },
-      {
-        label: "Coverage gap addressable",
-        value: "+34%",
-        basis: "Catchment analysis",
-      },
     ],
   },
   {
@@ -73,18 +47,6 @@ const studies = [
       "Direct-link navigation that eliminates search-and-find friction for residents",
       "Multi-language support (EN/ES/AR/BN) to remove access barriers for diverse populations",
     ],
-    projectedOutcomes: [
-      {
-        label: "Counties covered",
-        value: "83/83",
-        basis: "Michigan county data",
-      },
-      {
-        label: "Languages supported",
-        value: String(LANGUAGES_SUPPORTED),
-        basis: "EN, ES, AR, BN",
-      },
-    ],
   },
 ];
 
@@ -92,7 +54,7 @@ const CaseStudiesPage = () => {
   usePageMeta({
     title: "Illustrative Scenarios - Access Michigan",
     description:
-      "Illustrative scenarios demonstrating how public data infrastructure can support ambulatory gap analysis, insurance appeal access, and SDOH navigation in Michigan.",
+      "Two illustrative scenarios: finding primary care gaps in southeast Michigan and helping more social-needs referrals reach completion.",
     path: "/case-studies",
   });
 
@@ -112,12 +74,11 @@ const CaseStudiesPage = () => {
               Illustrative Scenarios
             </Badge>
             <h1 className="text-3xl font-bold text-foreground lg:text-4xl mb-3">
-              Exploratory Impact Scenarios
+              Two ways to use the data
             </h1>
             <p className="text-muted-foreground max-w-2xl mx-auto">
-              Three scenarios demonstrating how Access Michigan's data
-              infrastructure could support health equity analysis, operational
-              planning, and community navigation.
+              Two examples of how public data could help find gaps in primary
+              care and get more referrals completed.
             </p>
           </motion.div>
 
@@ -136,13 +97,11 @@ const CaseStudiesPage = () => {
                 </p>
                 <p className="text-xs text-muted-foreground">
                   These scenarios present{" "}
-                  <strong>
-                    projected methodologies and potential applications
-                  </strong>{" "}
-                  based on real public data sources. They are not reports of
-                  actual outcomes achieved. Access Michigan is in Public Beta
-                  and these scenarios illustrate the platform's analytical
-                  potential. No endorsement by named agencies is implied.
+                  <strong>possible uses of the data</strong> based on real
+                  public data sources. They are not reports of actual outcomes
+                  achieved. Access Michigan is in Public Beta and these
+                  scenarios illustrate the platform's analytical potential. No
+                  endorsement by named agencies is implied.
                 </p>
               </div>
             </div>
@@ -212,30 +171,6 @@ const CaseStudiesPage = () => {
                           </li>
                         ))}
                       </ul>
-                    </div>
-
-                    <div>
-                      <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
-                        Projected Indicators
-                      </h3>
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        {study.projectedOutcomes.map((o) => (
-                          <div
-                            key={o.label}
-                            className="rounded-lg bg-primary/5 p-3 text-center"
-                          >
-                            <p className="text-[10px] text-muted-foreground">
-                              {o.label}
-                            </p>
-                            <p className="text-lg font-bold text-primary">
-                              {o.value}
-                            </p>
-                            <p className="text-[9px] text-muted-foreground italic mt-0.5">
-                              Basis: {o.basis}
-                            </p>
-                          </div>
-                        ))}
-                      </div>
                     </div>
                   </CardContent>
                 </Card>
