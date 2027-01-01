@@ -63,6 +63,6 @@ describe("Michigan and US PLACES baselines", () => {
   });
 
   it("scores a ZIP sitting at every Michigan figure as 50", () => {
-    expect(computeHealthScore({ ...MI_STATE_AVERAGES }).score).toBe(50);
+    expect(computeHealthScore({ ...MI_STATE_AVERAGES })).toMatchObject({ score: 50 });
   });
 });
