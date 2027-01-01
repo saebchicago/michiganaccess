@@ -3,6 +3,8 @@ import { Database, ExternalLink } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import Layout from "@/components/layout/Layout";
 import Breadcrumbs from "@/components/layout/Breadcrumbs";
+import DemoVideo from "@/components/shared/DemoVideo";
+import { DATA_SOURCES_DEMO, demoVideoJsonLd } from "@/config/demoVideos";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import readingNotes from "@/data/catalog-reading-notes.json";
 import pendingItems from "@/data/catalog-pending-items.json";
@@ -32,6 +34,11 @@ export default function DataSourcesPage() {
     title: "Data Sources - Access Michigan",
     description: `${DATA_SOURCE_DISPLAY} public data feeds (${DATA_SOURCE_BREAKDOWN.federal} federal, ${DATA_SOURCE_BREAKDOWN.state} state, ${DATA_SOURCE_BREAKDOWN.nonprofit} nonprofit) from ${DATA_PUBLISHER_COUNT} publishers used across Access Michigan. Browse publishers, update schedules and access notes.`,
     path: "/data-sources",
+    jsonLd: {
+      "@type": "WebPage",
+      name: "Data Sources",
+      video: demoVideoJsonLd(DATA_SOURCES_DEMO),
+    },
   });
 
   const totalSources = SOURCES_REGISTRY.length;
@@ -71,6 +78,7 @@ export default function DataSourcesPage() {
       </section>
 
       <div className="container max-w-4xl py-10 space-y-10">
+        <DemoVideo video={DATA_SOURCES_DEMO} />
         <section id="reading-notes" aria-labelledby="reading-notes-title" className="space-y-3">
           <h2 id="reading-notes-title" className="text-lg font-bold">How to read and reuse these data</h2>
           <dl className="space-y-3 text-sm">

@@ -16,6 +16,8 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { ProvenanceTag } from "@/components/shared/ProvenanceTag";
 import { InsightShareCard } from "@/components/opportunity/InsightShareCard";
+import DemoVideo from "@/components/shared/DemoVideo";
+import { OPPORTUNITY_DEMO, demoVideoJsonLd } from "@/config/demoVideos";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import {
   OPPORTUNITY_LENSES,
@@ -154,6 +156,11 @@ export default function OpportunityAtlasPage() {
     description:
       "Find what stands out in a Michigan community, trace every figure to its source, compare places, find current action pathways, and share the exact finding.",
     path: "/opportunity",
+    jsonLd: {
+      "@type": "WebPage",
+      name: "Community Opportunity Atlas",
+      video: demoVideoJsonLd(OPPORTUNITY_DEMO),
+    },
   });
 
   const [searchParams, setSearchParams] = useSearchParams();
@@ -529,6 +536,10 @@ export default function OpportunityAtlasPage() {
             </section>
           </>
         )}
+
+        <div className="mt-12">
+          <DemoVideo video={OPPORTUNITY_DEMO} />
+        </div>
 
         <section className="mt-12 border-t border-border pt-8 text-sm text-muted-foreground">
           <h2 className="font-semibold text-foreground">Interpretation guardrail</h2>
