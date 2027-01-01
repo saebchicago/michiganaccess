@@ -2,7 +2,10 @@
 //   node scripts/demo-videos/rec.cjs <id|all> [wide|tall|both]
 // Needs Playwright (with Chromium) and ffmpeg already installed; nothing is
 // added to package.json. Output goes to $DEMO_OUT (default: a temp folder).
-// Copy <id>-wide.mp4 and <id>-wide.jpg to public/videos/<id>.mp4 and .jpg.
+// Copy <id>-wide.mp4/.jpg to public/videos/<id>.mp4/.jpg and
+// <id>-tall.mp4/.jpg to public/videos/<id>-tall.mp4/.jpg (record with `both`).
+// Captions sit in a band under the page picture, so they never cover the site
+// (including the crisis bar and quick exit). A failed tour exits non-zero.
 // The videos are recordings of the live site: re-record them, never edit them,
 // when those screens change, and keep src/config/demoVideos.ts in step.
 let chromium;
@@ -18,43 +21,52 @@ const os = require("os");
 const TOURS = require("./tours.cjs");
 
 const FPS = 30;
+// H is the whole frame; the page viewport is H minus the caption band. The
+// narrow page widths keep text readable when the video is embedded small.
 const FORMATS = {
-  wide: { W: 1280, H: 720, SCALE: 1.5, out: "1920:1080", mobile: false },
-  tall: { W: 432, H: 768, SCALE: 2.5, out: "1080:1920", mobile: true },
+  wide: { W: 1024, H: 576, BAND: 80, SCALE: 1.875, mobile: false },
+  tall: { W: 432, H: 768, BAND: 104, SCALE: 2.5, mobile: true },
 };
 const OUT = process.env.DEMO_OUT || path.join(os.tmpdir(), "accessmi-demos");
 const PTR =
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 2l15 9.2-6.6 1.5 3.9 7.3-2.9 1.5-3.8-7.3L4 19z" fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round"/></svg>';
 
 function css(brand, f) {
-  const capSize = f.mobile ? 15 : 19;
   return `
 *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
-#tour-cap{position:fixed;left:50%;bottom:${f.mobile ? 84 : 44}px;transform:translateX(-50%);z-index:2147483000;
-  width:max-content;max-width:${f.mobile ? 380 : 900}px;background:${brand.bg};color:${brand.fg};
-  font:600 ${capSize}px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:${f.mobile ? "10px 16px" : "13px 24px"};
-  border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.28);text-align:center;display:none}
 #tour-ptr{position:fixed;left:0;top:0;z-index:2147483002;pointer-events:none;width:24px;height:24px;${f.mobile ? "display:none" : ""}}
 #tour-ring{position:fixed;z-index:2147483001;pointer-events:none;border:3px solid ${brand.ring};border-radius:50%;display:none}
 #tour-card{position:fixed;inset:0;z-index:2147483003;background:${brand.card};display:none;flex-direction:column;
-  align-items:center;justify-content:center;text-align:center;padding:${f.mobile ? 28 : 60}px}
-#tour-card .k{font:700 ${f.mobile ? 12 : 15}px/1 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:${brand.accent}}
-#tour-card .t{font:600 ${f.mobile ? 30 : 54}px/1.15 Georgia,"Times New Roman",serif;color:${brand.ink};margin:22px 0 16px;max-width:900px}
-#tour-card .s{font:400 ${f.mobile ? 16 : 22}px/1.5 system-ui,sans-serif;color:${brand.sub};max-width:760px}
+  align-items:center;justify-content:center;text-align:center;padding:${f.mobile ? 28 : 48}px}
+#tour-card .k{font:700 ${f.mobile ? 13 : 15}px/1 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:${brand.accent}}
+#tour-card .t{font:600 ${f.mobile ? 32 : 46}px/1.15 Georgia,"Times New Roman",serif;color:${brand.ink};margin:22px 0 16px;max-width:820px}
+#tour-card .s{font:400 ${f.mobile ? 18 : 22}px/1.5 system-ui,sans-serif;color:${brand.sub};max-width:700px}
 #tour-card .r{width:64px;height:3px;background:${brand.accent};margin-top:30px;border-radius:2px}
 `;
 }
 
+// The caption band under the page picture, drawn once per distinct caption.
+function bandHtml(text, background, fg, f) {
+  const safe = text.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  return `<meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0;width:${f.W}px;height:${f.BAND}px;display:flex;align-items:center;justify-content:center;
+text-align:center;background:${background};color:${fg};font:600 ${f.mobile ? 19 : 23}px/1.35 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
+<div style="padding:0 ${f.mobile ? 16 : 32}px">${safe}</div></body>`;
+}
+
 function makeTour(page, dir, f) {
-  const { W, H } = f;
+  const W = f.W;
+  const H = f.H - f.BAND;
   const frames = [];
   let n = 0;
+  let lastCap = "";
+  let onCard = false;
+  let posterFrame = null;
   let cur = { x: W * 0.62, y: H * 0.42 };
   const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
   async function shot(dur = 1 / FPS) {
     const file = path.join(dir, "f" + String(n++).padStart(5, "0") + ".png");
     await page.screenshot({ path: file });
-    frames.push({ file, dur });
+    frames.push({ file, dur, cap: onCard ? "" : lastCap, card: onCard });
   }
   const hold = (sec) => shot(sec);
   async function setPtr() {
@@ -66,7 +78,7 @@ function makeTour(page, dir, f) {
   async function install(brand) {
     await page.addStyleTag({ content: css(brand, f) });
     await page.evaluate((svg) => {
-      for (const id of ["tour-cap", "tour-ptr", "tour-ring", "tour-card"]) {
+      for (const id of ["tour-ptr", "tour-ring", "tour-card"]) {
         if (document.getElementById(id)) continue;
         const d = document.createElement("div");
         d.id = id;
@@ -77,14 +89,9 @@ function makeTour(page, dir, f) {
     }, PTR);
     await setPtr();
   }
-  let lastCap = "";
+  // The caption applies to every frame captured from now on.
   async function caption(text) {
     lastCap = text || "";
-    await page.evaluate((t) => {
-      const c = document.getElementById("tour-cap");
-      c.textContent = t || "";
-      c.style.display = t ? "block" : "none";
-    }, lastCap);
   }
   async function card(kicker, title, sub, sec) {
     await page.evaluate(([k, t, s]) => {
@@ -98,7 +105,9 @@ function makeTour(page, dir, f) {
       }
       c.style.display = "flex";
     }, [kicker, title, sub]);
+    onCard = true;
     await hold(sec);
+    onCard = false;
     await page.evaluate(() => (document.getElementById("tour-card").style.display = "none"));
   }
   async function scrollTo(y) {
@@ -113,11 +122,21 @@ function makeTour(page, dir, f) {
     }
   }
   const scrollBy = async (dy) => scrollTo((await page.evaluate(() => window.scrollY)) + dy);
+  // Move without capturing the way there.
+  async function jump(y) {
+    await page.evaluate((v) => window.scrollTo(0, v), y);
+    await page.waitForTimeout(400);
+  }
+  // Use the screen as it is now as the poster (default: the title card).
+  async function poster() {
+    await shot();
+    posterFrame = frames.at(-1);
+  }
   async function locate(sel, opts = {}) {
     const el = typeof sel === "string" ? page.locator(sel).first() : sel;
     await el.waitFor({ state: "visible", timeout: 10000 });
     let box = await el.boundingBox();
-    if (!opts.noScroll && (box.y < 90 || box.y + box.height > H - (f.mobile ? 210 : 130))) {
+    if (!opts.noScroll && (box.y < 130 || box.y + box.height > H - 30)) {
       const sy = await page.evaluate(() => window.scrollY);
       await scrollTo(sy + box.y + box.height / 2 - H * (opts.at || 0.42));
       box = await el.boundingBox();
@@ -156,7 +175,6 @@ function makeTour(page, dir, f) {
   async function reinstall(brand) {
     await page.waitForLoadState("domcontentloaded");
     await install(brand);
-    await caption(lastCap);
   }
   async function click(sel, opts = {}) {
     const t = await moveTo(sel, opts);
@@ -182,12 +200,14 @@ function makeTour(page, dir, f) {
     await page.waitForTimeout(600);
     await hold(0.5);
   }
-  return { frames, install, reinstall, caption, card, hold, scrollTo, scrollBy, moveTo, click, type, shot, page, mobile: f.mobile };
+  return { frames, install, reinstall, caption, card, hold, jump, poster, scrollTo, scrollBy, moveTo, click, type, shot, page,
+    posterFrame: () => posterFrame || frames[0], mobile: f.mobile };
 }
 
 (async () => {
   const [want = "all", fmt = "wide"] = process.argv.slice(2);
   fs.mkdirSync(OUT, { recursive: true });
+  if (want !== "all" && !TOURS[want]) throw new Error(`unknown tour: ${want}`);
   const browser = await chromium.launch();
   for (const [id, tour] of Object.entries(TOURS)) {
     if (want !== "all" && want !== id) continue;
@@ -195,7 +215,7 @@ function makeTour(page, dir, f) {
       const f = FORMATS[fname];
       const dir = fs.mkdtempSync(path.join(os.tmpdir(), "tmp-" + id + "-"));
       const ctx = await browser.newContext({
-        viewport: { width: f.W, height: f.H },
+        viewport: { width: f.W, height: f.H - f.BAND },
         deviceScaleFactor: f.SCALE,
         colorScheme: "light",
         serviceWorkers: "block",
@@ -228,17 +248,42 @@ function makeTour(page, dir, f) {
         await tour.run(t);
         await t.caption("");
         await t.card(tour.name, tour.end[0], tour.end[1], 2.6);
-        const total = t.frames.reduce((s, x) => s + x.dur, 0);
-        const list = path.join(dir, "frames.txt");
-        fs.writeFileSync(list, t.frames.map((x) => `file '${x.file}'\nduration ${x.dur.toFixed(4)}`).join("\n") + `\nfile '${t.frames.at(-1).file}'\n`);
+        const total = t.frames.reduce((sum, x) => sum + x.dur, 0);
+        // Draw the caption bands, then stack each under its page picture.
+        const bandPage = await ctx.newPage();
+        await bandPage.setViewportSize({ width: f.W, height: f.BAND });
+        const bands = new Map();
+        for (const frame of t.frames) {
+          const key = frame.card ? "card" : "cap:" + frame.cap;
+          if (!bands.has(key)) {
+            const file = path.join(dir, `band${bands.size}.png`);
+            await bandPage.setContent(bandHtml(frame.cap, frame.card ? tour.brand.card : tour.brand.bg, tour.brand.fg, f));
+            await bandPage.screenshot({ path: file });
+            bands.set(key, file);
+          }
+          frame.bandFile = bands.get(key);
+        }
+        await bandPage.close();
+        const listOf = (name, pick) => {
+          const list = path.join(dir, name);
+          fs.writeFileSync(list, t.frames.map((x) => `file '${pick(x)}'\nduration ${x.dur.toFixed(4)}`).join("\n") + `\nfile '${pick(t.frames.at(-1))}'\n`);
+          return ["-f", "concat", "-safe", "0", "-i", list];
+        };
+        // Screenshots can be a pixel short of the scale factor; size them exactly.
+        const size = (h) => `scale=${f.W * f.SCALE}:${h * f.SCALE}:flags=lanczos,setsar=1`;
         const mp4 = path.join(OUT, `${id}-${fname}.mp4`);
-        execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", list,
-          "-vf", `fps=${FPS},scale=${f.out}:flags=lanczos,format=yuv420p`, "-c:v", "libx264", "-preset", "slow", "-crf", String(tour.crf || 23),
+        execFileSync("ffmpeg", ["-y", "-loglevel", "error",
+          ...listOf("pages.txt", (x) => x.file), ...listOf("bands.txt", (x) => x.bandFile),
+          "-filter_complex", `[0:v]fps=${FPS},${size(f.H - f.BAND)}[p];[1:v]fps=${FPS},${size(f.BAND)}[b];[p][b]vstack=shortest=1,format=yuv420p[v]`, "-map", "[v]",
+          "-c:v", "libx264", "-preset", "slow", "-crf", String(tour.crf || 23),
           "-tune", "stillimage", "-an", "-movflags", "+faststart", mp4]);
-        execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", t.frames[0].file, "-vf", `scale=${f.out}:flags=lanczos`, "-q:v", "3", path.join(OUT, `${id}-${fname}.jpg`)]);
+        const poster = t.posterFrame();
+        execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", poster.file, "-i", poster.bandFile,
+          "-filter_complex", `[0:v]${size(f.H - f.BAND)}[p];[1:v]${size(f.BAND)}[b];[p][b]vstack`, "-frames:v", "1", "-q:v", "4", path.join(OUT, `${id}-${fname}.jpg`)]);
         console.log(`${id}-${fname}: ${total.toFixed(1)}s, ${t.frames.length} frames, ${(fs.statSync(mp4).size / 1e6).toFixed(1)} MB`);
       } catch (e) {
         await page.screenshot({ path: path.join(OUT, `FAIL-${id}-${fname}.png`) }).catch(() => {});
+        process.exitCode = 1;
         console.log(`${id}-${fname}: FAILED ${String(e.message).split("\n")[0].slice(0, 160)}`);
       }
       await ctx.close();
