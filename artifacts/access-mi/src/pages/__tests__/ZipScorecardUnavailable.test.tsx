@@ -60,4 +60,29 @@ describe("ZIP scorecard when CDC PLACES fails", () => {
     expect(row).toHaveTextContent("Not available");
     expect(screen.getByText(/Score overlay not available/)).toBeInTheDocument();
   });
+
+  it("words a failed request as a load failure", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("Failed to fetch")));
+    const { container } = renderAt("/zip/48126");
+
+    expect(
+      await screen.findByText(/could not be loaded for ZIP 48126 right now, so the/),
+    ).toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/returned no/);
+  });
+
+  it("words an empty CDC response as no data, not a load failure", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => [] }),
+    );
+    const { container } = renderAt("/zip/48126");
+
+    expect(
+      await screen.findByText(/CDC PLACES returned no score measures for ZIP 48126/),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/CDC may not report this ZIP code/)).toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/could not be loaded|Failed to load/);
+    expect(screen.getAllByText("Not available")).toHaveLength(3);
+  });
 });

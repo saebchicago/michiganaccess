@@ -59,27 +59,27 @@ export const POPULAR_MEASURES = [
   "Current Cigarette Smoking", "General Health",
 ];
 
+/**
+ * Throws when the request fails (network error or non-OK status), so callers can
+ * tell that apart from an empty result, which means CDC returned no measures.
+ */
 export async function fetchZCTAData(zcta: string): Promise<PlacesMeasure[]> {
-  try {
-    const url = `${PLACES_BASE}?locationid=${encodeURIComponent(zcta)}&$limit=1000`;
-    const res = await fetch(url, { mode: "cors" });
-    if (!res.ok) return [];
-    const data = await res.json();
-    // A row without a numeric value is missing data, not 0%.
-    return data.filter((d: any) => Number.isFinite(parseFloat(d.data_value))).map((d: any) => ({
-      locationid: d.locationid,
-      measure: d.measure,
-      short_question_text: d.short_question_text,
-      category: d.category,
-      data_value: parseFloat(d.data_value),
-      data_value_type: d.data_value_type,
-      totalpopulation: parseInt(d.totalpopulation) || 0,
-      low_confidence_limit: parseFloat(d.low_confidence_limit) || 0,
-      high_confidence_limit: parseFloat(d.high_confidence_limit) || 0,
-    }));
-  } catch {
-    return [];
-  }
+  const url = `${PLACES_BASE}?locationid=${encodeURIComponent(zcta)}&$limit=1000`;
+  const res = await fetch(url, { mode: "cors" });
+  if (!res.ok) throw new Error(`CDC PLACES request failed: ${res.status}`);
+  const data = await res.json();
+  // A row without a numeric value is missing data, not 0%.
+  return data.filter((d: any) => Number.isFinite(parseFloat(d.data_value))).map((d: any) => ({
+    locationid: d.locationid,
+    measure: d.measure,
+    short_question_text: d.short_question_text,
+    category: d.category,
+    data_value: parseFloat(d.data_value),
+    data_value_type: d.data_value_type,
+    totalpopulation: parseInt(d.totalpopulation) || 0,
+    low_confidence_limit: parseFloat(d.low_confidence_limit) || 0,
+    high_confidence_limit: parseFloat(d.high_confidence_limit) || 0,
+  }));
 }
 
 // Keys must match API short_question_text exactly

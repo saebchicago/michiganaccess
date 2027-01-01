@@ -754,6 +754,7 @@ export default function ZipScorecardPage() {
           !primary.county &&
           !primary.quickStats &&
           !primary.irsData &&
+          !primary.error &&
           primary.cdcData.length === 0 && (
             <Card className="border-michigan-gold/30 bg-michigan-gold/5">
               <CardContent className="py-8 text-center space-y-3">
@@ -780,7 +781,7 @@ export default function ZipScorecardPage() {
             </Card>
           )}
 
-        {primary.error && (
+        {primary.error && primary.cdcData.length === 0 && (
           <Card className="border-destructive/30">
             <CardContent className="py-6 flex items-center gap-3">
               <AlertCircle className="h-5 w-5 text-destructive" />
@@ -794,8 +795,10 @@ export default function ZipScorecardPage() {
 
         {cdcUnavailable && (
           <p className="text-sm text-muted-foreground" role="status">
-            CDC PLACES data could not be loaded for ZIP {zip} right now, so the
-            Health, Environment and Composite scores are not available.
+            {primary.error
+              ? `CDC PLACES data could not be loaded for ZIP ${zip} right now`
+              : `CDC PLACES returned no score measures for ZIP ${zip}`}
+            , so the Health, Environment and Composite scores are not available.
             {primary.econScore !== null &&
               " The Economic score does not use CDC data and is unaffected."}
           </p>
@@ -894,7 +897,7 @@ export default function ZipScorecardPage() {
                         <IntegrityBadge
                           label="MODELED"
                           source="AccessMI derived - illustrative composite of CDC asthma/inactivity/sleep measures vs. Michigan averages"
-                          vintage="CDC + EPA indicators"
+                          vintage="CDC PLACES 2024"
                           className="mt-1"
                         />
                       </>
@@ -996,8 +999,10 @@ export default function ZipScorecardPage() {
                 </p>
                 {!comp.healthResult.available && (
                   <p className="text-[10px] text-muted-foreground mt-1">
-                    CDC PLACES data could not be loaded for ZIP {compareZip}{" "}
-                    right now, so its CDC-based scores are not available.
+                    {comp.error && comp.cdcData.length === 0
+                      ? `CDC PLACES data could not be loaded for ZIP ${compareZip} right now`
+                      : `CDC PLACES returned no score measures for ZIP ${compareZip}`}
+                    , so its CDC-based scores are not available.
                   </p>
                 )}
               </CardContent>
@@ -1271,8 +1276,9 @@ export default function ZipScorecardPage() {
                 <CardContent className="py-8 text-center">
                   <Info className="h-8 w-8 text-muted-foreground mx-auto mb-3" />
                   <p className="text-sm text-muted-foreground">
-                    CDC PLACES data could not be loaded for ZIP {zip} right
-                    now.
+                    {primary.error
+                      ? `CDC PLACES data could not be loaded for ZIP ${zip} right now.`
+                      : `CDC PLACES returned no measures for ZIP ${zip}. CDC may not report this ZIP code.`}
                   </p>
                 </CardContent>
               </Card>
