@@ -122,6 +122,16 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id) {
+          // Vite's preload helper and clsx are needed by the entry chunk. Left
+          // unassigned, Rollup placed them in vendor-pdf and vendor-charts, so
+          // every page downloaded both. Keep them with the always-loaded React
+          // chunk.
+          if (
+            id.includes("vite/preload-helper") ||
+            id.includes("node_modules/clsx/")
+          ) {
+            return "vendor-react";
+          }
           if (
             id.includes("node_modules/react/") ||
             id.includes("node_modules/react-dom/") ||

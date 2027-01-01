@@ -149,7 +149,7 @@ function Masthead({
                 className="px-4 py-2 min-h-[36px] text-[11px] font-bold uppercase tracking-[0.16em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1"
                 style={{
                   backgroundColor: active ? C.emerald : "transparent",
-                  color: active ? C.cream : `${C.emerald}bf`,
+                  color: active ? C.cream : `${C.emerald}cc`,
                 }}
               >
                 {label}
