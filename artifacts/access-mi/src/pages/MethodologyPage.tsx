@@ -1,6 +1,7 @@
 import { useEffect } from "react";
-import { BRFSS_CHECK_TEXT, BRFSS_CHECK_YEAR } from "@/config/modeledMethods";
+import { BRFSS_CHECK_TEXT, BRFSS_CHECK_YEAR, IRS_RATIO_METHOD } from "@/config/modeledMethods";
 import { PLACES_COUNTY_VINTAGE } from "@/config/placesRelease";
+import { IRS_SOI_URL, IRS_SOI_VINTAGE } from "@/data/irs-zip-income";
 import { motion } from "framer-motion";
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -1315,6 +1316,23 @@ export default function MethodologyPage() {
               <p>
                 A Michigan figure is withheld when the ZIP estimate comes from a
                 different survey year.
+              </p>
+            </CardContent>
+          </Card>
+          <Card className="mt-4">
+            <CardContent
+              id="michigan-irs-figures"
+              className="scroll-mt-32 p-6 space-y-3 text-sm text-muted-foreground leading-relaxed"
+            >
+              <h3 className="text-base font-semibold text-foreground">
+                ZIP and Michigan income figures from IRS returns
+              </h3>
+              <p>{IRS_RATIO_METHOD}</p>
+              <p>
+                Source:{" "}
+                <a className="underline" href={IRS_SOI_URL}>
+                  IRS SOI ZIP Code Data, {IRS_SOI_VINTAGE}
+                </a>
               </p>
             </CardContent>
           </Card>

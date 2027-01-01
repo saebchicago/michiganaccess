@@ -30,6 +30,7 @@ export const BRFSS_CHECK_TEXT = CHECK_LABELS.flatMap(([key, label]) => {
 export const BRFSS_CHECK_YEAR = checks["Diabetes"]?.year;
 
 export const METHODOLOGY_PLACES_HREF = "/methodology#michigan-places-figures";
+export const METHODOLOGY_IRS_HREF = "/methodology#michigan-irs-figures";
 export const METHODOLOGY_SCORES_HREF = "/methodology#limitations";
 
 export const MI_BASELINE_METHOD =
@@ -58,9 +59,17 @@ export const ENVIRONMENT_SCORE_METHOD =
   "Michigan figures. There is no verified equivalent.";
 
 export const ECONOMIC_SCORE_METHOD =
-  "An AccessMI score, not a measurement: ZIP income and EITC figures and median " +
-  "household income compared with stored Michigan reference values. The AGI and " +
-  "EITC reference values have no recorded source, so treat this score as illustrative.";
+  "An AccessMI score, not a measurement: ZIP IRS income and EITC figures and " +
+  "median household income compared with Michigan figures. It is withheld while " +
+  "any of the Michigan reference figures has no recorded source.";
+
+export const IRS_RATIO_METHOD =
+  "AccessMI computes this from IRS SOI Tax Year 2021 ZIP Code Data (file " +
+  "21zpallnoagi.csv): the IRS publishes counts and dollar totals, not this rate " +
+  "or average. Average AGI is total AGI divided by returns; EITC rate is returns " +
+  "with the credit divided by returns; self-employed is returns with " +
+  "self-employment tax divided by returns. The Michigan figure is the file's " +
+  "statewide row. Returns with negative AGI are left out.";
 
 export const COMPOSITE_SCORE_METHOD =
   "An AccessMI blend of the Health (45%), Economic (35%) and Environment (20%) " +

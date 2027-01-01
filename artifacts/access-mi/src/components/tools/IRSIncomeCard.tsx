@@ -1,7 +1,9 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { DollarSign } from "lucide-react";
-import { IRS_ZIP_DATA } from "@/data/irs-zip-income";
+import { ProvenanceTag } from "@/components/shared/ProvenanceTag";
+import { IRS_RATIO_METHOD, METHODOLOGY_IRS_HREF } from "@/config/modeledMethods";
+import { IRS_ZIP_DATA, IRS_SOI_URL, IRS_SOI_VINTAGE, MI_IRS_STATE } from "@/data/irs-zip-income";
 
 interface Props {
   zip: string;
@@ -29,8 +31,8 @@ export default function IRSIncomeCard({ zip }: Props) {
           <Badge variant="outline" className="text-[9px] ml-auto">{data.city}</Badge>
         </div>
 
-        <Figure label="Average AGI" value={`$${data.avgAGI.toLocaleString()}`} />
-        <Figure label="EITC Claim Rate" value={`${data.eitcPct}%`} />
+        <Figure label="Average AGI" value={`$${data.avgAGI.toLocaleString()} (MI $${MI_IRS_STATE.avgAGI.toLocaleString()})`} />
+        <Figure label="EITC Claim Rate" value={`${data.eitcPct}% (MI ${MI_IRS_STATE.eitcPct}%)`} />
 
         <div className="rounded-md bg-muted/50 px-3 py-2 text-xs text-foreground">
           {data.eitcPct}% of filers claim EITC - ${(data.eitcTotalAmount / 1000000).toFixed(1)}M total claimed
@@ -38,25 +40,31 @@ export default function IRSIncomeCard({ zip }: Props) {
 
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-0.5">
-            <p className="text-[10px] text-muted-foreground">Charitable Giving</p>
+            <p className="text-[10px] text-muted-foreground">Itemized Charitable Giving</p>
             <p className="text-sm font-semibold">{data.charitablePct}%</p>
             <p className="text-[10px] text-muted-foreground">
-              avg ${data.avgCharitable.toLocaleString()}
+              avg ${data.avgCharitable.toLocaleString()} (MI ${MI_IRS_STATE.avgCharitable.toLocaleString()})
             </p>
           </div>
           <div className="space-y-0.5">
             <p className="text-[10px] text-muted-foreground">Self-Employed</p>
             <p className="text-sm font-semibold">{data.selfEmployedPct}%</p>
+            <p className="text-[10px] text-muted-foreground">
+              MI {MI_IRS_STATE.selfEmployedPct}%
+            </p>
           </div>
         </div>
 
         <p className="text-[9px] text-muted-foreground">
-          Michigan comparison figures are not available: AccessMI has no recorded
-          source for them.
-        </p>
-
-        <p className="text-[9px] text-muted-foreground">
-          Source: IRS Statistics of Income, Tax Year 2021. irs.gov/statistics/soi-tax-stats-statistics-of-income
+          Source: IRS SOI ZIP Code Data, {IRS_SOI_VINTAGE}. Rates and averages are
+          computed by AccessMI.{" "}
+          <ProvenanceTag
+            label="MODELED"
+            source={IRS_SOI_URL}
+            vintage={IRS_SOI_VINTAGE}
+            method={IRS_RATIO_METHOD}
+            methodHref={METHODOLOGY_IRS_HREF}
+          />
         </p>
       </CardContent>
     </Card>

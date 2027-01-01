@@ -41,6 +41,7 @@ import {
 } from "recharts";
 import Layout from "@/components/layout/Layout";
 import Breadcrumbs from "@/components/layout/Breadcrumbs";
+import { ProvenanceTag } from "@/components/shared/ProvenanceTag";
 import { IntegrityBadge } from "@/components/chna/IntegrityBadge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -62,6 +63,8 @@ import { PLACES_SURVEY_LABEL, PLACES_ZIP_LABEL, PLACES_ZIP_VINTAGE } from "@/con
 import {
   COMPOSITE_SCORE_METHOD,
   ECONOMIC_SCORE_METHOD,
+  IRS_RATIO_METHOD,
+  METHODOLOGY_IRS_HREF,
   ENVIRONMENT_SCORE_METHOD,
   HEALTH_SCORE_METHOD,
   METHODOLOGY_PLACES_HREF,
@@ -69,7 +72,7 @@ import {
   ZIP_ESTIMATE_METHOD,
 } from "@/config/modeledMethods";
 import { PlacesBaselineNote } from "@/components/zip/PlacesBaselineNote";
-import { MI_IRS_SCORE_REFERENCE } from "@/data/irs-zip-income";
+import { MI_IRS_STATE, IRS_SOI_URL, IRS_SOI_VINTAGE } from "@/data/irs-zip-income";
 import { HUD_FMR_SOURCE } from "@/data/hud-fmr";
 import { RURALITY_ICONS } from "@/data/rurality";
 import { getScoreBand } from "@/data/zipScoreBands";
@@ -338,22 +341,47 @@ function EconCard({
   );
 }
 
+// ── Michigan figures ─────────────────────────────────────────────────────
+
+const IRS_SOURCE = `IRS SOI ZIP Code Data, ${IRS_SOI_VINTAGE}, ${IRS_SOI_URL}`;
+
+// No source for a Michigan median household income that matches the ZIP
+// column's ACS 2018-2022 figure has been read, so it stays null.
+const MI_MEDIAN_INCOME: number | null = null;
+
+const ECONOMIC_UNAVAILABLE =
+  "AccessMI has no recorded source for the Michigan median household income this score compares against.";
+
+function IrsLabel() {
+  return (
+    <ProvenanceTag
+      label="MODELED"
+      source={IRS_SOURCE}
+      vintage={IRS_SOI_VINTAGE}
+      method={IRS_RATIO_METHOD}
+      methodHref={METHODOLOGY_IRS_HREF}
+    />
+  );
+}
+
 // ── Compute Economic Score ───────────────────────────────────────────────
 
 function computeEconomicScore(
   irsData: { avgAGI: number; eitcPct: number } | null,
   quickStats: { medianIncome: number } | null,
-): number {
+  miMedianIncome: number | null,
+): number | null {
+  if (miMedianIncome === null) return null;
   if (!irsData && !quickStats) return 50;
   let score = 50;
   if (irsData) {
-    const agiRatio = irsData.avgAGI / MI_IRS_SCORE_REFERENCE.avgAGI;
+    const agiRatio = irsData.avgAGI / MI_IRS_STATE.avgAGI;
     score += Math.max(-25, Math.min(25, (agiRatio - 1) * 50));
-    const eitcDelta = MI_IRS_SCORE_REFERENCE.eitcPct - irsData.eitcPct;
+    const eitcDelta = MI_IRS_STATE.eitcPct - irsData.eitcPct;
     score += Math.max(-15, Math.min(15, eitcDelta * 0.5));
   }
   if (quickStats) {
-    const incomeRatio = quickStats.medianIncome / 63202; // MI median
+    const incomeRatio = quickStats.medianIncome / miMedianIncome;
     score += Math.max(-10, Math.min(10, (incomeRatio - 1) * 20));
   }
   return Math.round(Math.max(0, Math.min(100, score)));
@@ -453,9 +481,9 @@ function useZipMetrics(zip: string) {
   }, [cdcDataMap]);
   const econScore = useMemo(() => {
     try {
-      return computeEconomicScore(irsData, quickStats);
+      return computeEconomicScore(irsData, quickStats, MI_MEDIAN_INCOME);
     } catch {
-      return 0;
+      return null;
     }
   }, [irsData, quickStats]);
   // Null when the ZIP estimates and the Michigan baseline are from different years.
@@ -471,11 +499,11 @@ function useZipMetrics(zip: string) {
 
   const compositeScore = useMemo(() => {
     try {
-      if (healthScore === null || envScore === null) return null;
+      if (healthScore === null || envScore === null || econScore === null) return null;
       if (cdcData.length === 0 && !irsData && !quickStats) return 0;
       return Math.round(
         (healthScore ?? 0) * 0.45 +
-          (econScore ?? 0) * 0.35 +
+          econScore * 0.35 +
           (envScore ?? 0) * 0.2,
       );
     } catch {
@@ -629,16 +657,16 @@ export default function ZipScorecardPage() {
         label: "Avg AGI",
         zip1: primary.irsData?.avgAGI ?? null,
         zip2: comp.irsData?.avgAGI ?? null,
-        mi: null,
-        noMichigan: true,
+        mi: MI_IRS_STATE.avgAGI,
+        irs: true,
         unit: "$",
       },
       {
         label: "EITC Rate",
         zip1: primary.irsData?.eitcPct ?? null,
         zip2: comp.irsData?.eitcPct ?? null,
-        mi: null,
-        noMichigan: true,
+        mi: MI_IRS_STATE.eitcPct,
+        irs: true,
         unit: "%",
       },
       {
@@ -910,7 +938,10 @@ export default function ZipScorecardPage() {
                     Composite Score
                   </p>
                   {composite === null ? (
-                    <ScoreUnavailable label="Composite Score" reason={SCORE_YEAR_MISMATCH} />
+                    <ScoreUnavailable
+                      label="Composite Score"
+                      reason={primary.healthScore === null ? SCORE_YEAR_MISMATCH : ECONOMIC_UNAVAILABLE}
+                    />
                   ) : (
                     <>
                       <CompositeGauge score={composite} color={scoreColor(composite)} />
@@ -956,19 +987,25 @@ export default function ZipScorecardPage() {
                 <Card>
                   <CardContent className="py-5 flex flex-col items-center gap-1">
                     <DollarSign className="h-4 w-4 text-michigan-gold-deep mb-1" />
-                    <ScoreGauge
-                      score={primary.econScore}
-                      color={scoreColor(primary.econScore)}
-                      label="Economic Score"
-                    />
-                    <IntegrityBadge
-                      label="MODELED"
-                      source="AccessMI derived - illustrative composite of IRS SOI AGI/EITC ratios and Census ACS median income vs. stored Michigan reference values"
-                      vintage="IRS SOI + Census ACS"
-                      method={ECONOMIC_SCORE_METHOD}
-                      methodHref={METHODOLOGY_SCORES_HREF}
-                      className="mt-1"
-                    />
+                    {primary.econScore === null ? (
+                      <ScoreUnavailable label="Economic Score" reason={ECONOMIC_UNAVAILABLE} />
+                    ) : (
+                      <>
+                        <ScoreGauge
+                          score={primary.econScore}
+                          color={scoreColor(primary.econScore)}
+                          label="Economic Score"
+                        />
+                        <IntegrityBadge
+                          label="MODELED"
+                          source="AccessMI derived - illustrative composite of IRS SOI AGI/EITC ratios and Census ACS median income vs. Michigan figures"
+                          vintage="IRS SOI + Census ACS"
+                          method={ECONOMIC_SCORE_METHOD}
+                          methodHref={METHODOLOGY_SCORES_HREF}
+                          className="mt-1"
+                        />
+                      </>
+                    )}
                   </CardContent>
                 </Card>
                 <Card>
@@ -1079,6 +1116,7 @@ export default function ZipScorecardPage() {
                         </td>
                         <td className="py-2 text-right font-mono text-muted-foreground tabular-nums">
                           {"noMichigan" in row ? "Not available" : fmtVal(row.mi, row.unit)}
+                          {"irs" in row && <IrsLabel />}
                         </td>
                       </tr>
                     ))}
@@ -1099,8 +1137,9 @@ export default function ZipScorecardPage() {
                 </div>
                 <PlacesBaselineNote className="mt-1" />
                 <p className="text-[10px] text-muted-foreground mt-1">
-                  Michigan figures for AGI, EITC and rent are not available:
-                  AccessMI has no recorded source for them.
+                  ZIP and Michigan AGI and EITC figures are computed from the IRS{" "}
+                  {IRS_SOI_VINTAGE} ZIP file. Michigan rent is not available:
+                  AccessMI has not read a HUD figure for it.
                 </p>
                 {comparisonRows.some((r) => r.unit === "$" && (r.zip1 === null || r.zip2 === null)) && (
                   <p className="text-[10px] text-muted-foreground mt-1">
@@ -1113,9 +1152,14 @@ export default function ZipScorecardPage() {
                   * Modeled - AccessMI-derived composite, not a directly
                   sourced statistic.
                 </p>
-                {[primary, comp].some((z) => z.compositeScore === null) && (
+                <p className="text-[10px] text-muted-foreground mt-1">
+                  Economic and Composite scores are not available.{" "}
+                  {ECONOMIC_UNAVAILABLE}
+                </p>
+                {[primary, comp].some((z) => z.healthScore === null) && (
                   <p className="text-[10px] text-muted-foreground mt-1">
-                    Some scores are not available. {SCORE_YEAR_MISMATCH}
+                    Health or Environment scores are not available.{" "}
+                    {SCORE_YEAR_MISMATCH}
                   </p>
                 )}
               </CardContent>
@@ -1484,24 +1528,27 @@ export default function ZipScorecardPage() {
               )}
               {primary.irsData && (
                 <>
+                  <p className="text-xs text-muted-foreground col-span-full">
+                    IRS SOI {IRS_SOI_VINTAGE} figures <IrsLabel />
+                  </p>
                   <EconCard
                     label="Avg Adjusted Gross Income"
                     value={primary.irsData.avgAGI}
                     format="$"
-                    benchmark="MI figure not available: no recorded source"
-                    source="IRS SOI 2021"
+                    benchmark={`MI: $${MI_IRS_STATE.avgAGI.toLocaleString()} (modeled)`}
+                    source="IRS SOI Tax Year 2021"
                   />
                   <EconCard
                     label="EITC Participation"
                     value={`${primary.irsData.eitcPct}%`}
-                    benchmark="MI figure not available: no recorded source"
-                    source="IRS SOI 2021"
+                    benchmark={`MI: ${MI_IRS_STATE.eitcPct}% (modeled)`}
+                    source="IRS SOI Tax Year 2021"
                   />
                   <EconCard
                     label="Self-Employed"
                     value={`${primary.irsData.selfEmployedPct}%`}
-                    benchmark="MI figure not available: no recorded source"
-                    source="IRS SOI 2021"
+                    benchmark={`MI: ${MI_IRS_STATE.selfEmployedPct}% (modeled)`}
+                    source="IRS SOI Tax Year 2021"
                   />
                 </>
               )}
@@ -1880,17 +1927,12 @@ export default function ZipScorecardPage() {
                 )}
 
                 <div className="flex justify-end">
-                  {composite === null || !compositeTier ? (
-                    <p className="text-xs text-muted-foreground">
-                      CHNA export is not available without a composite score.
-                    </p>
-                  ) : (
                   <Suspense fallback={null}>
                     <CHNAExport
                       zip={zip}
                       county={primary.county ?? ""}
                       equityScore={composite}
-                      equityTier={compositeTier.tier}
+                      equityTier={compositeTier?.tier ?? null}
                       topConcerns={[
                         ...primary.healthResult.concerns,
                         ...(primary.healthResult.strengths.length === 0
@@ -1899,7 +1941,6 @@ export default function ZipScorecardPage() {
                       ]}
                     />
                   </Suspense>
-                  )}
                 </div>
               </div>
             ) : !demographicsLoading ? (
@@ -2043,9 +2084,8 @@ export default function ZipScorecardPage() {
             </p>
             <p>
               <strong>Economic Score</strong> - Based on adjusted gross income,
-              EITC participation, and median household income relative to stored
-              reference values. The AGI and EITC reference values have no
-              recorded source.
+              EITC participation, and median household income relative to
+              Michigan figures.
             </p>
             <p>
               <strong>Environment Score</strong> - Derived from asthma

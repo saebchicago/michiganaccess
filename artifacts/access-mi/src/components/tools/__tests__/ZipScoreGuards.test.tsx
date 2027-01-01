@@ -53,10 +53,15 @@ describe("scores against the Michigan baseline", () => {
 });
 
 describe("IRS income card", () => {
-  it("renders the ZIP figures and no unsourced Michigan figure", () => {
-    const { container } = render(<IRSIncomeCard zip="48201" />);
-    expect(container.textContent).toContain("$28,500");
-    expect(container.textContent).toMatch(/Michigan comparison figures are not available/);
-    expect(container.textContent).not.toMatch(/MI avg|52,800|19\.2%|3,800/);
+  it("renders ZIP and Michigan figures computed from the IRS file", () => {
+    const { container } = render(
+      <MemoryRouter>
+        <IRSIncomeCard zip="48201" />
+      </MemoryRouter>,
+    );
+    expect(container.textContent).toContain("$56,323 (MI $79,368)");
+    expect(container.textContent).toContain("35.9% (MI 19.5%)");
+    expect(container.textContent).toContain("MODELED");
+    expect(container.textContent).not.toMatch(/28,500|52,800|19\.2%|3,800/);
   });
 });

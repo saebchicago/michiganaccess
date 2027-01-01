@@ -103,16 +103,28 @@ describe("ZIP scorecard comparison table", () => {
     expect(cells("Obesity")[2]).toBe("N/A");
   });
 
-  it("renders no unsourced Michigan AGI, EITC or rent figure", async () => {
+  it("shows IRS-derived Michigan figures, and no unsourced rent figure", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => [] })));
     renderAt("/zip/48201?compare=49686");
 
     await screen.findByRole("columnheader", { name: "Michigan (modeled)" });
-    for (const label of ["Avg AGI", "EITC Rate", "Avg Rent (2BR)"]) {
-      expect(cells(label)[2]).toBe("Not available");
-    }
-    expect(screen.getByText(/has no recorded source for them/)).toBeInTheDocument();
-    expect(document.body.textContent).not.toMatch(/52,800|19\.2%|1,020|MI avg/);
+    expect(cells("Avg AGI")[0]).toBe("$56,323");
+    expect(cells("Avg AGI")[2]).toMatch(/^\$79,368.*MODELED/);
+    expect(cells("EITC Rate")[0]).toBe("35.9%");
+    expect(cells("EITC Rate")[2]).toMatch(/^19\.5%.*MODELED/);
+    expect(cells("Avg Rent (2BR)")[2]).toBe("Not available");
+    expect(document.body.textContent).not.toMatch(/52,800|19\.2%|1,020/);
+  });
+
+  it("withholds Economic and Composite scores while a reference is unsourced", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => [] })));
+    renderAt("/zip/48201?compare=49686");
+
+    await screen.findByRole("columnheader", { name: "Michigan (modeled)" });
+    expect(cells("Composite Score *")[0]).toBe("Not available");
+    expect(
+      screen.getAllByText(/no recorded source for the Michigan median household income/).length,
+    ).toBeGreaterThan(0);
   });
 
   it("withholds the CDC-based scores when the ZIP survey year differs", async () => {
@@ -129,7 +141,7 @@ describe("ZIP scorecard comparison table", () => {
     renderAt("/zip/48201?compare=49686");
 
     await waitFor(() => expect(cells("Composite Score *")[0]).toBe("Not available"));
-    expect(cells("Composite Score *")[1]).toMatch(/^\d+$/);
+    expect(cells("Composite Score *")[1]).toBe("Not available");
     // Composite gauge, Health gauge, and the comparison note give the reason.
     expect(screen.getAllByText(/different survey year than AccessMI/).length).toBeGreaterThan(1);
   });
