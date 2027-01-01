@@ -1,5 +1,6 @@
 import { useEffect, useRef, useCallback } from "react";
 import L from "leaflet";
+import { escapeHtml } from "@/lib/escapeHtml";
 
 const SEMCOG_SIDEWALKS_URL =
   "https://gis.semcog.org/server/rest/services/Hosted/Sidewalks_and_Crosswalks/FeatureServer/0/query";
@@ -91,8 +92,8 @@ export default function SemcogSidewalkLayer({ map, visible = false }: SemcogSide
           layer.bindPopup(
             `<div style="font-family:system-ui,sans-serif;">
               <div style="font-size:13px;font-weight:700;color:#003B5C;margin-bottom:4px;">Sidewalk</div>
-              ${p.STREET_NAME ? `<div style="font-size:11px;color:#64748b;">${p.STREET_NAME}</div>` : ""}
-              ${p.MUNICIPALITY ? `<div style="font-size:11px;color:#64748b;">${p.MUNICIPALITY}</div>` : ""}
+              ${p.STREET_NAME ? `<div style="font-size:11px;color:#64748b;">${escapeHtml(p.STREET_NAME)}</div>` : ""}
+              ${p.MUNICIPALITY ? `<div style="font-size:11px;color:#64748b;">${escapeHtml(p.MUNICIPALITY)}</div>` : ""}
               <div style="font-size:9px;color:#94a3b8;margin-top:4px;">Source: SEMCOG (AI-digitized, ~Tier 1-2)</div>
             </div>`
           );
@@ -117,8 +118,8 @@ export default function SemcogSidewalkLayer({ map, visible = false }: SemcogSide
           layer.bindPopup(
             `<div style="font-family:system-ui,sans-serif;">
               <div style="font-size:13px;font-weight:700;color:#003B5C;margin-bottom:4px;">Crosswalk</div>
-              ${p.STREET_NAME ? `<div style="font-size:11px;color:#64748b;">${p.STREET_NAME}</div>` : ""}
-              ${p.MUNICIPALITY ? `<div style="font-size:11px;color:#64748b;">${p.MUNICIPALITY}</div>` : ""}
+              ${p.STREET_NAME ? `<div style="font-size:11px;color:#64748b;">${escapeHtml(p.STREET_NAME)}</div>` : ""}
+              ${p.MUNICIPALITY ? `<div style="font-size:11px;color:#64748b;">${escapeHtml(p.MUNICIPALITY)}</div>` : ""}
               <div style="font-size:9px;color:#94a3b8;margin-top:4px;">Source: SEMCOG (AI-digitized, ~Tier 1-2)</div>
             </div>`
           );

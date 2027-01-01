@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import L from "leaflet";
 import type { VehiclePosition } from "@/hooks/useGTFSRealtime";
+import { escapeHtml } from "@/lib/escapeHtml";
 
 function createBusIcon(color: string, bearing?: number) {
   const rotation = bearing ? `transform: rotate(${bearing}deg);` : "";
@@ -54,9 +55,9 @@ export default function VehiclePositionLayer({ map, vehicles, visible }: Vehicle
 
       marker.bindPopup(`
         <div style="font-family:system-ui,sans-serif;min-width:180px;">
-          <div style="font-size:13px;font-weight:700;color:#003B5C;">🚌 ${v.agency}</div>
-          ${v.label ? `<div style="font-size:12px;color:#475569;">Vehicle: ${v.label}</div>` : ""}
-          ${v.routeId ? `<div style="font-size:12px;color:#475569;">Route: ${v.routeId}</div>` : ""}
+          <div style="font-size:13px;font-weight:700;color:#003B5C;">🚌 ${escapeHtml(v.agency)}</div>
+          ${v.label ? `<div style="font-size:12px;color:#475569;">Vehicle: ${escapeHtml(v.label)}</div>` : ""}
+          ${v.routeId ? `<div style="font-size:12px;color:#475569;">Route: ${escapeHtml(v.routeId)}</div>` : ""}
           ${speedMph ? `<div style="font-size:11px;color:#64748b;">Speed: ${speedMph} mph</div>` : ""}
           <div style="font-size:10px;color:#94a3b8;margin-top:4px;">Updated: ${timeStr}</div>
           <div style="font-size:9px;color:#94a3b8;">Refreshes every 30s</div>
