@@ -478,9 +478,10 @@ function useZipMetrics(zip: string) {
 // MI average metrics for comparison table
 const MI_AVG_METRICS = {
   compositeScore: 50,
-  uninsuredRate: 5.2,
-  diabetes: 11.5,
-  obesity: 36.2,
+  // Same Michigan values the health tab compares these PLACES measures against.
+  uninsuredRate: MI_STATE_AVERAGES["Health Insurance"],
+  diabetes: MI_STATE_AVERAGES["Diabetes"],
+  obesity: MI_STATE_AVERAGES["Obesity"],
   avgAGI: MI_IRS_STATE_AVERAGES.avgAGI,
   eitcRate: MI_IRS_STATE_AVERAGES.eitcPct,
   avgRent: MI_FMR_AVERAGE_2BR,
@@ -554,9 +555,9 @@ export default function ZipScorecardPage() {
     if (!compareZip) return [];
 
     const getUninsured = (cdcMap: Record<string, number>) =>
-      cdcMap["No Health Insurance"] ?? null;
+      cdcMap["Health Insurance"] ?? null;
     const getDiabetes = (cdcMap: Record<string, number>) =>
-      cdcMap["Diagnosed Diabetes"] ?? null;
+      cdcMap["Diabetes"] ?? null;
     const getObesity = (cdcMap: Record<string, number>) =>
       cdcMap["Obesity"] ?? null;
 
@@ -569,7 +570,7 @@ export default function ZipScorecardPage() {
         unit: "/100",
       },
       {
-        label: "Uninsured Rate",
+        label: "Uninsured Rate (ages 18-64)",
         zip1: getUninsured(primary.cdcDataMap),
         zip2: getUninsured(comp.cdcDataMap),
         mi: MI_AVG_METRICS.uninsuredRate,
@@ -1019,6 +1020,24 @@ export default function ZipScorecardPage() {
                     ))}
                   </tbody>
                 </table>
+                <div className="flex items-center gap-1.5 flex-wrap mt-2">
+                  <p className="text-[10px] text-muted-foreground">
+                    ZIP values for uninsured, diabetes and obesity are CDC
+                    PLACES estimates.
+                  </p>
+                  <IntegrityBadge
+                    label="MODELED"
+                    source="CDC PLACES ZCTA model-based crude prevalence"
+                    vintage="2024 release"
+                  />
+                </div>
+                {comparisonRows.some((r) => r.unit === "$" && (r.zip1 === null || r.zip2 === null)) && (
+                  <p className="text-[10px] text-muted-foreground mt-1">
+                    N/A for AGI, EITC or rent means AccessMI has not loaded that
+                    figure for the ZIP. Its IRS and HUD files cover selected
+                    Michigan ZIP codes only.
+                  </p>
+                )}
                 <p className="text-[10px] text-muted-foreground mt-2">
                   * Modeled - AccessMI-derived composite, not a directly
                   sourced statistic.

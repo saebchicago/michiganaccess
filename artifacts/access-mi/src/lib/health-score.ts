@@ -65,7 +65,7 @@ export function getAccessTier(score: number): AccessTier {
     label: "Strong Access",
     badge: "Tier 1 - Strong Access",
     color: "text-emerald-600",
-    context: "This ZIP ranks among Michigan's strongest for healthcare access.",
+    context: "This score falls in the highest of five fixed score bands.",
     opportunity: "Model community for replication strategies.",
   };
   if (score >= 60) return {
@@ -73,7 +73,7 @@ export function getAccessTier(score: number): AccessTier {
     label: "Moderate Access",
     badge: "Tier 2 - Moderate Access",
     color: "text-teal-600",
-    context: "This ZIP is near the Michigan average for healthcare access.",
+    context: "This score falls in the second-highest of five fixed score bands.",
     opportunity: "Targeted investments could move this community to Tier 1.",
   };
   if (score >= 40) return {
@@ -89,7 +89,7 @@ export function getAccessTier(score: number): AccessTier {
     label: "Priority Access Area",
     badge: "Tier 4 - Priority Access Area",
     color: "text-orange-700",
-    context: "This ZIP is in the bottom 40% for healthcare access in Michigan.",
+    context: "This score falls in the second-lowest of five fixed score bands.",
     opportunity: "High-opportunity area for health investment and FQHC expansion.",
   };
   return {
