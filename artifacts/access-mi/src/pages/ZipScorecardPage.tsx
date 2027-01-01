@@ -1,5 +1,5 @@
 import { AI_CHAT_ENABLED } from "@/config/aiChat";
-import { useMemo, useState, useCallback } from "react";
+import { useMemo, useState, useCallback, type ReactNode } from "react";
 import {
   useParams,
   Link,
@@ -63,8 +63,9 @@ import { PLACES_SURVEY_LABEL, PLACES_ZIP_LABEL, PLACES_ZIP_VINTAGE } from "@/con
 import {
   COMPOSITE_SCORE_METHOD,
   ECONOMIC_SCORE_METHOD,
-  IRS_RATIO_METHOD,
-  METHODOLOGY_IRS_HREF,
+  IRS_MEAN_NOTE,
+  IRS_SMALL_BASE,
+  IRS_SMALL_BASE_NOTE,
   ENVIRONMENT_SCORE_METHOD,
   HEALTH_SCORE_METHOD,
   METHODOLOGY_PLACES_HREF,
@@ -72,7 +73,8 @@ import {
   ZIP_ESTIMATE_METHOD,
 } from "@/config/modeledMethods";
 import { PlacesBaselineNote } from "@/components/zip/PlacesBaselineNote";
-import { MI_IRS_STATE, IRS_SOI_URL, IRS_SOI_VINTAGE } from "@/data/irs-zip-income";
+import { MI_IRS_STATE, IRS_SOI_VINTAGE } from "@/data/irs-zip-income";
+import { IrsBase, IrsLabel } from "@/components/zip/IrsNotes";
 import { HUD_FMR_SOURCE } from "@/data/hud-fmr";
 import { RURALITY_ICONS } from "@/data/rurality";
 import { getScoreBand } from "@/data/zipScoreBands";
@@ -292,6 +294,8 @@ function EconCard({
   source,
   estimate,
   moe,
+  badge,
+  note,
 }: {
   label: string;
   value: string | number;
@@ -303,6 +307,8 @@ function EconCard({
    * with no MOE concept. */
   estimate?: number | null;
   moe?: number | null;
+  badge?: ReactNode;
+  note?: ReactNode;
 }) {
   const reliability =
     estimate !== undefined ? getReliability(estimate, moe ?? null) : null;
@@ -315,6 +321,7 @@ function EconCard({
             {label}
           </p>
           {reliability && <MoEBadge estimate={estimate ?? null} moe={moe ?? null} />}
+          {badge}
         </div>
         {suppressed ? (
           <SuppressedEstimate source={source} />
@@ -333,6 +340,7 @@ function EconCard({
             {benchmark && (
               <p className="text-[10px] text-muted-foreground">{benchmark}</p>
             )}
+            {note}
             <p className="text-[9px] text-muted-foreground/60">{source}</p>
           </>
         )}
@@ -343,26 +351,12 @@ function EconCard({
 
 // ── Michigan figures ─────────────────────────────────────────────────────
 
-const IRS_SOURCE = `IRS SOI ZIP Code Data, ${IRS_SOI_VINTAGE}, ${IRS_SOI_URL}`;
-
 // No source for a Michigan median household income that matches the ZIP
 // column's ACS 2018-2022 figure has been read, so it stays null.
 const MI_MEDIAN_INCOME: number | null = null;
 
 const ECONOMIC_UNAVAILABLE =
   "AccessMI has no recorded source for the Michigan median household income this score compares against.";
-
-function IrsLabel() {
-  return (
-    <ProvenanceTag
-      label="MODELED"
-      source={IRS_SOURCE}
-      vintage={IRS_SOI_VINTAGE}
-      method={IRS_RATIO_METHOD}
-      methodHref={METHODOLOGY_IRS_HREF}
-    />
-  );
-}
 
 // ── Compute Economic Score ───────────────────────────────────────────────
 
@@ -658,6 +652,11 @@ export default function ZipScorecardPage() {
         zip1: primary.irsData?.avgAGI ?? null,
         zip2: comp.irsData?.avgAGI ?? null,
         mi: MI_IRS_STATE.avgAGI,
+        bases: [
+          primary.irsData?.totalReturns,
+          comp.irsData?.totalReturns,
+          MI_IRS_STATE.totalReturns,
+        ],
         irs: true,
         unit: "$",
       },
@@ -1084,19 +1083,19 @@ export default function ZipScorecardPage() {
             {/* Comparison Table */}
             <Card>
               <CardContent className="py-4 overflow-x-auto">
-                <table className="w-full text-sm">
+                <table className="w-full text-xs sm:text-sm">
                   <thead>
                     <tr className="border-b border-border">
                       <th className="text-left py-2 text-xs font-semibold text-muted-foreground">
                         Metric
                       </th>
-                      <th className="text-right py-2 text-xs font-semibold text-primary">
+                      <th className="pl-2 text-right py-2 text-xs font-semibold text-primary">
                         {zip}
                       </th>
-                      <th className="text-right py-2 text-xs font-semibold text-michigan-teal-deep">
+                      <th className="pl-2 text-right py-2 text-xs font-semibold text-michigan-teal-deep">
                         {compareZip}
                       </th>
-                      <th className="text-right py-2 text-xs font-semibold text-muted-foreground">
+                      <th className="pl-2 text-right py-2 text-xs font-semibold text-muted-foreground">
                         Michigan (modeled)
                       </th>
                     </tr>
@@ -1107,16 +1106,25 @@ export default function ZipScorecardPage() {
                         key={row.label}
                         className="border-b border-border/40 last:border-0"
                       >
-                        <td className="py-2 text-foreground">{row.label}</td>
-                        <td className="py-2 text-right font-mono font-semibold tabular-nums text-primary">
+                        <td className="py-2 align-top text-foreground">
+                          {row.label}
+                          {"irs" in row && (
+                            <span className="block">
+                              <IrsLabel />
+                            </span>
+                          )}
+                        </td>
+                        <td className="py-2 pl-2 align-top text-right font-mono font-semibold tabular-nums text-primary">
                           {fmtVal(row.zip1, row.unit)}
+                          {row.bases?.[0] && <IrsBase count={row.bases[0]} compact />}
                         </td>
-                        <td className="py-2 text-right font-mono font-semibold tabular-nums text-michigan-teal-deep">
+                        <td className="py-2 pl-2 align-top text-right font-mono font-semibold tabular-nums text-michigan-teal-deep">
                           {fmtVal(row.zip2, row.unit)}
+                          {row.bases?.[1] && <IrsBase count={row.bases[1]} compact />}
                         </td>
-                        <td className="py-2 text-right font-mono text-muted-foreground tabular-nums">
+                        <td className="py-2 pl-2 align-top text-right font-mono text-muted-foreground tabular-nums">
                           {"noMichigan" in row ? "Not available" : fmtVal(row.mi, row.unit)}
-                          {"irs" in row && <IrsLabel />}
+                          {row.bases?.[2] && <IrsBase count={row.bases[2]} compact />}
                         </td>
                       </tr>
                     ))}
@@ -1135,10 +1143,17 @@ export default function ZipScorecardPage() {
                     methodHref={METHODOLOGY_PLACES_HREF}
                   />
                 </div>
+                {[primary, comp].some(
+                  (z) => z.irsData && z.irsData.totalReturns < IRS_SMALL_BASE,
+                ) && (
+                  <p className="text-[10px] text-foreground mt-1">
+                    {IRS_SMALL_BASE_NOTE}
+                  </p>
+                )}
                 <PlacesBaselineNote className="mt-1" />
                 <p className="text-[10px] text-muted-foreground mt-1">
                   ZIP and Michigan AGI and EITC figures are computed from the IRS{" "}
-                  {IRS_SOI_VINTAGE} ZIP file. Michigan rent is not available:
+                  {IRS_SOI_VINTAGE} ZIP file. {IRS_MEAN_NOTE} Michigan rent is not available:
                   AccessMI has not read a HUD figure for it.
                 </p>
                 {comparisonRows.some((r) => r.unit === "$" && (r.zip1 === null || r.zip2 === null)) && (
@@ -1529,24 +1544,28 @@ export default function ZipScorecardPage() {
               {primary.irsData && (
                 <>
                   <p className="text-xs text-muted-foreground col-span-full">
-                    IRS SOI {IRS_SOI_VINTAGE} figures <IrsLabel />
+                    IRS SOI {IRS_SOI_VINTAGE} figures. {IRS_MEAN_NOTE}
                   </p>
                   <EconCard
                     label="Avg Adjusted Gross Income"
                     value={primary.irsData.avgAGI}
                     format="$"
+                    badge={<IrsLabel />}
+                    note={<IrsBase count={primary.irsData.totalReturns} />}
                     benchmark={`MI: $${MI_IRS_STATE.avgAGI.toLocaleString()} (modeled)`}
                     source="IRS SOI Tax Year 2021"
                   />
                   <EconCard
                     label="EITC Participation"
                     value={`${primary.irsData.eitcPct}%`}
+                    badge={<IrsLabel />}
                     benchmark={`MI: ${MI_IRS_STATE.eitcPct}% (modeled)`}
                     source="IRS SOI Tax Year 2021"
                   />
                   <EconCard
                     label="Self-Employed"
                     value={`${primary.irsData.selfEmployedPct}%`}
+                    badge={<IrsLabel />}
                     benchmark={`MI: ${MI_IRS_STATE.selfEmployedPct}% (modeled)`}
                     source="IRS SOI Tax Year 2021"
                   />

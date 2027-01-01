@@ -108,10 +108,15 @@ describe("ZIP scorecard comparison table", () => {
     renderAt("/zip/48201?compare=49686");
 
     await screen.findByRole("columnheader", { name: "Michigan (modeled)" });
-    expect(cells("Avg AGI")[0]).toBe("$56,323");
-    expect(cells("Avg AGI")[2]).toMatch(/^\$79,368.*MODELED/);
+    expect(cells("Avg AGI")[0]).toBe("$56,3234,480 returns");
+    expect(cells("Avg AGI")[2]).toBe("$79,3684,782,570 returns");
     expect(cells("EITC Rate")[0]).toBe("35.9%");
-    expect(cells("EITC Rate")[2]).toMatch(/^19\.5%.*MODELED/);
+    expect(cells("EITC Rate")[2]).toBe("19.5%");
+    // One label per IRS row, beside the metric name, covers all three values.
+    for (const label of ["Avg AGI", "EITC Rate"]) {
+      expect(screen.getByText(label, { selector: "td" }).textContent).toContain("MODELED");
+    }
+    expect(screen.getByText(/IRS averages are means, not medians/)).toBeInTheDocument();
     expect(cells("Avg Rent (2BR)")[2]).toBe("Not available");
     expect(document.body.textContent).not.toMatch(/52,800|19\.2%|1,020/);
   });

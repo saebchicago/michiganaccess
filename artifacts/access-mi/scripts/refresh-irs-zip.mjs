@@ -62,6 +62,7 @@ function figures(zip) {
     eitcPct: round1((100 * n("N59660")) / n("N1")),
     eitcTotalAmount: n("A59660") * 1000,
     charitablePct: round1((100 * n("N19700")) / n("N1")),
+    charitableReturns: n("N19700"),
     avgCharitable: Math.round((n("A19700") * 1000) / n("N19700")),
     selfEmployedPct: round1((100 * n("N09400")) / n("N1")),
   };
@@ -101,6 +102,8 @@ export interface IRSFigures {
   eitcTotalAmount: number;
   /** Share of returns itemizing charitable contributions. */
   charitablePct: number;
+  /** Itemizing returns with charitable contributions (N19700), the base of avgCharitable. */
+  charitableReturns: number;
   avgCharitable: number;
   /** Share of returns with self-employment tax. */
   selfEmployedPct: number;

@@ -22,6 +22,8 @@ export interface IRSFigures {
   eitcTotalAmount: number;
   /** Share of returns itemizing charitable contributions. */
   charitablePct: number;
+  /** Itemizing returns with charitable contributions (N19700), the base of avgCharitable. */
+  charitableReturns: number;
   avgCharitable: number;
   /** Share of returns with self-employment tax. */
   selfEmployedPct: number;
@@ -33,37 +35,37 @@ export interface IRSZipIncome extends IRSFigures {
   county: string;
 }
 
-export const MI_IRS_STATE: IRSFigures = { totalReturns: 4782570, avgAGI: 79368, eitcReturns: 933990, eitcPct: 19.5, eitcTotalAmount: 1874397000, charitablePct: 4.8, avgCharitable: 16583, selfEmployedPct: 11.8 };
+export const MI_IRS_STATE: IRSFigures = { totalReturns: 4782570, avgAGI: 79368, eitcReturns: 933990, eitcPct: 19.5, eitcTotalAmount: 1874397000, charitablePct: 4.8, charitableReturns: 229000, avgCharitable: 16583, selfEmployedPct: 11.8 };
 
 export const IRS_ZIP_DATA: Record<string, IRSZipIncome> = {
-  "48201": { zip: "48201", city: "Detroit", county: "Wayne", totalReturns: 4480, avgAGI: 56323, eitcReturns: 1610, eitcPct: 35.9, eitcTotalAmount: 3819000, charitablePct: 5.1, avgCharitable: 11030, selfEmployedPct: 13.4 },
-  "48126": { zip: "48126", city: "Dearborn", county: "Wayne", totalReturns: 21300, avgAGI: 43397, eitcReturns: 8770, eitcPct: 41.2, eitcTotalAmount: 23626000, charitablePct: 2.1, avgCharitable: 17916, selfEmployedPct: 19.3 },
-  "48075": { zip: "48075", city: "Southfield", county: "Oakland", totalReturns: 10570, avgAGI: 61986, eitcReturns: 2210, eitcPct: 20.9, eitcTotalAmount: 4357000, charitablePct: 9.8, avgCharitable: 20125, selfEmployedPct: 12.8 },
-  "48084": { zip: "48084", city: "Troy", county: "Oakland", totalReturns: 7850, avgAGI: 134455, eitcReturns: 640, eitcPct: 8.2, eitcTotalAmount: 993000, charitablePct: 7.1, avgCharitable: 15027, selfEmployedPct: 13.2 },
-  "48103": { zip: "48103", city: "Ann Arbor", county: "Washtenaw", totalReturns: 28020, avgAGI: 140256, eitcReturns: 2530, eitcPct: 9, eitcTotalAmount: 3773000, charitablePct: 10.6, avgCharitable: 14379, selfEmployedPct: 17.6 },
-  "49503": { zip: "49503", city: "Grand Rapids", county: "Kent", totalReturns: 18180, avgAGI: 124872, eitcReturns: 4230, eitcPct: 23.3, eitcTotalAmount: 8227000, charitablePct: 3.3, avgCharitable: 125352, selfEmployedPct: 12.9 },
-  "48823": { zip: "48823", city: "East Lansing", county: "Ingham", totalReturns: 18110, avgAGI: 112255, eitcReturns: 2700, eitcPct: 14.9, eitcTotalAmount: 4205000, charitablePct: 7.2, avgCharitable: 27890, selfEmployedPct: 13.7 },
-  "48502": { zip: "48502", city: "Flint", county: "Genesee", totalReturns: 440, avgAGI: 196527, eitcReturns: 110, eitcPct: 25, eitcTotalAmount: 180000, charitablePct: 6.8, avgCharitable: 207300, selfEmployedPct: 11.4 },
-  "48601": { zip: "48601", city: "Saginaw", county: "Saginaw", totalReturns: 13680, avgAGI: 33452, eitcReturns: 6270, eitcPct: 45.8, eitcTotalAmount: 16148000, charitablePct: 1.5, avgCharitable: 16352, selfEmployedPct: 10.2 },
-  "49001": { zip: "49001", city: "Kalamazoo", county: "Kalamazoo", totalReturns: 9700, avgAGI: 46628, eitcReturns: 2990, eitcPct: 30.8, eitcTotalAmount: 6430000, charitablePct: 1.6, avgCharitable: 11606, selfEmployedPct: 11.3 },
-  "48154": { zip: "48154", city: "Livonia", county: "Wayne", totalReturns: 20310, avgAGI: 84473, eitcReturns: 1820, eitcPct: 9, eitcTotalAmount: 2672000, charitablePct: 6.3, avgCharitable: 7987, selfEmployedPct: 10.5 },
-  "48067": { zip: "48067", city: "Royal Oak", county: "Oakland", totalReturns: 13700, avgAGI: 114101, eitcReturns: 1040, eitcPct: 7.6, eitcTotalAmount: 1210000, charitablePct: 10.7, avgCharitable: 6909, selfEmployedPct: 13.4 },
-  "48310": { zip: "48310", city: "Sterling Heights", county: "Macomb", totalReturns: 21010, avgAGI: 53754, eitcReturns: 5060, eitcPct: 24.1, eitcTotalAmount: 11278000, charitablePct: 3.6, avgCharitable: 7829, selfEmployedPct: 12.9 },
-  "49684": { zip: "49684", city: "Traverse City", county: "Grand Traverse", totalReturns: 11630, avgAGI: 99160, eitcReturns: 1360, eitcPct: 11.7, eitcTotalAmount: 2064000, charitablePct: 7, avgCharitable: 14965, selfEmployedPct: 16.2 },
-  "49855": { zip: "49855", city: "Marquette", county: "Marquette", totalReturns: 14990, avgAGI: 75399, eitcReturns: 2090, eitcPct: 13.9, eitcTotalAmount: 2964000, charitablePct: 3.2, avgCharitable: 25656, selfEmployedPct: 11 },
-  "48009": { zip: "48009", city: "Birmingham", county: "Oakland", totalReturns: 10830, avgAGI: 473783, eitcReturns: 530, eitcPct: 4.9, eitcTotalAmount: 671000, charitablePct: 25.9, avgCharitable: 33581, selfEmployedPct: 21.7 },
-  "48375": { zip: "48375", city: "Novi", county: "Oakland", totalReturns: 11280, avgAGI: 114237, eitcReturns: 930, eitcPct: 8.2, eitcTotalAmount: 1432000, charitablePct: 6.6, avgCharitable: 11718, selfEmployedPct: 11.7 },
-  "48197": { zip: "48197", city: "Ypsilanti", county: "Washtenaw", totalReturns: 29830, avgAGI: 65998, eitcReturns: 5740, eitcPct: 19.2, eitcTotalAmount: 10552000, charitablePct: 5.5, avgCharitable: 10279, selfEmployedPct: 13.6 },
-  "48146": { zip: "48146", city: "Lincoln Park", county: "Wayne", totalReturns: 18960, avgAGI: 42872, eitcReturns: 5350, eitcPct: 28.2, eitcTotalAmount: 11489000, charitablePct: 1.3, avgCharitable: 7154, selfEmployedPct: 9.4 },
-  "48180": { zip: "48180", city: "Taylor", county: "Wayne", totalReturns: 30550, avgAGI: 47820, eitcReturns: 7950, eitcPct: 26, eitcTotalAmount: 16972000, charitablePct: 2.7, avgCharitable: 8443, selfEmployedPct: 9.3 },
-  "48335": { zip: "48335", city: "Farmington Hills", county: "Oakland", totalReturns: 11720, avgAGI: 95336, eitcReturns: 1110, eitcPct: 9.5, eitcTotalAmount: 1594000, charitablePct: 6.6, avgCharitable: 11608, selfEmployedPct: 9.6 },
-  "48228": { zip: "48228", city: "Detroit West", county: "Wayne", totalReturns: 19290, avgAGI: 27239, eitcReturns: 10360, eitcPct: 53.7, eitcTotalAmount: 29193000, charitablePct: 1.6, avgCharitable: 11227, selfEmployedPct: 18.5 },
-  "48205": { zip: "48205", city: "Detroit East", county: "Wayne", totalReturns: 13000, avgAGI: 27241, eitcReturns: 7370, eitcPct: 56.7, eitcTotalAmount: 20673000, charitablePct: 1.6, avgCharitable: 10024, selfEmployedPct: 16.8 },
-  "49508": { zip: "49508", city: "Wyoming", county: "Kent", totalReturns: 19910, avgAGI: 54794, eitcReturns: 4860, eitcPct: 24.4, eitcTotalAmount: 10230000, charitablePct: 4.4, avgCharitable: 12402, selfEmployedPct: 12.2 },
-  "48170": { zip: "48170", city: "Plymouth", county: "Wayne", totalReturns: 22170, avgAGI: 136624, eitcReturns: 1660, eitcPct: 7.5, eitcTotalAmount: 2163000, charitablePct: 10.2, avgCharitable: 19019, selfEmployedPct: 12.7 },
-  "48085": { zip: "48085", city: "Troy North", county: "Oakland", totalReturns: 12660, avgAGI: 116687, eitcReturns: 980, eitcPct: 7.7, eitcTotalAmount: 1652000, charitablePct: 8.4, avgCharitable: 12029, selfEmployedPct: 13.1 },
-  "48912": { zip: "48912", city: "Lansing", county: "Ingham", totalReturns: 8190, avgAGI: 48362, eitcReturns: 2150, eitcPct: 26.3, eitcTotalAmount: 4001000, charitablePct: 2.3, avgCharitable: 9974, selfEmployedPct: 10.7 },
-  "48043": { zip: "48043", city: "Mount Clemens", county: "Macomb", totalReturns: 7070, avgAGI: 48075, eitcReturns: 1790, eitcPct: 25.3, eitcTotalAmount: 3530000, charitablePct: 2.8, avgCharitable: 8205, selfEmployedPct: 10.9 },
-  "48071": { zip: "48071", city: "Madison Heights", county: "Oakland", totalReturns: 14870, avgAGI: 54006, eitcReturns: 2880, eitcPct: 19.4, eitcTotalAmount: 5070000, charitablePct: 2.8, avgCharitable: 5685, selfEmployedPct: 11.4 },
-  "49546": { zip: "49546", city: "Kentwood", county: "Kent", totalReturns: 15800, avgAGI: 151158, eitcReturns: 1850, eitcPct: 11.7, eitcTotalAmount: 3369000, charitablePct: 11.6, avgCharitable: 35892, selfEmployedPct: 15.6 },
+  "48201": { zip: "48201", city: "Detroit", county: "Wayne", totalReturns: 4480, avgAGI: 56323, eitcReturns: 1610, eitcPct: 35.9, eitcTotalAmount: 3819000, charitablePct: 5.1, charitableReturns: 230, avgCharitable: 11030, selfEmployedPct: 13.4 },
+  "48126": { zip: "48126", city: "Dearborn", county: "Wayne", totalReturns: 21300, avgAGI: 43397, eitcReturns: 8770, eitcPct: 41.2, eitcTotalAmount: 23626000, charitablePct: 2.1, charitableReturns: 450, avgCharitable: 17916, selfEmployedPct: 19.3 },
+  "48075": { zip: "48075", city: "Southfield", county: "Oakland", totalReturns: 10570, avgAGI: 61986, eitcReturns: 2210, eitcPct: 20.9, eitcTotalAmount: 4357000, charitablePct: 9.8, charitableReturns: 1040, avgCharitable: 20125, selfEmployedPct: 12.8 },
+  "48084": { zip: "48084", city: "Troy", county: "Oakland", totalReturns: 7850, avgAGI: 134455, eitcReturns: 640, eitcPct: 8.2, eitcTotalAmount: 993000, charitablePct: 7.1, charitableReturns: 560, avgCharitable: 15027, selfEmployedPct: 13.2 },
+  "48103": { zip: "48103", city: "Ann Arbor", county: "Washtenaw", totalReturns: 28020, avgAGI: 140256, eitcReturns: 2530, eitcPct: 9, eitcTotalAmount: 3773000, charitablePct: 10.6, charitableReturns: 2970, avgCharitable: 14379, selfEmployedPct: 17.6 },
+  "49503": { zip: "49503", city: "Grand Rapids", county: "Kent", totalReturns: 18180, avgAGI: 124872, eitcReturns: 4230, eitcPct: 23.3, eitcTotalAmount: 8227000, charitablePct: 3.3, charitableReturns: 600, avgCharitable: 125352, selfEmployedPct: 12.9 },
+  "48823": { zip: "48823", city: "East Lansing", county: "Ingham", totalReturns: 18110, avgAGI: 112255, eitcReturns: 2700, eitcPct: 14.9, eitcTotalAmount: 4205000, charitablePct: 7.2, charitableReturns: 1300, avgCharitable: 27890, selfEmployedPct: 13.7 },
+  "48502": { zip: "48502", city: "Flint", county: "Genesee", totalReturns: 440, avgAGI: 196527, eitcReturns: 110, eitcPct: 25, eitcTotalAmount: 180000, charitablePct: 6.8, charitableReturns: 30, avgCharitable: 207300, selfEmployedPct: 11.4 },
+  "48601": { zip: "48601", city: "Saginaw", county: "Saginaw", totalReturns: 13680, avgAGI: 33452, eitcReturns: 6270, eitcPct: 45.8, eitcTotalAmount: 16148000, charitablePct: 1.5, charitableReturns: 210, avgCharitable: 16352, selfEmployedPct: 10.2 },
+  "49001": { zip: "49001", city: "Kalamazoo", county: "Kalamazoo", totalReturns: 9700, avgAGI: 46628, eitcReturns: 2990, eitcPct: 30.8, eitcTotalAmount: 6430000, charitablePct: 1.6, charitableReturns: 160, avgCharitable: 11606, selfEmployedPct: 11.3 },
+  "48154": { zip: "48154", city: "Livonia", county: "Wayne", totalReturns: 20310, avgAGI: 84473, eitcReturns: 1820, eitcPct: 9, eitcTotalAmount: 2672000, charitablePct: 6.3, charitableReturns: 1270, avgCharitable: 7987, selfEmployedPct: 10.5 },
+  "48067": { zip: "48067", city: "Royal Oak", county: "Oakland", totalReturns: 13700, avgAGI: 114101, eitcReturns: 1040, eitcPct: 7.6, eitcTotalAmount: 1210000, charitablePct: 10.7, charitableReturns: 1460, avgCharitable: 6909, selfEmployedPct: 13.4 },
+  "48310": { zip: "48310", city: "Sterling Heights", county: "Macomb", totalReturns: 21010, avgAGI: 53754, eitcReturns: 5060, eitcPct: 24.1, eitcTotalAmount: 11278000, charitablePct: 3.6, charitableReturns: 760, avgCharitable: 7829, selfEmployedPct: 12.9 },
+  "49684": { zip: "49684", city: "Traverse City", county: "Grand Traverse", totalReturns: 11630, avgAGI: 99160, eitcReturns: 1360, eitcPct: 11.7, eitcTotalAmount: 2064000, charitablePct: 7, charitableReturns: 810, avgCharitable: 14965, selfEmployedPct: 16.2 },
+  "49855": { zip: "49855", city: "Marquette", county: "Marquette", totalReturns: 14990, avgAGI: 75399, eitcReturns: 2090, eitcPct: 13.9, eitcTotalAmount: 2964000, charitablePct: 3.2, charitableReturns: 480, avgCharitable: 25656, selfEmployedPct: 11 },
+  "48009": { zip: "48009", city: "Birmingham", county: "Oakland", totalReturns: 10830, avgAGI: 473783, eitcReturns: 530, eitcPct: 4.9, eitcTotalAmount: 671000, charitablePct: 25.9, charitableReturns: 2800, avgCharitable: 33581, selfEmployedPct: 21.7 },
+  "48375": { zip: "48375", city: "Novi", county: "Oakland", totalReturns: 11280, avgAGI: 114237, eitcReturns: 930, eitcPct: 8.2, eitcTotalAmount: 1432000, charitablePct: 6.6, charitableReturns: 740, avgCharitable: 11718, selfEmployedPct: 11.7 },
+  "48197": { zip: "48197", city: "Ypsilanti", county: "Washtenaw", totalReturns: 29830, avgAGI: 65998, eitcReturns: 5740, eitcPct: 19.2, eitcTotalAmount: 10552000, charitablePct: 5.5, charitableReturns: 1650, avgCharitable: 10279, selfEmployedPct: 13.6 },
+  "48146": { zip: "48146", city: "Lincoln Park", county: "Wayne", totalReturns: 18960, avgAGI: 42872, eitcReturns: 5350, eitcPct: 28.2, eitcTotalAmount: 11489000, charitablePct: 1.3, charitableReturns: 240, avgCharitable: 7154, selfEmployedPct: 9.4 },
+  "48180": { zip: "48180", city: "Taylor", county: "Wayne", totalReturns: 30550, avgAGI: 47820, eitcReturns: 7950, eitcPct: 26, eitcTotalAmount: 16972000, charitablePct: 2.7, charitableReturns: 820, avgCharitable: 8443, selfEmployedPct: 9.3 },
+  "48335": { zip: "48335", city: "Farmington Hills", county: "Oakland", totalReturns: 11720, avgAGI: 95336, eitcReturns: 1110, eitcPct: 9.5, eitcTotalAmount: 1594000, charitablePct: 6.6, charitableReturns: 770, avgCharitable: 11608, selfEmployedPct: 9.6 },
+  "48228": { zip: "48228", city: "Detroit West", county: "Wayne", totalReturns: 19290, avgAGI: 27239, eitcReturns: 10360, eitcPct: 53.7, eitcTotalAmount: 29193000, charitablePct: 1.6, charitableReturns: 300, avgCharitable: 11227, selfEmployedPct: 18.5 },
+  "48205": { zip: "48205", city: "Detroit East", county: "Wayne", totalReturns: 13000, avgAGI: 27241, eitcReturns: 7370, eitcPct: 56.7, eitcTotalAmount: 20673000, charitablePct: 1.6, charitableReturns: 210, avgCharitable: 10024, selfEmployedPct: 16.8 },
+  "49508": { zip: "49508", city: "Wyoming", county: "Kent", totalReturns: 19910, avgAGI: 54794, eitcReturns: 4860, eitcPct: 24.4, eitcTotalAmount: 10230000, charitablePct: 4.4, charitableReturns: 870, avgCharitable: 12402, selfEmployedPct: 12.2 },
+  "48170": { zip: "48170", city: "Plymouth", county: "Wayne", totalReturns: 22170, avgAGI: 136624, eitcReturns: 1660, eitcPct: 7.5, eitcTotalAmount: 2163000, charitablePct: 10.2, charitableReturns: 2270, avgCharitable: 19019, selfEmployedPct: 12.7 },
+  "48085": { zip: "48085", city: "Troy North", county: "Oakland", totalReturns: 12660, avgAGI: 116687, eitcReturns: 980, eitcPct: 7.7, eitcTotalAmount: 1652000, charitablePct: 8.4, charitableReturns: 1060, avgCharitable: 12029, selfEmployedPct: 13.1 },
+  "48912": { zip: "48912", city: "Lansing", county: "Ingham", totalReturns: 8190, avgAGI: 48362, eitcReturns: 2150, eitcPct: 26.3, eitcTotalAmount: 4001000, charitablePct: 2.3, charitableReturns: 190, avgCharitable: 9974, selfEmployedPct: 10.7 },
+  "48043": { zip: "48043", city: "Mount Clemens", county: "Macomb", totalReturns: 7070, avgAGI: 48075, eitcReturns: 1790, eitcPct: 25.3, eitcTotalAmount: 3530000, charitablePct: 2.8, charitableReturns: 200, avgCharitable: 8205, selfEmployedPct: 10.9 },
+  "48071": { zip: "48071", city: "Madison Heights", county: "Oakland", totalReturns: 14870, avgAGI: 54006, eitcReturns: 2880, eitcPct: 19.4, eitcTotalAmount: 5070000, charitablePct: 2.8, charitableReturns: 410, avgCharitable: 5685, selfEmployedPct: 11.4 },
+  "49546": { zip: "49546", city: "Kentwood", county: "Kent", totalReturns: 15800, avgAGI: 151158, eitcReturns: 1850, eitcPct: 11.7, eitcTotalAmount: 3369000, charitablePct: 11.6, charitableReturns: 1830, avgCharitable: 35892, selfEmployedPct: 15.6 },
 };

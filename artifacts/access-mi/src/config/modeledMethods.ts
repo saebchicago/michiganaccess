@@ -68,8 +68,30 @@ export const IRS_RATIO_METHOD =
   "21zpallnoagi.csv): the IRS publishes counts and dollar totals, not this rate " +
   "or average. Average AGI is total AGI divided by returns; EITC rate is returns " +
   "with the credit divided by returns; self-employed is returns with " +
-  "self-employment tax divided by returns. The Michigan figure is the file's " +
+  "self-employment tax divided by returns; itemized giving is itemizing returns " +
+  "with charitable contributions divided by all returns, and the average gift is " +
+  "their total contributions divided by those itemizing returns. Both averages " +
+  "are means, which a few very high incomes or large gifts can dominate. The " +
+  "IRS rounds return counts to the nearest 10. The Michigan figure is the file's " +
   "statewide row. Returns with negative AGI are left out.";
+
+export const SERVICE_AREA_EITC_METHOD =
+  "AccessMI computes this as the unweighted average of the EITC rates of the " +
+  "selected ZIPs it has IRS figures for: each ZIP counts the same, however many " +
+  "returns it has. Each ZIP rate is returns with the credit divided by all " +
+  "returns, from IRS SOI Tax Year 2021 ZIP Code Data (file 21zpallnoagi.csv). " +
+  "It is modeled because the IRS publishes counts, not these rates. Returns " +
+  "with negative AGI are left out.";
+
+export const IRS_MEAN_NOTE =
+  "IRS averages are means, not medians: a few very high incomes or large gifts " +
+  "can dominate them.";
+
+/** AccessMI's own cut-off; the IRS documentation states no reliability threshold. */
+export const IRS_SMALL_BASE = 1000;
+export const IRS_SMALL_BASE_NOTE =
+  "Caution, small base: under 1,000 returns, a few large ones can move this " +
+  "average a lot. The 1,000 cut-off is AccessMI's choice, not an IRS rule.";
 
 export const COMPOSITE_SCORE_METHOD =
   "An AccessMI blend of the Health (45%), Economic (35%) and Environment (20%) " +

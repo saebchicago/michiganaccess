@@ -1,9 +1,9 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { DollarSign } from "lucide-react";
-import { ProvenanceTag } from "@/components/shared/ProvenanceTag";
-import { IRS_RATIO_METHOD, METHODOLOGY_IRS_HREF } from "@/config/modeledMethods";
-import { IRS_ZIP_DATA, IRS_SOI_URL, IRS_SOI_VINTAGE, MI_IRS_STATE } from "@/data/irs-zip-income";
+import { IrsBase, IrsLabel } from "@/components/zip/IrsNotes";
+import { IRS_MEAN_NOTE } from "@/config/modeledMethods";
+import { IRS_ZIP_DATA, IRS_SOI_VINTAGE, MI_IRS_STATE } from "@/data/irs-zip-income";
 
 interface Props {
   zip: string;
@@ -11,9 +11,11 @@ interface Props {
 
 function Figure({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-center justify-between text-xs">
-      <span className="text-muted-foreground">{label}</span>
-      <span className="font-semibold text-foreground">{value}</span>
+    <div className="flex items-center justify-between gap-2 text-xs">
+      <span className="flex items-center gap-1.5 flex-wrap text-muted-foreground">
+        {label} <IrsLabel />
+      </span>
+      <span className="text-right font-semibold text-foreground">{value}</span>
     </div>
   );
 }
@@ -32,6 +34,7 @@ export default function IRSIncomeCard({ zip }: Props) {
         </div>
 
         <Figure label="Average AGI" value={`$${data.avgAGI.toLocaleString()} (MI $${MI_IRS_STATE.avgAGI.toLocaleString()})`} />
+        <IrsBase count={data.totalReturns} />
         <Figure label="EITC Claim Rate" value={`${data.eitcPct}% (MI ${MI_IRS_STATE.eitcPct}%)`} />
 
         <div className="rounded-md bg-muted/50 px-3 py-2 text-xs text-foreground">
@@ -41,30 +44,25 @@ export default function IRSIncomeCard({ zip }: Props) {
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-0.5">
             <p className="text-[10px] text-muted-foreground">Itemized Charitable Giving</p>
-            <p className="text-sm font-semibold">{data.charitablePct}%</p>
+            <p className="text-sm font-semibold">{data.charitablePct}% <IrsLabel /></p>
             <p className="text-[10px] text-muted-foreground">
               avg ${data.avgCharitable.toLocaleString()} (MI ${MI_IRS_STATE.avgCharitable.toLocaleString()})
             </p>
+            <IrsBase count={data.charitableReturns} kind="itemizing returns" />
           </div>
           <div className="space-y-0.5">
             <p className="text-[10px] text-muted-foreground">Self-Employed</p>
-            <p className="text-sm font-semibold">{data.selfEmployedPct}%</p>
+            <p className="text-sm font-semibold">{data.selfEmployedPct}% <IrsLabel /></p>
             <p className="text-[10px] text-muted-foreground">
               MI {MI_IRS_STATE.selfEmployedPct}%
             </p>
           </div>
         </div>
 
+        <p className="text-[10px] text-muted-foreground">{IRS_MEAN_NOTE}</p>
         <p className="text-[9px] text-muted-foreground">
           Source: IRS SOI ZIP Code Data, {IRS_SOI_VINTAGE}. Rates and averages are
-          computed by AccessMI.{" "}
-          <ProvenanceTag
-            label="MODELED"
-            source={IRS_SOI_URL}
-            vintage={IRS_SOI_VINTAGE}
-            method={IRS_RATIO_METHOD}
-            methodHref={METHODOLOGY_IRS_HREF}
-          />
+          computed by AccessMI.
         </p>
       </CardContent>
     </Card>
