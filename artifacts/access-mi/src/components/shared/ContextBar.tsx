@@ -315,7 +315,7 @@ export default function ContextBar() {
   // Mobile: collapsed pill
   if (isMobile) {
     return (
-      <div className="border-b border-border/50 bg-background/95 backdrop-blur-md">
+      <section aria-label="Location and filters" className="border-b border-border/50 bg-background/95 backdrop-blur-md">
         <div aria-live="polite" className="sr-only">
           {announcement}
         </div>
@@ -323,7 +323,7 @@ export default function ContextBar() {
         {!mobileExpanded ? (
           <button
             onClick={() => setMobileExpanded(true)}
-            className="container flex items-center gap-2 h-8 text-[11px] text-muted-foreground w-full"
+            className="container flex items-center gap-2 h-11 text-xs text-muted-foreground w-full"
             aria-expanded={false}
           >
             <MapPin className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -337,7 +337,7 @@ export default function ContextBar() {
                 {eligibilityChip}
               </>
             )}
-            <span className="text-primary text-[10px]">Change</span>
+            <span className="text-primary text-xs">Change</span>
             <ChevronDown className="h-2.5 w-2.5 ml-auto" />
           </button>
         ) : (
@@ -391,7 +391,7 @@ export default function ContextBar() {
             </button>
           </div>
         )}
-      </div>
+      </section>
     );
   }
 
@@ -399,7 +399,8 @@ export default function ContextBar() {
 
   // Desktop: full bar
   return (
-    <div
+    <section
+      aria-label="Location and filters"
       className={`border-b backdrop-blur-md transition-colors ${
         hasNoLocation
           ? "border-amber-200 dark:border-amber-800/40 bg-amber-50/90 dark:bg-amber-950/30"
@@ -496,6 +497,6 @@ export default function ContextBar() {
           </>
         )}
       </div>
-    </div>
+    </section>
   );
 }

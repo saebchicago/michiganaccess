@@ -840,7 +840,7 @@ export default function FindCarePage() {
                         {fqhc.city} ·{" "}
                         <a
                           href={`tel:${fqhc.phone.replace(/\D/g, "")}`}
-                          className="text-primary hover:underline"
+                          className="inline-flex min-h-[44px] items-center text-primary underline"
                         >
                           {fqhc.phone}
                         </a>

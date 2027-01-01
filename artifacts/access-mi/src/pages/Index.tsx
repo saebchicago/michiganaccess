@@ -146,10 +146,10 @@ function Masthead({
                 role="tab"
                 aria-selected={active}
                 onClick={() => onModeChange(key)}
-                className="px-4 py-2 min-h-[36px] text-[11px] font-bold uppercase tracking-[0.16em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1"
+                className="px-4 py-2 min-h-[44px] text-[11px] font-bold uppercase tracking-[0.16em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1"
                 style={{
                   backgroundColor: active ? C.emerald : "transparent",
-                  color: active ? C.cream : `${C.emerald}cc`,
+                  color: active ? C.cream : C.emerald,
                 }}
               >
                 {label}
@@ -253,7 +253,7 @@ function EditorialHero({
                   />
                   <button
                     type="submit"
-                    aria-label="See data for this ZIP code"
+                    aria-label="See my ZIP: open data for this ZIP code"
                     disabled={zip.trim().length !== 5}
                     className="mt-3 min-h-[48px] w-full flex items-center justify-center gap-2 px-5 text-sm font-bold transition-colors disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
                     style={{ backgroundColor: C.gold, color: C.emeraldInk }}
@@ -378,7 +378,7 @@ function IntentCardsSection({ mode }: { mode: PersonaView }) {
         </h2>
         <Link
           to="/explore"
-          className="inline-flex min-h-[40px] items-center gap-1 text-[11px] font-semibold uppercase focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+          className="inline-flex min-h-[44px] items-center gap-1 text-[11px] font-semibold uppercase focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
           style={{ color: C.goldInk, letterSpacing: "0.16em" }}
         >
           Browse all pages
@@ -417,7 +417,7 @@ function IntentCardsSection({ mode }: { mode: PersonaView }) {
                 <li key={d.href}>
                   <Link
                     to={d.href}
-                    className="group flex min-h-[40px] items-center justify-between gap-2 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1"
+                    className="group flex min-h-[44px] items-center justify-between gap-2 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1"
                     style={{ color: C.emerald }}
                   >
                     <span className="font-medium group-hover:underline underline-offset-4">

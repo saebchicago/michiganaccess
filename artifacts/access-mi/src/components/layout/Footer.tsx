@@ -60,7 +60,7 @@ function FooterSection({
           <button
             type="button"
             onClick={() => setOpen(!open)}
-            className="inline-flex min-h-[40px] items-center gap-1 text-xs font-medium text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:hidden"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1 text-xs font-medium text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:hidden"
             aria-expanded={open}
             aria-controls={`footer-${title.toLowerCase().replace(/[^a-z]+/g, "-")}`}
           >
@@ -80,7 +80,7 @@ function FooterSection({
           <li key={link.href + link.label}>
             <Link
               to={link.href}
-              className="text-sm text-foreground/70 transition-colors hover:text-primary"
+              className="inline-flex items-center text-sm text-foreground/70 transition-colors hover:text-primary max-sm:min-h-[44px]"
             >
               {link.label}
             </Link>
@@ -299,11 +299,13 @@ const Footer = () => {
 
         {/* System Status */}
         <div className="mt-10 border-t border-border pt-6">
-          <div className="flex items-center justify-center gap-2 mb-3">
-            <div className="h-1.5 w-1.5 rounded-full bg-michigan-forest animate-pulse" />
-            <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-              All systems normal
-            </span>
+          <div className="mb-3 flex justify-center">
+            <Link
+              to="/status"
+              className="inline-flex min-h-[44px] items-center text-xs font-semibold uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors"
+            >
+              Check system status →
+            </Link>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
             {[
@@ -347,7 +349,7 @@ const Footer = () => {
                   <span className={`text-xs font-bold ${m.colorClass}`}>
                     {m.value}
                   </span>
-                  <span className="text-[10px] text-muted-foreground">
+                  <span className="text-xs text-muted-foreground">
                     {m.label}
                   </span>
                   <CheckCircle2
@@ -357,11 +359,11 @@ const Footer = () => {
                 </div>
               ))}
           </div>
-          <p className="text-center text-[11px] text-muted-foreground mt-3 max-w-xl mx-auto">
+          <p className="text-center text-xs text-muted-foreground mt-3 max-w-xl mx-auto">
             Independent civic project. Not affiliated with any agency, employer,
             or health system.
           </p>
-          <p className="text-center text-[10px] text-muted-foreground mt-2">
+          <p className="text-center text-xs text-muted-foreground mt-2">
             Site updated{" "}
             {new Date(__BUILD_TIMESTAMP__).toLocaleDateString("en-US", {
               year: "numeric",
@@ -373,7 +375,7 @@ const Footer = () => {
 
         {/* Data Sources */}
         <div className="mt-6 border-t border-border pt-6">
-          <p className="text-center text-[10px] font-semibold uppercase tracking-widest text-muted-foreground mb-3">
+          <p className="text-center text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-3">
             Including data from
           </p>
           <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
@@ -396,7 +398,7 @@ const Footer = () => {
               </div>
             ))}
           </div>
-          <p className="mt-2 text-center text-[10px] text-muted-foreground">
+          <p className="mt-2 text-center text-xs text-muted-foreground">
             <Link to="/data-sources" className="hover:underline text-primary">
               View all {DATA_SOURCE_DISPLAY} public sources →
             </Link>
@@ -425,7 +427,7 @@ const Footer = () => {
                 href="https://buymeacoffee.com/michigans"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1 text-[10px] text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-colors"
+                className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-border px-3 min-h-[44px] text-xs text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-colors"
               >
                 ☕ Support this project
               </a>
@@ -439,7 +441,7 @@ const Footer = () => {
           <button
             type="button"
             onClick={replayTour}
-            className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground hover:text-primary transition-colors"
+            className="inline-flex min-h-[44px] items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors"
           >
             <RotateCcw className="h-3 w-3" />
             Replay welcome tour
@@ -452,12 +454,12 @@ const Footer = () => {
             <Shield className="h-3 w-3 text-michigan-forest-deep" />
             <Link
               to="/methodology#trust-log"
-              className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors"
+              className="text-xs font-semibold uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors"
             >
               How we keep this honest →
             </Link>
           </div>
-          <p className="text-center text-[10px] text-muted-foreground mb-3">
+          <p className="text-center text-xs text-muted-foreground mb-3">
             Verified datasets. Modeled estimates clearly labeled.{" "}
             <Link to="/methodology" className="text-primary hover:underline">
               See how →
@@ -487,13 +489,18 @@ const Footer = () => {
           <div className="flex flex-col items-center gap-3 text-center sm:flex-row sm:justify-between sm:text-left">
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
               <Lock className="h-3 w-3 shrink-0" aria-hidden="true" />
-              <span>{t("footer.privacyStatement")}</span>
+              <span>
+                {t("footer.privacyStatement")}{" "}
+                <Link to="/privacy" className="text-primary underline">
+                  Privacy Policy
+                </Link>
+              </span>
             </div>
             <p className="text-xs text-muted-foreground">
               {t("footer.dataAttribution")}
             </p>
           </div>
-          <p className="mt-3 text-center text-[10px] text-muted-foreground">
+          <p className="mt-3 text-center text-xs text-muted-foreground">
             Michigan edition. National and global health data at{" "}
             <a
               href="https://conditionmap.com"
@@ -507,7 +514,7 @@ const Footer = () => {
           </p>
           <nav
             aria-label="Related projects"
-            className="mt-2 text-center text-[10px] text-muted-foreground"
+            className="mt-2 text-center text-xs text-muted-foreground"
           >
             <span>Related projects: </span>
             {OTHER_PROJECTS.map((p) => (
