@@ -54,7 +54,7 @@ const ThemeToggle = () => {
         <Button
           variant="ghost"
           size="icon"
-          className="h-9 w-9 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          className="-mx-0.5 h-11 w-11 sm:mx-0 sm:h-9 sm:w-9 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           aria-label={`Change color theme. Current theme: ${theme}`}
         >
           {icon}

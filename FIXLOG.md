@@ -1313,3 +1313,11 @@ Owner direction: minimize dependence on Supabase. This pass moves backend FUNCTI
 - `en` and `es` carry the corrected strings. `ar` and `bn` drop the seven stale keys and fall back to English until a reviewed translation lands.
 - `/find-care` meta description lengthened from 73 to 154 characters.
 - Still open: Methodology's CMS Hospital Compare source row still says ratings are mapped "with Leapfrog and ANCC supplementary overlays".
+
+## Shared-shell accessibility pass (2027-01-01)
+- The location bar sat outside every landmark; it is now a named section. The inactive Resident/Analyst tab uses the full emerald.
+- Header buttons, the tabs, footer links and the trust bar are 44px tall on phones. Footer text of 10 and 11px is now 12px.
+- The footer's privacy line links to `/privacy` on every screen size. On phones the only footer link was inside a closed list.
+- `interest-cohort` is removed from Permissions-Policy: browsers no longer know it and logged a console warning on every page.
+- The footer said "All systems normal" beside a pulsing dot on every page. The text was fixed in the code and checked nothing, so it is replaced by a link to `/status`.
+- Health center phone numbers on `/find-care` are 44px tall and always underlined.

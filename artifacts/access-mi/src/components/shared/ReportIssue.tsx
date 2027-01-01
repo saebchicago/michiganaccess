@@ -50,7 +50,7 @@ export default function ReportIssue({ variant = "inline" }: { variant?: "inline"
       <div className="text-center">
         <button
           onClick={() => setOpen(v => !v)}
-          className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline font-medium"
+          className="inline-flex min-h-[44px] items-center gap-1.5 text-xs text-primary hover:underline font-medium"
           aria-expanded={open}
           aria-label="Report an issue or suggest data"
         >
