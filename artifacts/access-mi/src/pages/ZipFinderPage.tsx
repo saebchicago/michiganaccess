@@ -1,3 +1,4 @@
+import { PLACES_ZIP_LABEL } from "@/config/placesRelease";
 import { useState, useMemo, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -11,7 +12,8 @@ import { Separator } from "@/components/ui/separator";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import DataProvenance from "@/components/shared/DataProvenance";
 import { ZIP_QUICKSTATS } from "@/data/zip-quickstats";
-import { IRS_ZIP_DATA } from "@/data/irs-zip-income";
+import { IRS_ZIP_DATA, IRS_SOI_VINTAGE } from "@/data/irs-zip-income";
+import { IrsLabel } from "@/components/zip/IrsNotes";
 import { MICHIGAN_EJSCREEN } from "@/data/ejscreen";
 import { MICHIGAN_GEOCARE } from "@/data/geocare";
 import { MICHIGAN_SAFMR } from "@/data/hudSafmr";
@@ -33,7 +35,7 @@ const METRICS: MetricDef[] = [
     label: "Uninsured Rate",
     unit: "%",
     getter: () => null, // CDC PLACES is async - not available statically; we use quickstats proxy
-    source: "CDC PLACES 2024",
+    source: PLACES_ZIP_LABEL,
   },
   {
     key: "eitc",
@@ -154,7 +156,16 @@ export default function ZipFinderPage() {
   }, [conditions]);
 
   const downloadCsv = useCallback(() => {
-    const headers = ["ZIP", "City", "County", ...METRICS.map((m) => m.label)];
+    const headers = [
+      "ZIP",
+      "City",
+      "County",
+      ...METRICS.map((m) =>
+        m.key === "eitc"
+          ? `${m.label} % (MODELED by AccessMI from IRS SOI ${IRS_SOI_VINTAGE}; method accessmi.org/methodology#michigan-irs-figures)`
+          : m.label,
+      ),
+    ];
     const rows = results.map((zip) => {
       const lookup = ZIP_TO_COUNTY[zip] ?? ZIP_QUICKSTATS[zip];
       const city = (lookup as { city?: string })?.city ?? "";
@@ -303,13 +314,13 @@ export default function ZipFinderPage() {
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b">
-                      <th className="py-2 px-2 text-left font-semibold text-xs">
+                      <th className="py-2 px-1 sm:px-2 text-left font-semibold text-xs">
                         ZIP
                       </th>
-                      <th className="py-2 px-2 text-left font-semibold text-xs">
+                      <th className="py-2 px-1 sm:px-2 text-left font-semibold text-xs">
                         City
                       </th>
-                      <th className="py-2 px-2 text-left font-semibold text-xs">
+                      <th className="py-2 px-1 sm:px-2 text-left font-semibold text-xs">
                         County
                       </th>
                       {conditions.map((c) => {
@@ -317,9 +328,14 @@ export default function ZipFinderPage() {
                         return (
                           <th
                             key={c.id}
-                            className="py-2 px-2 text-right font-semibold text-xs"
+                            className="py-2 px-1 sm:px-2 text-right font-semibold text-xs"
                           >
                             {m?.label}
+                            {m?.key === "eitc" && (
+                              <span className="block">
+                                <IrsLabel />
+                              </span>
+                            )}
                           </th>
                         );
                       })}
@@ -336,7 +352,7 @@ export default function ZipFinderPage() {
                           key={zip}
                           className="border-b border-border/30 hover:bg-muted/30"
                         >
-                          <td className="py-1.5 px-2">
+                          <td className="py-1.5 px-1 sm:px-2">
                             <Link
                               to={`/zip/${zip}`}
                               className="text-primary hover:underline font-mono flex items-center gap-1"
@@ -344,8 +360,8 @@ export default function ZipFinderPage() {
                               <MapPin className="h-3 w-3" /> {zip}
                             </Link>
                           </td>
-                          <td className="py-1.5 px-2 text-xs">{city}</td>
-                          <td className="py-1.5 px-2 text-xs">{county}</td>
+                          <td className="py-1.5 px-1 sm:px-2 text-xs">{city}</td>
+                          <td className="py-1.5 px-1 sm:px-2 text-xs">{county}</td>
                           {conditions.map((c) => {
                             const metric = METRICS.find(
                               (x) => x.key === c.metricKey,
@@ -354,7 +370,7 @@ export default function ZipFinderPage() {
                             return (
                               <td
                                 key={c.id}
-                                className="py-1.5 px-2 text-right font-mono text-xs tabular-nums"
+                                className="py-1.5 px-1 sm:px-2 text-right font-mono text-xs tabular-nums"
                               >
                                 {val != null
                                   ? metric?.unit === "$"

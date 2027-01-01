@@ -1,3 +1,4 @@
+import { PLACES_ZIP_LABEL } from "@/config/placesRelease";
 import { useState } from "react";
 import { Download, Loader2 } from "lucide-react";
 import { ACS5_LABEL } from "@/config/acsVintage";
@@ -5,8 +6,9 @@ import { ACS5_LABEL } from "@/config/acsVintage";
 interface CHNAExportProps {
   zip: string;
   county: string;
-  equityScore: number;
-  equityTier: number;
+  /** Null when the composite score is withheld. */
+  equityScore: number | null;
+  equityTier: number | null;
   topConcerns: string[];
 }
 
@@ -38,14 +40,14 @@ export default function CHNAExport({ zip, county, equityScore, equityTier, topCo
       // Equity Score
       pdf.setFontSize(32);
       pdf.setFont("helvetica", "bold");
-      const scoreColor = equityScore < 40 ? [220, 50, 50] : equityScore < 60 ? [245, 158, 11] : [0, 163, 161];
+      const scoreColor = equityScore === null ? [80, 80, 80] : equityScore < 40 ? [220, 50, 50] : equityScore < 60 ? [245, 158, 11] : [0, 163, 161];
       pdf.setTextColor(scoreColor[0], scoreColor[1], scoreColor[2]);
-      pdf.text(`${equityScore}/100`, 20, 95);
+      pdf.text(equityScore === null ? "Not available" : `${equityScore}/100`, 20, 95);
       pdf.setFontSize(10);
       pdf.setFont("helvetica", "normal");
       pdf.setTextColor(80, 80, 80);
-      pdf.text(`Equity Score (modeled) \u2014 Tier ${equityTier} of 5`, 20, 103);
-      pdf.text("Modeled composite, not a directly sourced statistic. Inputs: CDC PLACES, Census ACS, HUD", 20, 110);
+      pdf.text(equityScore === null ? "Equity Score withheld: a Michigan reference figure has no recorded source." : `Equity Score (modeled) \u2014 Tier ${equityTier} of 5`, 20, 103);
+      if (equityScore !== null) pdf.text("Modeled composite, not a directly sourced statistic. Inputs: CDC PLACES, Census ACS, HUD", 20, 110);
 
       // Top concerns
       pdf.setFontSize(12);
@@ -69,7 +71,7 @@ export default function CHNAExport({ zip, county, equityScore, equityTier, topCo
       pdf.setFont("helvetica", "normal");
       pdf.setFontSize(10);
       pdf.setTextColor(0, 0, 0);
-      const stub = `ZIP code ${zip} in ${county} County presents an equity score of ${equityScore}/100, placing it in Tier ${equityTier} on the Access Michigan five-tier framework. [INSERT ORGANIZATION] conducted this community health needs assessment as part of its IRS 501(r) obligation and strategic commitment to community benefit. Key health priorities identified through data analysis include: ${topConcerns.slice(0, 3).join(", ")}. [INSERT ADDITIONAL CONTEXT AND COMMUNITY INPUT HERE].`;
+      const stub = `ZIP code ${zip} in ${county} County ${equityScore === null ? "has no composite equity score available." : `presents an equity score of ${equityScore}/100, placing it in Tier ${equityTier} on the Access Michigan five-tier framework.`} [INSERT ORGANIZATION] conducted this community health needs assessment as part of its IRS 501(r) obligation and strategic commitment to community benefit. Key health priorities identified through data analysis include: ${topConcerns.slice(0, 3).join(", ")}. [INSERT ADDITIONAL CONTEXT AND COMMUNITY INPUT HERE].`;
       const lines = pdf.splitTextToSize(stub, 176);
       pdf.text(lines, 20, 45);
 
@@ -82,7 +84,7 @@ export default function CHNAExport({ zip, county, equityScore, equityTier, topCo
       pdf.setFont("helvetica", "normal");
       const sources = [
         `Census ${ACS5_LABEL} \u2014 api.census.gov`,
-        "CDC PLACES 2024 \u2014 data.cdc.gov",
+        `${PLACES_ZIP_LABEL} \u2014 data.cdc.gov`,
         "HUD Fair Market Rents \u2014 huduser.gov",
         "HRSA Health Center Finder \u2014 findahealthcenter.hrsa.gov",
         "USASpending.gov FY2024",

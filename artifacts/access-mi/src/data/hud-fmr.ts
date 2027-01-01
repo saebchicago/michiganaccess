@@ -32,7 +32,4 @@ export const HUD_FMR_DATA: Record<string, HudFmr> = {
   "48197": { zip: "48197", fmr0br: 890, fmr1br: 1010, fmr2br: 1230, fmr3br: 1560, fmr4br: 1740, county: "Washtenaw" },
 };
 
-/** Michigan statewide average FMR for a 2-bedroom unit. */
-export const MI_FMR_AVERAGE_2BR = 1020;
-
 export const HUD_FMR_SOURCE = "HUD Fair Market Rents, FY2025. huduser.gov/portal/datasets/fmr.html";

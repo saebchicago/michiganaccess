@@ -11,7 +11,9 @@ import { Separator } from "@/components/ui/separator";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import DataProvenance from "@/components/shared/DataProvenance";
 import { ZIP_QUICKSTATS } from "@/data/zip-quickstats";
-import { IRS_ZIP_DATA } from "@/data/irs-zip-income";
+import { IRS_ZIP_DATA, IRS_SOI_VINTAGE } from "@/data/irs-zip-income";
+import { IrsLabel } from "@/components/zip/IrsNotes";
+import { SERVICE_AREA_EITC_METHOD } from "@/config/modeledMethods";
 import { MICHIGAN_GEOCARE } from "@/data/geocare";
 import { ZIP_TO_COUNTY } from "@/data/michiganZips";
 import { toast } from "sonner";
@@ -132,7 +134,7 @@ export default function ServiceAreaPage() {
       countyCount: counties.size,
       counties: Array.from(counties).sort(),
       totalPopulation: totalPop,
-      avgEitcRate: eitcCount > 0 ? totalEitcWeighted / eitcCount : 0,
+      avgEitcRate: eitcCount > 0 ? totalEitcWeighted / eitcCount : null,
       avgFqhcPenetration: gcCount > 0 ? totalUninsuredWeighted / gcCount : 0,
       totalUnservedLowIncome: totalUnserved,
     };
@@ -145,7 +147,7 @@ export default function ServiceAreaPage() {
 
   const handleDownloadCsv = useCallback(() => {
     const zips = Array.from(selectedZips).sort();
-    const headers = ["ZIP", "City", "County", "Population", "Median Income", "EITC %", "FQHC Penetration %"];
+    const headers = ["ZIP", "City", "County", "Population", "Median Income", `EITC % (MODELED by AccessMI from IRS SOI ${IRS_SOI_VINTAGE}; method accessmi.org/methodology#michigan-irs-figures)`, "FQHC Penetration %"];
     const rows = zips.map((z) => {
       const lookup = ZIP_TO_COUNTY[z];
       const qs = ZIP_QUICKSTATS[z];
@@ -299,8 +301,13 @@ export default function ServiceAreaPage() {
                       <BarChart3 className="h-5 w-5 text-michigan-gold-deep" />
                     </div>
                     <div>
-                      <p className="text-lg font-bold">{stats.avgEitcRate.toFixed(1)}%</p>
-                      <p className="text-[10px] text-muted-foreground">Avg EITC Rate</p>
+                      <p className="text-lg font-bold">
+                        {stats.avgEitcRate === null ? "Not available" : `${stats.avgEitcRate.toFixed(1)}%`}
+                      </p>
+                      <p className="text-[10px] text-muted-foreground">
+                        Avg EITC Rate{" "}
+                        {stats.avgEitcRate !== null && <IrsLabel method={SERVICE_AREA_EITC_METHOD} />}
+                      </p>
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
@@ -337,7 +344,9 @@ export default function ServiceAreaPage() {
                       <th className="py-2 px-2 text-left font-semibold text-xs">County</th>
                       <th className="py-2 px-2 text-right font-semibold text-xs">Population</th>
                       <th className="py-2 px-2 text-right font-semibold text-xs">Med. Income</th>
-                      <th className="py-2 px-2 text-right font-semibold text-xs">EITC %</th>
+                      <th className="py-2 px-2 text-right font-semibold text-xs">
+                        EITC % <IrsLabel />
+                      </th>
                     </tr>
                   </thead>
                   <tbody>

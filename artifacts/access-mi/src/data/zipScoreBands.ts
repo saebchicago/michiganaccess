@@ -24,7 +24,7 @@ export const ZIP_SCORE_BANDS: ZipScoreBand[] = [
     label: "Tier 4 - Priority Access Area",
     color: "bg-orange-500",
     description:
-      "This ZIP is in the bottom 40% for healthcare access in Michigan.",
+      "This ZIP's modeled composite score falls in the second-lowest of five score bands. The band is a fixed score range, not a ranking against other ZIP codes.",
     callToAction:
       "High-opportunity area for health investment and FQHC expansion.",
   },
@@ -44,7 +44,7 @@ export const ZIP_SCORE_BANDS: ZipScoreBand[] = [
     label: "Tier 2 - Moderate Access",
     color: "bg-lime-500",
     description:
-      "This ZIP is near the Michigan average for healthcare access.",
+      "This ZIP's modeled composite score falls in the second-highest of five score bands. The band is a fixed score range, not a comparison with the Michigan average.",
     callToAction:
       "Targeted investments could move this community to Tier 1.",
   },
@@ -54,7 +54,7 @@ export const ZIP_SCORE_BANDS: ZipScoreBand[] = [
     label: "Tier 1 - Strong Access",
     color: "bg-green-600",
     description:
-      "This ZIP ranks among Michigan's strongest for healthcare access.",
+      "This ZIP's modeled composite score falls in the highest of five score bands. The band is a fixed score range, not a ranking against other ZIP codes.",
     callToAction:
       "Model community for replication strategies.",
   },
