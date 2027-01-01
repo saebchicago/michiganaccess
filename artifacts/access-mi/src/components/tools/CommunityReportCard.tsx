@@ -1,6 +1,10 @@
 import { FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { computeHealthScore } from "@/lib/health-score";
+import {
+  computeHealthScore,
+  sameBaselineYear,
+  SCORE_YEAR_MISMATCH,
+} from "@/lib/health-score";
 import { miAverage } from "@/lib/places-client";
 import { PLACES_SURVEY_LABEL, PLACES_ZIP_LABEL } from "@/config/placesRelease";
 import { MI_BASELINE_METHOD } from "@/config/modeledMethods";
@@ -101,12 +105,12 @@ h2{font-size:15px;color:#0A4C95;margin-top:20px}
 </style></head><body>
 <h1>Community Health Report Card</h1>
 <p class="meta">ZIP Code ${zipCode} · Population: ~${pop.toLocaleString()} · Generated ${date} · Source: Access Michigan (accessmi.org)</p>
-<div class="score-box">
+${sameBaselineYear(data) ? `<div class="score-box">
 <div class="score-num">${score.score}</div>
 <div>/100 - <span class="grade">${score.tier?.badge ?? score.grade}</span></div>
 <p style="font-size:11px;color:#6b7280;margin-top:4px">${score.tier?.opportunity ?? ""}</p>
 <p style="font-size:10px;color:#6b7280;margin-top:8px">Neighborhood Health Score (modeled composite)</p>
-</div>
+</div>` : `<div class="score-box"><p><strong>Neighborhood Health Score: Not available</strong></p><p style="font-size:11px;color:#6b7280">${SCORE_YEAR_MISMATCH}</p></div>`}
 <h2>Key Health Indicators</h2>
 <div class="stat-grid">${stats
       .map(
@@ -118,8 +122,8 @@ ${s.stateAvg === undefined ? '<div class="stat-cmp">Michigan figure not availabl
 </div>`,
       )
       .join("")}</div>
-${score.strengths.length ? `<p style="font-size:12px"><strong style="color:#22c55e">Strengths:</strong> ${score.strengths.join(", ")}</p>` : ""}
-${score.concerns.length ? `<p style="font-size:12px"><strong style="color:#DC2626">Concerns:</strong> ${score.concerns.join(", ")}</p>` : ""}
+${sameBaselineYear(data) && score.strengths.length ? `<p style="font-size:12px"><strong style="color:#22c55e">Strengths:</strong> ${score.strengths.join(", ")}</p>` : ""}
+${sameBaselineYear(data) && score.concerns.length ? `<p style="font-size:12px"><strong style="color:#DC2626">Concerns:</strong> ${score.concerns.join(", ")}</p>` : ""}
 ${recs.length ? `<h2>Recommendations</h2><div class="recs"><ol style="margin:0;padding-left:16px">${recs.map((r) => `<li>${r}</li>`).join("")}</ol><p style="font-size:9px;color:#6b7280;margin-top:8px">Population-level suggestions based on data. Not clinical recommendations.</p></div>` : ""}
 <h2>Data Sources</h2>
 <p style="font-size:10px;color:#6b7280">${PLACES_ZIP_LABEL} (ZCTA-level) · ${PLACES_SURVEY_LABEL} · Robert Wood Johnson Foundation · CDC Foundation · Census ACS</p>

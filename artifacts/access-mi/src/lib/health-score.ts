@@ -3,7 +3,7 @@
  * Higher = healthier community. THIS IS AN ILLUSTRATIVE COMPOSITE.
  */
 
-import { MI_STATE_AVERAGES } from "@/lib/places-client";
+import { MI_STATE_AVERAGES, miAverage } from "@/lib/places-client";
 
 // Measure names must match CDC PLACES API short_question_text exactly
 const SCORE_MEASURES: { measure: string; weight: number; lowerIsBetter: boolean }[] = [
@@ -20,6 +20,29 @@ const SCORE_MEASURES: { measure: string; weight: number; lowerIsBetter: boolean 
   { measure: "Frequent Mental Distress", weight: 1.0, lowerIsBetter: true },
   { measure: "Any Disability", weight: 0.6, lowerIsBetter: true },
 ];
+
+/** CDC measures behind the Environment score on the ZIP scorecard. */
+export const ENVIRONMENT_MEASURES = ["Current Asthma", "Physical Inactivity", "Short Sleep Duration"];
+export const HEALTH_MEASURES = SCORE_MEASURES.map((m) => m.measure);
+
+export const SCORE_YEAR_MISMATCH =
+  "CDC's ZIP estimates are from a different survey year than AccessMI's Michigan baseline.";
+
+/**
+ * A score measures distance from the Michigan baseline, so it is only shown
+ * when every ZIP estimate it uses is from the baseline's survey year. Dropping
+ * the mismatched measures instead would change what the score is made of.
+ */
+export function sameBaselineYear(
+  rows: { short_question_text: string; year?: string }[],
+  measures: string[] = HEALTH_MEASURES,
+): boolean {
+  return rows.every(
+    (r) =>
+      !measures.includes(r.short_question_text) ||
+      miAverage(r.short_question_text, r) !== undefined,
+  );
+}
 
 export function computeHealthScore(zipData: Record<string, number>) {
   let totalWeight = 0;

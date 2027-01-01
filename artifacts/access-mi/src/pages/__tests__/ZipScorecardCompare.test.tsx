@@ -103,6 +103,37 @@ describe("ZIP scorecard comparison table", () => {
     expect(cells("Obesity")[2]).toBe("N/A");
   });
 
+  it("renders no unsourced Michigan AGI, EITC or rent figure", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => [] })));
+    renderAt("/zip/48201?compare=49686");
+
+    await screen.findByRole("columnheader", { name: "Michigan (modeled)" });
+    for (const label of ["Avg AGI", "EITC Rate", "Avg Rent (2BR)"]) {
+      expect(cells(label)[2]).toBe("Not available");
+    }
+    expect(screen.getByText(/has no recorded source for them/)).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/52,800|19\.2%|1,020|MI avg/);
+  });
+
+  it("withholds the CDC-based scores when the ZIP survey year differs", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => ({
+        ok: true,
+        json: async () =>
+          String(url).includes("locationid=48201")
+            ? rows("48201", "8.9", "16.5", "40.1", "2024")
+            : rows("49686", "5.5", "10.8", "34.8"),
+      })),
+    );
+    renderAt("/zip/48201?compare=49686");
+
+    await waitFor(() => expect(cells("Composite Score *")[0]).toBe("Not available"));
+    expect(cells("Composite Score *")[1]).toMatch(/^\d+$/);
+    // Composite gauge, Health gauge, and the comparison note give the reason.
+    expect(screen.getAllByText(/different survey year than AccessMI/).length).toBeGreaterThan(1);
+  });
+
   it("says why an income or rent figure is N/A", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => [] })));
     renderAt("/zip/48201?compare=49686");

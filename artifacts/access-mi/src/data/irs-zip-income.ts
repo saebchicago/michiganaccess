@@ -20,12 +20,13 @@ export interface IRSZipIncome {
   selfEmployedPct: number;
 }
 
-export const MI_IRS_STATE_AVERAGES = {
+/**
+ * Reference points for the illustrative Economic score only. No source is
+ * recorded for them, so they are never rendered as Michigan figures.
+ */
+export const MI_IRS_SCORE_REFERENCE = {
   avgAGI: 52800,
   eitcPct: 19.2,
-  charitablePct: 22,
-  avgCharitable: 3800,
-  selfEmployedPct: 11,
 };
 
 export const IRS_ZIP_DATA: Record<string, IRSZipIncome> = {

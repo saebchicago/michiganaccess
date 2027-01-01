@@ -50,11 +50,18 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { useZipData } from "@/hooks/useZipData";
-import { computeHealthScore, getAccessTier } from "@/lib/health-score";
+import {
+  computeHealthScore,
+  ENVIRONMENT_MEASURES,
+  getAccessTier,
+  sameBaselineYear,
+  SCORE_YEAR_MISMATCH,
+} from "@/lib/health-score";
 import { MI_STATE_AVERAGES, MEASURE_GROUPS, miAverage } from "@/lib/places-client";
 import { PLACES_SURVEY_LABEL, PLACES_ZIP_LABEL, PLACES_ZIP_VINTAGE } from "@/config/placesRelease";
 import {
   COMPOSITE_SCORE_METHOD,
+  ECONOMIC_SCORE_METHOD,
   ENVIRONMENT_SCORE_METHOD,
   HEALTH_SCORE_METHOD,
   METHODOLOGY_PLACES_HREF,
@@ -62,8 +69,8 @@ import {
   ZIP_ESTIMATE_METHOD,
 } from "@/config/modeledMethods";
 import { PlacesBaselineNote } from "@/components/zip/PlacesBaselineNote";
-import { MI_IRS_STATE_AVERAGES } from "@/data/irs-zip-income";
-import { MI_FMR_AVERAGE_2BR, HUD_FMR_SOURCE } from "@/data/hud-fmr";
+import { MI_IRS_SCORE_REFERENCE } from "@/data/irs-zip-income";
+import { HUD_FMR_SOURCE } from "@/data/hud-fmr";
 import { RURALITY_ICONS } from "@/data/rurality";
 import { getScoreBand } from "@/data/zipScoreBands";
 import { MICHIGAN_SAFMR } from "@/data/hudSafmr";
@@ -340,9 +347,9 @@ function computeEconomicScore(
   if (!irsData && !quickStats) return 50;
   let score = 50;
   if (irsData) {
-    const agiRatio = irsData.avgAGI / MI_IRS_STATE_AVERAGES.avgAGI;
+    const agiRatio = irsData.avgAGI / MI_IRS_SCORE_REFERENCE.avgAGI;
     score += Math.max(-25, Math.min(25, (agiRatio - 1) * 50));
-    const eitcDelta = MI_IRS_STATE_AVERAGES.eitcPct - irsData.eitcPct;
+    const eitcDelta = MI_IRS_SCORE_REFERENCE.eitcPct - irsData.eitcPct;
     score += Math.max(-15, Math.min(15, eitcDelta * 0.5));
   }
   if (quickStats) {
@@ -396,6 +403,18 @@ function scoreGrade(s: number) {
   return getAccessTier(s);
 }
 
+// ── Unavailable score ────────────────────────────────────────────────────
+
+function ScoreUnavailable({ label, reason }: { label: string; reason: string }) {
+  return (
+    <div className="flex flex-col items-center gap-2 text-center">
+      <p className="text-sm font-semibold text-muted-foreground">Not available</p>
+      <p className="max-w-[200px] text-[10px] text-muted-foreground">{reason}</p>
+      <span className="text-xs font-semibold text-muted-foreground">{label}</span>
+    </div>
+  );
+}
+
 // ── Helper: build comparison metrics for a ZIP ──────────────────────────
 
 function useZipMetrics(zip: string) {
@@ -439,19 +458,23 @@ function useZipMetrics(zip: string) {
       return 0;
     }
   }, [irsData, quickStats]);
-  const envScore = useMemo(() => {
+  // Null when the ZIP estimates and the Michigan baseline are from different years.
+  const healthScore = sameBaselineYear(cdcData) ? healthResult.score : null;
+  const rawEnvScore = useMemo(() => {
     try {
       return computeEnvironmentScore(cdcDataMap);
     } catch {
       return 0;
     }
   }, [cdcDataMap]);
+  const envScore = sameBaselineYear(cdcData, ENVIRONMENT_MEASURES) ? rawEnvScore : null;
 
   const compositeScore = useMemo(() => {
     try {
+      if (healthScore === null || envScore === null) return null;
       if (cdcData.length === 0 && !irsData && !quickStats) return 0;
       return Math.round(
-        (healthResult.score ?? 0) * 0.45 +
+        (healthScore ?? 0) * 0.45 +
           (econScore ?? 0) * 0.35 +
           (envScore ?? 0) * 0.2,
       );
@@ -459,7 +482,7 @@ function useZipMetrics(zip: string) {
       return 0;
     }
   }, [
-    healthResult.score,
+    healthScore,
     econScore,
     envScore,
     cdcData.length,
@@ -479,6 +502,7 @@ function useZipMetrics(zip: string) {
     loading,
     error,
     healthResult,
+    healthScore,
     econScore,
     envScore,
     compositeScore,
@@ -488,9 +512,6 @@ function useZipMetrics(zip: string) {
 // MI average metrics for comparison table
 const MI_AVG_METRICS = {
   compositeScore: 50,
-  avgAGI: MI_IRS_STATE_AVERAGES.avgAGI,
-  eitcRate: MI_IRS_STATE_AVERAGES.eitcPct,
-  avgRent: MI_FMR_AVERAGE_2BR,
 };
 
 // ── Page Component ───────────────────────────────────────────────────────
@@ -515,9 +536,9 @@ export default function ZipScorecardPage() {
 
   const { data: demographics, isLoading: demographicsLoading } = useZIPDemographics(zip || null);
 
-  const compositeColor = scoreColor(primary.compositeScore);
-  const compositeTier = scoreGrade(primary.compositeScore);
-  const scoreBand = getScoreBand(primary.compositeScore);
+  const composite = primary.compositeScore;
+  const compositeTier = composite === null ? null : scoreGrade(composite);
+  const scoreBand = composite === null ? null : getScoreBand(composite);
 
   const headerSubtext = [
     primary.city,
@@ -608,21 +629,24 @@ export default function ZipScorecardPage() {
         label: "Avg AGI",
         zip1: primary.irsData?.avgAGI ?? null,
         zip2: comp.irsData?.avgAGI ?? null,
-        mi: MI_AVG_METRICS.avgAGI,
+        mi: null,
+        noMichigan: true,
         unit: "$",
       },
       {
         label: "EITC Rate",
         zip1: primary.irsData?.eitcPct ?? null,
         zip2: comp.irsData?.eitcPct ?? null,
-        mi: MI_AVG_METRICS.eitcRate,
+        mi: null,
+        noMichigan: true,
         unit: "%",
       },
       {
         label: "Avg Rent (2BR)",
         zip1: primary.fmrData?.fmr2br ?? null,
         zip2: comp.fmrData?.fmr2br ?? null,
-        mi: MI_AVG_METRICS.avgRent,
+        mi: null,
+        noMichigan: true,
         unit: "$",
       },
     ];
@@ -631,11 +655,12 @@ export default function ZipScorecardPage() {
   // Radar chart data
   const radarData = useMemo(() => {
     if (!compareZip) return [];
-    return [
+    // Source: the computed scores above; mi: 50 is the model's baseline score.
+    const rows = [
       {
         metric: "Health",
-        zip1: primary.healthResult.score,
-        zip2: comp.healthResult.score,
+        zip1: primary.healthScore,
+        zip2: comp.healthScore,
         mi: 50,
       },
       {
@@ -657,10 +682,12 @@ export default function ZipScorecardPage() {
         mi: 50,
       },
     ];
+    // A missing axis would plot as zero, so draw only complete sets.
+    return rows.every((r) => r.zip1 !== null && r.zip2 !== null) ? rows : [];
   }, [compareZip, primary, comp]);
 
   const fmtVal = (v: number | null, unit: string) => {
-    if (v == null) return "N/A";
+    if (v == null) return unit === "/100" ? "Not available" : "N/A";
     if (unit === "$") return `$${v.toLocaleString()}`;
     if (unit === "/100") return `${v}`;
     return `${v.toFixed(1)}%`;
@@ -882,18 +909,21 @@ export default function ZipScorecardPage() {
                   <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-3">
                     Composite Score
                   </p>
-                  <CompositeGauge
-                    score={primary.compositeScore}
-                    color={compositeColor}
-                  />
-                  <IntegrityBadge
-                    label="MODELED"
-                    source="AccessMI derived - weighted blend of Health (45%), Economic (35%), Environment (20%) scores"
-                    vintage="Illustrative composite"
-                    method={COMPOSITE_SCORE_METHOD}
-                    methodHref={METHODOLOGY_SCORES_HREF}
-                    className="mt-2"
-                  />
+                  {composite === null ? (
+                    <ScoreUnavailable label="Composite Score" reason={SCORE_YEAR_MISMATCH} />
+                  ) : (
+                    <>
+                      <CompositeGauge score={composite} color={scoreColor(composite)} />
+                      <IntegrityBadge
+                        label="MODELED"
+                        source="AccessMI derived - weighted blend of Health (45%), Economic (35%), Environment (20%) scores"
+                        vintage="Illustrative composite"
+                        method={COMPOSITE_SCORE_METHOD}
+                        methodHref={METHODOLOGY_SCORES_HREF}
+                        className="mt-2"
+                      />
+                    </>
+                  )}
                 </CardContent>
               </Card>
 
@@ -902,19 +932,25 @@ export default function ZipScorecardPage() {
                 <Card>
                   <CardContent className="py-5 flex flex-col items-center gap-1">
                     <Heart className="h-4 w-4 text-michigan-coral-deep mb-1" />
-                    <ScoreGauge
-                      score={primary.healthResult.score}
-                      color={primary.healthResult.color}
-                      label="Health Score"
-                    />
-                    <IntegrityBadge
-                      label="MODELED"
-                      source="AccessMI derived - illustrative weighted composite of 12 CDC PLACES measures"
-                      vintage={PLACES_ZIP_VINTAGE}
-                      method={HEALTH_SCORE_METHOD}
-                      methodHref={METHODOLOGY_SCORES_HREF}
-                      className="mt-1"
-                    />
+                    {primary.healthScore === null ? (
+                      <ScoreUnavailable label="Health Score" reason={SCORE_YEAR_MISMATCH} />
+                    ) : (
+                      <>
+                        <ScoreGauge
+                          score={primary.healthScore}
+                          color={primary.healthResult.color}
+                          label="Health Score"
+                        />
+                        <IntegrityBadge
+                          label="MODELED"
+                          source="AccessMI derived - illustrative weighted composite of 12 CDC PLACES measures"
+                          vintage={PLACES_ZIP_VINTAGE}
+                          method={HEALTH_SCORE_METHOD}
+                          methodHref={METHODOLOGY_SCORES_HREF}
+                          className="mt-1"
+                        />
+                      </>
+                    )}
                   </CardContent>
                 </Card>
                 <Card>
@@ -927,8 +963,10 @@ export default function ZipScorecardPage() {
                     />
                     <IntegrityBadge
                       label="MODELED"
-                      source="AccessMI derived - illustrative composite of IRS SOI AGI/EITC ratios and Census ACS median income vs. Michigan averages"
+                      source="AccessMI derived - illustrative composite of IRS SOI AGI/EITC ratios and Census ACS median income vs. stored Michigan reference values"
                       vintage="IRS SOI + Census ACS"
+                      method={ECONOMIC_SCORE_METHOD}
+                      methodHref={METHODOLOGY_SCORES_HREF}
                       className="mt-1"
                     />
                   </CardContent>
@@ -936,19 +974,25 @@ export default function ZipScorecardPage() {
                 <Card>
                   <CardContent className="py-5 flex flex-col items-center gap-1">
                     <Leaf className="h-4 w-4 text-michigan-forest-deep mb-1" />
-                    <ScoreGauge
-                      score={primary.envScore}
-                      color={scoreColor(primary.envScore)}
-                      label="Environment Score"
-                    />
-                    <IntegrityBadge
-                      label="MODELED"
-                      source="AccessMI derived - illustrative composite of CDC asthma/inactivity/sleep measures vs. Michigan averages"
-                      vintage={PLACES_ZIP_VINTAGE}
-                      method={ENVIRONMENT_SCORE_METHOD}
-                      methodHref={METHODOLOGY_SCORES_HREF}
-                      className="mt-1"
-                    />
+                    {primary.envScore === null ? (
+                      <ScoreUnavailable label="Environment Score" reason={SCORE_YEAR_MISMATCH} />
+                    ) : (
+                      <>
+                        <ScoreGauge
+                          score={primary.envScore}
+                          color={scoreColor(primary.envScore)}
+                          label="Environment Score"
+                        />
+                        <IntegrityBadge
+                          label="MODELED"
+                          source="AccessMI derived - illustrative composite of CDC asthma/inactivity/sleep measures vs. Michigan averages"
+                          vintage={PLACES_ZIP_VINTAGE}
+                          method={ENVIRONMENT_SCORE_METHOD}
+                          methodHref={METHODOLOGY_SCORES_HREF}
+                          className="mt-1"
+                        />
+                      </>
+                    )}
                   </CardContent>
                 </Card>
               </div>
@@ -957,7 +1001,7 @@ export default function ZipScorecardPage() {
         )}
 
         {/* ── Score Band Interpretation ── */}
-        {!primary.loading && primary.compositeScore > 0 && (
+        {!primary.loading && scoreBand && composite !== null && composite > 0 && (
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
@@ -1034,7 +1078,7 @@ export default function ZipScorecardPage() {
                           {fmtVal(row.zip2, row.unit)}
                         </td>
                         <td className="py-2 text-right font-mono text-muted-foreground tabular-nums">
-                          {fmtVal(row.mi, row.unit)}
+                          {"noMichigan" in row ? "Not available" : fmtVal(row.mi, row.unit)}
                         </td>
                       </tr>
                     ))}
@@ -1055,8 +1099,8 @@ export default function ZipScorecardPage() {
                 </div>
                 <PlacesBaselineNote className="mt-1" />
                 <p className="text-[10px] text-muted-foreground mt-1">
-                  The Michigan figures for AGI, EITC and rent are stored
-                  AccessMI values, not part of this calculation.
+                  Michigan figures for AGI, EITC and rent are not available:
+                  AccessMI has no recorded source for them.
                 </p>
                 {comparisonRows.some((r) => r.unit === "$" && (r.zip1 === null || r.zip2 === null)) && (
                   <p className="text-[10px] text-muted-foreground mt-1">
@@ -1069,6 +1113,11 @@ export default function ZipScorecardPage() {
                   * Modeled - AccessMI-derived composite, not a directly
                   sourced statistic.
                 </p>
+                {[primary, comp].some((z) => z.compositeScore === null) && (
+                  <p className="text-[10px] text-muted-foreground mt-1">
+                    Some scores are not available. {SCORE_YEAR_MISMATCH}
+                  </p>
+                )}
               </CardContent>
             </Card>
 
@@ -1439,19 +1488,19 @@ export default function ZipScorecardPage() {
                     label="Avg Adjusted Gross Income"
                     value={primary.irsData.avgAGI}
                     format="$"
-                    benchmark={`MI avg: $${MI_IRS_STATE_AVERAGES.avgAGI.toLocaleString()}`}
+                    benchmark="MI figure not available: no recorded source"
                     source="IRS SOI 2021"
                   />
                   <EconCard
                     label="EITC Participation"
                     value={`${primary.irsData.eitcPct}%`}
-                    benchmark={`MI avg: ${MI_IRS_STATE_AVERAGES.eitcPct}%`}
+                    benchmark="MI figure not available: no recorded source"
                     source="IRS SOI 2021"
                   />
                   <EconCard
                     label="Self-Employed"
                     value={`${primary.irsData.selfEmployedPct}%`}
-                    benchmark={`MI avg: ${MI_IRS_STATE_AVERAGES.selfEmployedPct}%`}
+                    benchmark="MI figure not available: no recorded source"
                     source="IRS SOI 2021"
                   />
                 </>
@@ -1462,7 +1511,7 @@ export default function ZipScorecardPage() {
                     label="Fair Market Rent (2BR)"
                     value={primary.fmrData.fmr2br}
                     format="$"
-                    benchmark={`MI avg: $${MI_FMR_AVERAGE_2BR}`}
+                    benchmark="MI figure not available: no recorded source"
                     source={HUD_FMR_SOURCE}
                   />
                   <EconCard
@@ -1807,6 +1856,8 @@ export default function ZipScorecardPage() {
 
                 {/* Optional generated narrative */}
                 {AI_CHAT_ENABLED &&
+                  composite !== null &&
+                  compositeTier &&
                   demographics.medianHouseholdIncome !== null &&
                   demographics.renter_pct !== null &&
                   demographics.lep_pct !== null &&
@@ -1815,7 +1866,7 @@ export default function ZipScorecardPage() {
                     <ZIPNarratives
                       zip={zip}
                       county={primary.county ?? ""}
-                      equityScore={primary.compositeScore}
+                      equityScore={composite}
                       equityTier={compositeTier.tier}
                       topHealthConcern={
                         primary.healthResult.concerns[0] ?? "Multiple factors"
@@ -1829,11 +1880,16 @@ export default function ZipScorecardPage() {
                 )}
 
                 <div className="flex justify-end">
+                  {composite === null || !compositeTier ? (
+                    <p className="text-xs text-muted-foreground">
+                      CHNA export is not available without a composite score.
+                    </p>
+                  ) : (
                   <Suspense fallback={null}>
                     <CHNAExport
                       zip={zip}
                       county={primary.county ?? ""}
-                      equityScore={primary.compositeScore}
+                      equityScore={composite}
                       equityTier={compositeTier.tier}
                       topConcerns={[
                         ...primary.healthResult.concerns,
@@ -1843,6 +1899,7 @@ export default function ZipScorecardPage() {
                       ]}
                     />
                   </Suspense>
+                  )}
                 </div>
               </div>
             ) : !demographicsLoading ? (
@@ -1986,8 +2043,9 @@ export default function ZipScorecardPage() {
             </p>
             <p>
               <strong>Economic Score</strong> - Based on adjusted gross income,
-              EITC participation, and median household income relative to state
-              benchmarks.
+              EITC participation, and median household income relative to stored
+              reference values. The AGI and EITC reference values have no
+              recorded source.
             </p>
             <p>
               <strong>Environment Score</strong> - Derived from asthma

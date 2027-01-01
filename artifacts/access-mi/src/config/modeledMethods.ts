@@ -57,6 +57,11 @@ export const ENVIRONMENT_SCORE_METHOD =
   "asthma, physical inactivity and short sleep, compared with the modeled " +
   "Michigan figures. There is no verified equivalent.";
 
+export const ECONOMIC_SCORE_METHOD =
+  "An AccessMI score, not a measurement: ZIP income and EITC figures and median " +
+  "household income compared with stored Michigan reference values. The AGI and " +
+  "EITC reference values have no recorded source, so treat this score as illustrative.";
+
 export const COMPOSITE_SCORE_METHOD =
   "An AccessMI blend of the Health (45%), Economic (35%) and Environment (20%) " +
   "scores. The weights are AccessMI's choice and there is no verified equivalent.";
