@@ -99,9 +99,9 @@ Pursuant to the Michigan Freedom of Information Act, MCL 15.231 et seq., I am re
 ${fields.records}
 
 ${fields.dateRange ? `Time period: ${fields.dateRange}\n` : ""}
-Please provide these records in electronic format if available. If any portion of this request is denied, please cite the specific exemption under MCL 15.243 and provide a written explanation as required by MCL 15.235(4).
+Please provide these records in electronic format if available. If any portion of this request is denied, please cite the specific exemption under MCL 15.243 and provide a written explanation as required by MCL 15.235(5).
 
-Under MCL 15.234, you are required to respond to this request within five (5) business days of receipt.
+Under MCL 15.235(2), you are required to respond to this request within five (5) business days of receipt.
 
 If the cost exceeds $20.00, please contact me with an estimate before proceeding. I am willing to pay reasonable fees as outlined in MCL 15.234.
 
