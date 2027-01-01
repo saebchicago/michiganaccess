@@ -4,6 +4,8 @@ import { CheckCircle2, AlertTriangle, Info, ArrowDown } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { computeHealthScore } from "@/lib/health-score";
+import { PLACES_SURVEY_LABEL, PLACES_ZIP_LABEL, PLACES_ZIP_VINTAGE } from "@/config/placesRelease";
+import { HEALTH_SCORE_METHOD, METHODOLOGY_SCORES_HREF } from "@/config/modeledMethods";
 import AnimatedCounter from "@/components/ui/AnimatedCounter";
 import { IntegrityBadge } from "@/components/chna/IntegrityBadge";
 import { GeoResolutionBadge } from "@/components/shared/GeoResolutionBadge";
@@ -78,7 +80,9 @@ export default function NeighborhoodHealthScore({ zipCode, data }: Props) {
             <div className="mt-1.5 flex items-center justify-center gap-1.5">
               <IntegrityBadge
                 label="MODELED"
-                source="CDC PLACES 2024 (BRFSS 2022)"
+                source={PLACES_ZIP_VINTAGE}
+                method={HEALTH_SCORE_METHOD}
+                methodHref={METHODOLOGY_SCORES_HREF}
                 vintage="2024"
               />
               <GeoResolutionBadge resolution="zcta" zip={zipCode} />
@@ -141,7 +145,7 @@ export default function NeighborhoodHealthScore({ zipCode, data }: Props) {
               Composite of 12 CDC PLACES measures weighted by health impact.
               Each measure scores 0-100 based on distance from Michigan state
               average. This is a modeled composite, not a clinical assessment.
-              Source: CDC PLACES 2024, BRFSS 2022, ZCTA-level.
+              Source: {PLACES_ZIP_LABEL}, {PLACES_SURVEY_LABEL}, ZCTA-level.
             </p>
           </details>
 

@@ -1,3 +1,4 @@
+import { PLACES_ZIP_LABEL } from "@/config/placesRelease";
 import { useState, useMemo, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -33,7 +34,7 @@ const METRICS: MetricDef[] = [
     label: "Uninsured Rate",
     unit: "%",
     getter: () => null, // CDC PLACES is async - not available statically; we use quickstats proxy
-    source: "CDC PLACES 2024",
+    source: PLACES_ZIP_LABEL,
   },
   {
     key: "eitc",

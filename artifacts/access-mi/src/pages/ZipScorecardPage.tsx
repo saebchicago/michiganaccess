@@ -51,7 +51,17 @@ import { Separator } from "@/components/ui/separator";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { useZipData } from "@/hooks/useZipData";
 import { computeHealthScore, getAccessTier } from "@/lib/health-score";
-import { MI_STATE_AVERAGES, MEASURE_GROUPS } from "@/lib/places-client";
+import { MI_STATE_AVERAGES, MEASURE_GROUPS, miAverage } from "@/lib/places-client";
+import { PLACES_SURVEY_LABEL, PLACES_ZIP_LABEL, PLACES_ZIP_VINTAGE } from "@/config/placesRelease";
+import {
+  COMPOSITE_SCORE_METHOD,
+  ENVIRONMENT_SCORE_METHOD,
+  HEALTH_SCORE_METHOD,
+  METHODOLOGY_PLACES_HREF,
+  METHODOLOGY_SCORES_HREF,
+  ZIP_ESTIMATE_METHOD,
+} from "@/config/modeledMethods";
+import { PlacesBaselineNote } from "@/components/zip/PlacesBaselineNote";
 import { MI_IRS_STATE_AVERAGES } from "@/data/irs-zip-income";
 import { MI_FMR_AVERAGE_2BR, HUD_FMR_SOURCE } from "@/data/hud-fmr";
 import { RURALITY_ICONS } from "@/data/rurality";
@@ -478,10 +488,6 @@ function useZipMetrics(zip: string) {
 // MI average metrics for comparison table
 const MI_AVG_METRICS = {
   compositeScore: 50,
-  // Same Michigan values the health tab compares these PLACES measures against.
-  uninsuredRate: MI_STATE_AVERAGES["Health Insurance"],
-  diabetes: MI_STATE_AVERAGES["Diabetes"],
-  obesity: MI_STATE_AVERAGES["Obesity"],
   avgAGI: MI_IRS_STATE_AVERAGES.avgAGI,
   eitcRate: MI_IRS_STATE_AVERAGES.eitcPct,
   avgRent: MI_FMR_AVERAGE_2BR,
@@ -560,6 +566,14 @@ export default function ZipScorecardPage() {
       cdcMap["Diabetes"] ?? null;
     const getObesity = (cdcMap: Record<string, number>) =>
       cdcMap["Obesity"] ?? null;
+    // Blank when either ZIP's estimate is from another survey year.
+    const miFor = (measure: string) =>
+      miAverage(
+        measure,
+        ...[...primary.cdcData, ...comp.cdcData].filter(
+          (d) => d.short_question_text === measure,
+        ),
+      ) ?? null;
 
     return [
       {
@@ -573,21 +587,21 @@ export default function ZipScorecardPage() {
         label: "Uninsured Rate (ages 18-64)",
         zip1: getUninsured(primary.cdcDataMap),
         zip2: getUninsured(comp.cdcDataMap),
-        mi: MI_AVG_METRICS.uninsuredRate,
+        mi: miFor("Health Insurance"),
         unit: "%",
       },
       {
         label: "Diabetes",
         zip1: getDiabetes(primary.cdcDataMap),
         zip2: getDiabetes(comp.cdcDataMap),
-        mi: MI_AVG_METRICS.diabetes,
+        mi: miFor("Diabetes"),
         unit: "%",
       },
       {
         label: "Obesity",
         zip1: getObesity(primary.cdcDataMap),
         zip2: getObesity(comp.cdcDataMap),
-        mi: MI_AVG_METRICS.obesity,
+        mi: miFor("Obesity"),
         unit: "%",
       },
       {
@@ -876,6 +890,8 @@ export default function ZipScorecardPage() {
                     label="MODELED"
                     source="AccessMI derived - weighted blend of Health (45%), Economic (35%), Environment (20%) scores"
                     vintage="Illustrative composite"
+                    method={COMPOSITE_SCORE_METHOD}
+                    methodHref={METHODOLOGY_SCORES_HREF}
                     className="mt-2"
                   />
                 </CardContent>
@@ -894,7 +910,9 @@ export default function ZipScorecardPage() {
                     <IntegrityBadge
                       label="MODELED"
                       source="AccessMI derived - illustrative weighted composite of 12 CDC PLACES measures"
-                      vintage="CDC PLACES 2024"
+                      vintage={PLACES_ZIP_VINTAGE}
+                      method={HEALTH_SCORE_METHOD}
+                      methodHref={METHODOLOGY_SCORES_HREF}
                       className="mt-1"
                     />
                   </CardContent>
@@ -926,7 +944,9 @@ export default function ZipScorecardPage() {
                     <IntegrityBadge
                       label="MODELED"
                       source="AccessMI derived - illustrative composite of CDC asthma/inactivity/sleep measures vs. Michigan averages"
-                      vintage="CDC + EPA indicators"
+                      vintage={PLACES_ZIP_VINTAGE}
+                      method={ENVIRONMENT_SCORE_METHOD}
+                      methodHref={METHODOLOGY_SCORES_HREF}
                       className="mt-1"
                     />
                   </CardContent>
@@ -996,7 +1016,7 @@ export default function ZipScorecardPage() {
                         {compareZip}
                       </th>
                       <th className="text-right py-2 text-xs font-semibold text-muted-foreground">
-                        MI Avg
+                        Michigan (modeled)
                       </th>
                     </tr>
                   </thead>
@@ -1028,9 +1048,16 @@ export default function ZipScorecardPage() {
                   <IntegrityBadge
                     label="MODELED"
                     source="CDC PLACES ZCTA model-based crude prevalence"
-                    vintage="2024 release"
+                    vintage={PLACES_ZIP_VINTAGE}
+                    method={ZIP_ESTIMATE_METHOD}
+                    methodHref={METHODOLOGY_PLACES_HREF}
                   />
                 </div>
+                <PlacesBaselineNote className="mt-1" />
+                <p className="text-[10px] text-muted-foreground mt-1">
+                  The Michigan figures for AGI, EITC and rent are stored
+                  AccessMI values, not part of this calculation.
+                </p>
                 {comparisonRows.some((r) => r.unit === "$" && (r.zip1 === null || r.zip2 === null)) && (
                   <p className="text-[10px] text-muted-foreground mt-1">
                     N/A for AGI, EITC or rent means AccessMI has not loaded that
@@ -1331,7 +1358,7 @@ export default function ZipScorecardPage() {
                             key={m}
                             label={m}
                             value={primary.cdcDataMap[m]}
-                            stateAvg={MI_STATE_AVERAGES[m]}
+                            stateAvg={miAverage(m, primary.cdcData.find((d) => d.short_question_text === m))}
                             unit="%"
                             lowerIsBetter={
                               m !== "Annual Checkup" &&
@@ -1350,10 +1377,18 @@ export default function ZipScorecardPage() {
             )}
             {primary.cdcData.length > 0 && (
               <p className="text-[10px] text-muted-foreground">
-                Source: CDC PLACES 2024, ZCTA-level (BRFSS model-based
-                estimates). These are modeled estimates, not clinical data.
+                Source: {PLACES_ZIP_LABEL}, ZCTA-level ({PLACES_SURVEY_LABEL}).
+                These are modeled estimates, not clinical data.{" "}
+                <IntegrityBadge
+                  label="MODELED"
+                  source="CDC PLACES ZCTA model-based crude prevalence"
+                  vintage={PLACES_ZIP_VINTAGE}
+                  method={ZIP_ESTIMATE_METHOD}
+                  methodHref={METHODOLOGY_PLACES_HREF}
+                />
               </p>
             )}
+            {primary.cdcData.length > 0 && <PlacesBaselineNote />}
           </TabsContent>
 
           {/* ── Economic Stress Tab ── */}
@@ -1495,14 +1530,15 @@ export default function ZipScorecardPage() {
                           key={m}
                           label={m}
                           value={primary.cdcDataMap[m]}
-                          stateAvg={MI_STATE_AVERAGES[m]}
+                          stateAvg={miAverage(m, primary.cdcData.find((d) => d.short_question_text === m))}
                           unit="%"
-                          lowerIsBetter={m !== "Health Insurance"}
+                          lowerIsBetter
                         />
                       ))}
                     <p className="text-[9px] text-muted-foreground mt-2">
-                      Source: CDC PLACES 2024, ZCTA-level
+                      Source: {PLACES_ZIP_LABEL}, ZCTA-level
                     </p>
+                    <PlacesBaselineNote className="mt-1" />
                   </CardContent>
                 </Card>
               )}
@@ -1933,7 +1969,7 @@ export default function ZipScorecardPage() {
 
         {/* ── Source Attributions ── */}
         <DataProvenance
-          source="CDC PLACES 2024 (BRFSS), IRS Statistics of Income 2021, HUD FMR FY2025, Census ACS 5-year 2018-2022, USDA RUCA"
+          source={`${PLACES_ZIP_LABEL} (BRFSS), IRS Statistics of Income 2021, HUD FMR FY2025, Census ACS 5-year 2018-2022, USDA RUCA`}
           updated="2025"
           methodologyHref="/methodology"
         />
@@ -1945,8 +1981,8 @@ export default function ZipScorecardPage() {
           <div className="text-[11px] text-muted-foreground mt-2 leading-relaxed space-y-2 max-w-2xl">
             <p>
               <strong>Health Score</strong> - Composite of 12 CDC PLACES
-              measures weighted by health impact, compared to Michigan state
-              averages.
+              measures weighted by health impact, compared to modeled Michigan
+              figures (county estimates weighted by adult population).
             </p>
             <p>
               <strong>Economic Score</strong> - Based on adjusted gross income,

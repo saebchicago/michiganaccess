@@ -1,3 +1,4 @@
+import { PLACES_ZIP_LABEL } from "@/config/placesRelease";
 import { useState } from "react";
 import { Download, Loader2 } from "lucide-react";
 import { ACS5_LABEL } from "@/config/acsVintage";
@@ -82,7 +83,7 @@ export default function CHNAExport({ zip, county, equityScore, equityTier, topCo
       pdf.setFont("helvetica", "normal");
       const sources = [
         `Census ${ACS5_LABEL} \u2014 api.census.gov`,
-        "CDC PLACES 2024 \u2014 data.cdc.gov",
+        `${PLACES_ZIP_LABEL} \u2014 data.cdc.gov`,
         "HUD Fair Market Rents \u2014 huduser.gov",
         "HRSA Health Center Finder \u2014 findahealthcenter.hrsa.gov",
         "USASpending.gov FY2024",

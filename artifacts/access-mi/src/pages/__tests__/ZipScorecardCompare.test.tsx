@@ -19,7 +19,13 @@ import ZipScorecardPage from "@/pages/ZipScorecardPage";
 
 // Test fixture. The short_question_text strings are the ones the CDC PLACES
 // ZCTA dataset (qnzd-25i4) returns for ACCESS2, DIABETES and OBESITY.
-const rows = (zcta: string, uninsured: string, diabetes: string, obesity: string) =>
+const rows = (
+  zcta: string,
+  uninsured: string,
+  diabetes: string,
+  obesity: string,
+  year = "2023",
+) =>
   [
     ["Health Insurance", uninsured],
     ["Diabetes", diabetes],
@@ -28,6 +34,7 @@ const rows = (zcta: string, uninsured: string, diabetes: string, obesity: string
     locationid: zcta,
     short_question_text,
     data_value,
+    year,
   }));
 
 function renderAt(path: string) {
@@ -68,10 +75,32 @@ describe("ZIP scorecard comparison table", () => {
     renderAt("/zip/48201?compare=49686");
 
     await waitFor(() =>
-      expect(cells("Uninsured Rate (ages 18-64)")).toEqual(["8.9%", "5.5%", "6.8%"]),
+      expect(cells("Uninsured Rate (ages 18-64)")).toEqual(["8.9%", "5.5%", "6.9%"]),
     );
-    expect(cells("Diabetes")).toEqual(["16.5%", "10.8%", "12.1%"]);
-    expect(cells("Obesity")).toEqual(["40.1%", "34.8%", "36.4%"]);
+    expect(cells("Diabetes")).toEqual(["16.5%", "10.8%", "11.9%"]);
+    expect(cells("Obesity")).toEqual(["40.1%", "34.8%", "36.2%"]);
+    expect(
+      screen.getByRole("columnheader", { name: "Michigan (modeled)" }),
+    ).toBeInTheDocument();
+  });
+
+  it("blanks the Michigan cell when a ZIP is from another survey year", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => ({
+        ok: true,
+        json: async () =>
+          String(url).includes("locationid=48201")
+            ? rows("48201", "8.9", "16.5", "40.1", "2024")
+            : rows("49686", "5.5", "10.8", "34.8"),
+      })),
+    );
+    renderAt("/zip/48201?compare=49686");
+
+    await waitFor(() =>
+      expect(cells("Diabetes")).toEqual(["16.5%", "10.8%", "N/A"]),
+    );
+    expect(cells("Obesity")[2]).toBe("N/A");
   });
 
   it("says why an income or rent figure is N/A", async () => {
