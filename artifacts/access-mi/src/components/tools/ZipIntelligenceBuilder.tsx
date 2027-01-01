@@ -183,7 +183,8 @@ export default function ZipIntelligenceBuilder({
         const z2 = zip2Data.find(
           (z) => z.short_question_text === d.short_question_text,
         );
-        entry[activeZip2] = z2?.data_value || 0;
+        // No bar for a missing value: 0 would read as a measurement.
+        if (z2) entry[activeZip2] = z2.data_value;
       }
       return entry;
     });
@@ -249,8 +250,7 @@ export default function ZipIntelligenceBuilder({
           {activeZip && <ZipQuickStats zip={activeZip} />}
           {isFetched && zipData && zipData.length === 0 && activeZip && (
             <p className="text-sm text-michigan-coral-deep mt-2">
-              No data found for ZIP {activeZip}. Try a different Michigan ZIP
-              code.
+              CDC PLACES data could not be loaded for ZIP {activeZip} right now.
             </p>
           )}
         </CardContent>
@@ -319,6 +319,12 @@ export default function ZipIntelligenceBuilder({
                       Go
                     </Button>
                   </form>
+                  {activeZip2 && zip2Data && zip2Data.length === 0 && (
+                    <p className="text-xs text-michigan-coral-deep" role="status">
+                      CDC PLACES data could not be loaded for ZIP {activeZip2}{" "}
+                      right now.
+                    </p>
+                  )}
                   <button
                     onClick={() => {
                       setShowZip2(false);
@@ -490,7 +496,7 @@ export default function ZipIntelligenceBuilder({
                           fill="#0A4C95"
                           radius={[0, 3, 3, 0]}
                         />
-                        {activeZip2 && zip2Data && (
+                        {activeZip2 && zip2Data && zip2Data.length > 0 && (
                           <Bar
                             dataKey={activeZip2}
                             fill="#FF6B6B"
@@ -536,7 +542,7 @@ export default function ZipIntelligenceBuilder({
                             fill="#0A4C95"
                             fillOpacity={0.25}
                           />
-                          {activeZip2 && zip2Data && (
+                          {activeZip2 && zip2Data && zip2Data.length > 0 && (
                             <Radar
                               name={activeZip2}
                               dataKey={activeZip2}

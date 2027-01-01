@@ -3,6 +3,8 @@
  * Higher = healthier community. THIS IS AN ILLUSTRATIVE COMPOSITE.
  */
 
+import { MI_STATE_AVERAGES } from "@/lib/places-client";
+
 // Measure names must match CDC PLACES API short_question_text exactly
 const SCORE_MEASURES: { measure: string; stateAvg: number; weight: number; lowerIsBetter: boolean }[] = [
   { measure: "Diabetes", stateAvg: 12.1, weight: 1.2, lowerIsBetter: true },
@@ -19,7 +21,24 @@ const SCORE_MEASURES: { measure: string; stateAvg: number; weight: number; lower
   { measure: "Any Disability", stateAvg: 30.3, weight: 0.6, lowerIsBetter: true },
 ];
 
-export function computeHealthScore(zipData: Record<string, number>) {
+export type HealthScoreResult =
+  | { available: false }
+  | {
+      available: true;
+      score: number;
+      grade: string;
+      color: string;
+      strengths: string[];
+      concerns: string[];
+      tier: AccessTier;
+    };
+
+/**
+ * With no CDC PLACES measure to score (fetch failed, or no rows for the ZIP)
+ * the result is unavailable. Never substitute 0 or a default: callers must
+ * check `available` before showing anything derived from the score.
+ */
+export function computeHealthScore(zipData: Record<string, number>): HealthScoreResult {
   let totalWeight = 0;
   let weightedScore = 0;
   const strengths: string[] = [];
@@ -43,11 +62,44 @@ export function computeHealthScore(zipData: Record<string, number>) {
     if (measureScore <= 40) concerns.push(m.measure);
   }
 
-  const score = totalWeight > 0 ? Math.round(weightedScore / totalWeight) : 0;
+  if (totalWeight === 0) return { available: false };
+
+  const score = Math.round(weightedScore / totalWeight);
   const tier = getAccessTier(score);
   const color = score >= 80 ? "#22c55e" : score >= 65 ? "#84cc16" : score >= 50 ? "#eab308" : score >= 35 ? "#f97316" : "#ef4444";
 
-  return { score, grade: tier.badge, color, strengths: strengths.slice(0, 3), concerns: concerns.slice(0, 3), tier };
+  return { available: true, score, grade: tier.badge, color, strengths: strengths.slice(0, 3), concerns: concerns.slice(0, 3), tier };
+}
+
+const ENVIRONMENT_MEASURES = [
+  { measure: "Current Asthma", cap: 20, factor: 40 },
+  { measure: "Physical Inactivity", cap: 15, factor: 30 },
+  { measure: "Short Sleep Duration", cap: 15, factor: 30 },
+];
+
+/** Environment proxy score, or null when none of its CDC measures is present. */
+export function computeEnvironmentScore(zipData: Record<string, number>): number | null {
+  let score = 50;
+  let used = 0;
+  for (const { measure, cap, factor } of ENVIRONMENT_MEASURES) {
+    const val = zipData[measure];
+    if (val == null) continue;
+    used += 1;
+    const ratio = (MI_STATE_AVERAGES[measure] - val) / MI_STATE_AVERAGES[measure];
+    score += Math.max(-cap, Math.min(cap, ratio * factor));
+  }
+  if (used === 0) return null;
+  return Math.round(Math.max(0, Math.min(100, score)));
+}
+
+/** Weighted blend, or null when any of the three inputs is unavailable. */
+export function computeCompositeScore(
+  health: number | null,
+  economic: number | null,
+  environment: number | null,
+): number | null {
+  if (health === null || economic === null || environment === null) return null;
+  return Math.round(health * 0.45 + economic * 0.35 + environment * 0.2);
 }
 
 export interface AccessTier {

@@ -65,12 +65,13 @@ export async function fetchZCTAData(zcta: string): Promise<PlacesMeasure[]> {
     const res = await fetch(url, { mode: "cors" });
     if (!res.ok) return [];
     const data = await res.json();
-    return data.map((d: any) => ({
+    // A row without a numeric value is missing data, not 0%.
+    return data.filter((d: any) => Number.isFinite(parseFloat(d.data_value))).map((d: any) => ({
       locationid: d.locationid,
       measure: d.measure,
       short_question_text: d.short_question_text,
       category: d.category,
-      data_value: parseFloat(d.data_value) || 0,
+      data_value: parseFloat(d.data_value),
       data_value_type: d.data_value_type,
       totalpopulation: parseInt(d.totalpopulation) || 0,
       low_confidence_limit: parseFloat(d.low_confidence_limit) || 0,

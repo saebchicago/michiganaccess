@@ -85,16 +85,23 @@ export default function NeighborhoodHealthScore({ zipCode, data }: Props) {
             </div>
           </div>
 
+          {!result.available ? (
+            <p className="text-sm font-semibold text-muted-foreground">
+              Not available: CDC PLACES has no score measures loaded for this ZIP
+              right now.
+            </p>
+          ) : (
+            <>
           <ScoreGauge score={result.score} color={result.color} />
 
           <div className="text-center space-y-1">
             <span
-              className={`text-sm font-semibold ${result.tier?.color ?? "text-muted-foreground"}`}
+              className={`text-sm font-semibold ${result.tier.color}`}
             >
-              {result.tier?.badge ?? result.grade}
+              {result.tier.badge}
             </span>
             <p className="text-xs text-muted-foreground max-w-xs mx-auto">
-              {result.tier?.opportunity}
+              {result.tier.opportunity}
             </p>
           </div>
 
@@ -132,6 +139,9 @@ export default function NeighborhoodHealthScore({ zipCode, data }: Props) {
               </div>
             )}
           </div>
+
+            </>
+          )}
 
           <details className="text-left">
             <summary className="text-[10px] text-muted-foreground cursor-pointer hover:text-primary flex items-center gap-1">

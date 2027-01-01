@@ -50,7 +50,12 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { useZipData } from "@/hooks/useZipData";
-import { computeHealthScore, getAccessTier } from "@/lib/health-score";
+import {
+  computeCompositeScore,
+  computeEnvironmentScore,
+  computeHealthScore,
+  getAccessTier,
+} from "@/lib/health-score";
 import { MI_STATE_AVERAGES, MEASURE_GROUPS } from "@/lib/places-client";
 import { MI_IRS_STATE_AVERAGES } from "@/data/irs-zip-income";
 import { MI_FMR_AVERAGE_2BR, HUD_FMR_SOURCE } from "@/data/hud-fmr";
@@ -203,6 +208,21 @@ function CompositeGauge({ score, color }: { score: number; color: string }) {
   );
 }
 
+// ── Unavailable score ────────────────────────────────────────────────────
+
+function ScoreUnavailable({ label }: { label: string }) {
+  return (
+    <div className="flex flex-col items-center gap-2 text-center">
+      <p className="flex h-28 items-center text-sm font-semibold text-muted-foreground">
+        Not available
+      </p>
+      <span className="text-xs font-semibold text-muted-foreground">
+        {label}
+      </span>
+    </div>
+  );
+}
+
 // ── Metric Row ───────────────────────────────────────────────────────────
 
 function MetricRow({
@@ -326,8 +346,8 @@ function EconCard({
 function computeEconomicScore(
   irsData: { avgAGI: number; eitcPct: number } | null,
   quickStats: { medianIncome: number } | null,
-): number {
-  if (!irsData && !quickStats) return 50;
+): number | null {
+  if (!irsData && !quickStats) return null;
   let score = 50;
   if (irsData) {
     const agiRatio = irsData.avgAGI / MI_IRS_STATE_AVERAGES.avgAGI;
@@ -338,34 +358,6 @@ function computeEconomicScore(
   if (quickStats) {
     const incomeRatio = quickStats.medianIncome / 63202; // MI median
     score += Math.max(-10, Math.min(10, (incomeRatio - 1) * 20));
-  }
-  return Math.round(Math.max(0, Math.min(100, score)));
-}
-
-// ── Compute Environment Score ────────────────────────────────────────────
-
-function computeEnvironmentScore(cdcDataMap: Record<string, number>): number {
-  let score = 50;
-  const asthma = cdcDataMap["Current Asthma"];
-  if (asthma != null) {
-    const ratio =
-      (MI_STATE_AVERAGES["Current Asthma"] - asthma) /
-      MI_STATE_AVERAGES["Current Asthma"];
-    score += Math.max(-20, Math.min(20, ratio * 40));
-  }
-  const physInact = cdcDataMap["Physical Inactivity"];
-  if (physInact != null) {
-    const ratio =
-      (MI_STATE_AVERAGES["Physical Inactivity"] - physInact) /
-      MI_STATE_AVERAGES["Physical Inactivity"];
-    score += Math.max(-15, Math.min(15, ratio * 30));
-  }
-  const sleep = cdcDataMap["Short Sleep Duration"];
-  if (sleep != null) {
-    const ratio =
-      (MI_STATE_AVERAGES["Short Sleep Duration"] - sleep) /
-      MI_STATE_AVERAGES["Short Sleep Duration"];
-    score += Math.max(-15, Math.min(15, ratio * 30));
   }
   return Math.round(Math.max(0, Math.min(100, score)));
 }
@@ -409,53 +401,14 @@ function useZipMetrics(zip: string) {
     return m;
   }, [cdcData]);
 
-  const healthResult = useMemo(() => {
-    try {
-      return computeHealthScore(cdcDataMap);
-    } catch {
-      return {
-        score: 0,
-        grade: "N/A",
-        color: "#888",
-        strengths: [],
-        concerns: [],
-      };
-    }
-  }, [cdcDataMap]);
-  const econScore = useMemo(() => {
-    try {
-      return computeEconomicScore(irsData, quickStats);
-    } catch {
-      return 0;
-    }
-  }, [irsData, quickStats]);
-  const envScore = useMemo(() => {
-    try {
-      return computeEnvironmentScore(cdcDataMap);
-    } catch {
-      return 0;
-    }
-  }, [cdcDataMap]);
-
-  const compositeScore = useMemo(() => {
-    try {
-      if (cdcData.length === 0 && !irsData && !quickStats) return 0;
-      return Math.round(
-        (healthResult.score ?? 0) * 0.45 +
-          (econScore ?? 0) * 0.35 +
-          (envScore ?? 0) * 0.2,
-      );
-    } catch {
-      return 0;
-    }
-  }, [
-    healthResult.score,
-    econScore,
-    envScore,
-    cdcData.length,
-    irsData,
-    quickStats,
-  ]);
+  const healthResult = useMemo(() => computeHealthScore(cdcDataMap), [cdcDataMap]);
+  const healthScore = healthResult.available ? healthResult.score : null;
+  const econScore = useMemo(
+    () => computeEconomicScore(irsData, quickStats),
+    [irsData, quickStats],
+  );
+  const envScore = useMemo(() => computeEnvironmentScore(cdcDataMap), [cdcDataMap]);
+  const compositeScore = computeCompositeScore(healthScore, econScore, envScore);
 
   return {
     cdcData,
@@ -469,6 +422,7 @@ function useZipMetrics(zip: string) {
     loading,
     error,
     healthResult,
+    healthScore,
     econScore,
     envScore,
     compositeScore,
@@ -508,9 +462,11 @@ export default function ZipScorecardPage() {
 
   const { data: demographics, isLoading: demographicsLoading } = useZIPDemographics(zip || null);
 
-  const compositeColor = scoreColor(primary.compositeScore);
-  const compositeTier = scoreGrade(primary.compositeScore);
-  const scoreBand = getScoreBand(primary.compositeScore);
+  // Null while loading or when the inputs are missing: nothing derived renders.
+  const composite = primary.loading ? null : primary.compositeScore;
+  const compositeTier = composite === null ? null : scoreGrade(composite);
+  const scoreBand = composite === null ? null : getScoreBand(composite);
+  const cdcUnavailable = !primary.loading && !primary.healthResult.available;
 
   const headerSubtext = [
     primary.city,
@@ -613,39 +569,22 @@ export default function ZipScorecardPage() {
     ];
   }, [compareZip, primary, comp]);
 
-  // Radar chart data
+  // Radar chart data. A missing axis would plot as zero, so the chart is drawn
+  // only when both ZIPs have all four scores.
   const radarData = useMemo(() => {
     if (!compareZip) return [];
-    return [
-      {
-        metric: "Health",
-        zip1: primary.healthResult.score,
-        zip2: comp.healthResult.score,
-        mi: 50,
-      },
-      {
-        metric: "Economic",
-        zip1: primary.econScore,
-        zip2: comp.econScore,
-        mi: 50,
-      },
-      {
-        metric: "Environment",
-        zip1: primary.envScore,
-        zip2: comp.envScore,
-        mi: 50,
-      },
-      {
-        metric: "Composite",
-        zip1: primary.compositeScore,
-        zip2: comp.compositeScore,
-        mi: 50,
-      },
+    // Source: the computed scores above; mi: 50 is the model's baseline score.
+    const rows = [
+      { metric: "Health", zip1: primary.healthScore, zip2: comp.healthScore, mi: 50 },
+      { metric: "Economic", zip1: primary.econScore, zip2: comp.econScore, mi: 50 },
+      { metric: "Environment", zip1: primary.envScore, zip2: comp.envScore, mi: 50 },
+      { metric: "Composite", zip1: primary.compositeScore, zip2: comp.compositeScore, mi: 50 },
     ];
+    return rows.every((r) => r.zip1 !== null && r.zip2 !== null) ? rows : [];
   }, [compareZip, primary, comp]);
 
   const fmtVal = (v: number | null, unit: string) => {
-    if (v == null) return "N/A";
+    if (v == null) return unit === "/100" ? "Not available" : "N/A";
     if (unit === "$") return `$${v.toLocaleString()}`;
     if (unit === "/100") return `${v}`;
     return `${v.toFixed(1)}%`;
@@ -853,6 +792,15 @@ export default function ZipScorecardPage() {
           </Card>
         )}
 
+        {cdcUnavailable && (
+          <p className="text-sm text-muted-foreground" role="status">
+            CDC PLACES data could not be loaded for ZIP {zip} right now, so the
+            Health, Environment and Composite scores are not available.
+            {primary.econScore !== null &&
+              " The Economic score does not use CDC data and is unaffected."}
+          </p>
+        )}
+
         {/* ── Composite + 3 Score Cards ── */}
         {!primary.loading && (
           <motion.section
@@ -867,16 +815,21 @@ export default function ZipScorecardPage() {
                   <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-3">
                     Composite Score
                   </p>
-                  <CompositeGauge
-                    score={primary.compositeScore}
-                    color={compositeColor}
-                  />
-                  <IntegrityBadge
-                    label="MODELED"
-                    source="AccessMI derived - weighted blend of Health (45%), Economic (35%), Environment (20%) scores"
-                    vintage="Illustrative composite"
-                    className="mt-2"
-                  />
+                  {composite === null ? (
+                    <p className="flex h-40 items-center text-sm font-semibold text-muted-foreground">
+                      Not available
+                    </p>
+                  ) : (
+                    <>
+                      <CompositeGauge score={composite} color={scoreColor(composite)} />
+                      <IntegrityBadge
+                        label="MODELED"
+                        source="AccessMI derived - weighted blend of Health (45%), Economic (35%), Environment (20%) scores"
+                        vintage="Illustrative composite"
+                        className="mt-2"
+                      />
+                    </>
+                  )}
                 </CardContent>
               </Card>
 
@@ -885,49 +838,67 @@ export default function ZipScorecardPage() {
                 <Card>
                   <CardContent className="py-5 flex flex-col items-center gap-1">
                     <Heart className="h-4 w-4 text-michigan-coral-deep mb-1" />
-                    <ScoreGauge
-                      score={primary.healthResult.score}
-                      color={primary.healthResult.color}
-                      label="Health Score"
-                    />
-                    <IntegrityBadge
-                      label="MODELED"
-                      source="AccessMI derived - illustrative weighted composite of 12 CDC PLACES measures"
-                      vintage="CDC PLACES 2024"
-                      className="mt-1"
-                    />
+                    {!primary.healthResult.available ? (
+                      <ScoreUnavailable label="Health Score" />
+                    ) : (
+                      <>
+                        <ScoreGauge
+                          score={primary.healthResult.score}
+                          color={primary.healthResult.color}
+                          label="Health Score"
+                        />
+                        <IntegrityBadge
+                          label="MODELED"
+                          source="AccessMI derived - illustrative weighted composite of 12 CDC PLACES measures"
+                          vintage="CDC PLACES 2024"
+                          className="mt-1"
+                        />
+                      </>
+                    )}
                   </CardContent>
                 </Card>
                 <Card>
                   <CardContent className="py-5 flex flex-col items-center gap-1">
                     <DollarSign className="h-4 w-4 text-michigan-gold-deep mb-1" />
-                    <ScoreGauge
-                      score={primary.econScore}
-                      color={scoreColor(primary.econScore)}
-                      label="Economic Score"
-                    />
-                    <IntegrityBadge
-                      label="MODELED"
-                      source="AccessMI derived - illustrative composite of IRS SOI AGI/EITC ratios and Census ACS median income vs. Michigan averages"
-                      vintage="IRS SOI + Census ACS"
-                      className="mt-1"
-                    />
+                    {primary.econScore === null ? (
+                      <ScoreUnavailable label="Economic Score" />
+                    ) : (
+                      <>
+                        <ScoreGauge
+                          score={primary.econScore}
+                          color={scoreColor(primary.econScore)}
+                          label="Economic Score"
+                        />
+                        <IntegrityBadge
+                          label="MODELED"
+                          source="AccessMI derived - illustrative composite of IRS SOI AGI/EITC ratios and Census ACS median income vs. Michigan averages"
+                          vintage="IRS SOI + Census ACS"
+                          className="mt-1"
+                        />
+                      </>
+                    )}
                   </CardContent>
                 </Card>
                 <Card>
                   <CardContent className="py-5 flex flex-col items-center gap-1">
                     <Leaf className="h-4 w-4 text-michigan-forest-deep mb-1" />
-                    <ScoreGauge
-                      score={primary.envScore}
-                      color={scoreColor(primary.envScore)}
-                      label="Environment Score"
-                    />
-                    <IntegrityBadge
-                      label="MODELED"
-                      source="AccessMI derived - illustrative composite of CDC asthma/inactivity/sleep measures vs. Michigan averages"
-                      vintage="CDC + EPA indicators"
-                      className="mt-1"
-                    />
+                    {primary.envScore === null ? (
+                      <ScoreUnavailable label="Environment Score" />
+                    ) : (
+                      <>
+                        <ScoreGauge
+                          score={primary.envScore}
+                          color={scoreColor(primary.envScore)}
+                          label="Environment Score"
+                        />
+                        <IntegrityBadge
+                          label="MODELED"
+                          source="AccessMI derived - illustrative composite of CDC asthma/inactivity/sleep measures vs. Michigan averages"
+                          vintage="CDC + EPA indicators"
+                          className="mt-1"
+                        />
+                      </>
+                    )}
                   </CardContent>
                 </Card>
               </div>
@@ -936,7 +907,7 @@ export default function ZipScorecardPage() {
         )}
 
         {/* ── Score Band Interpretation ── */}
-        {!primary.loading && primary.compositeScore > 0 && (
+        {scoreBand && (
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
@@ -967,7 +938,7 @@ export default function ZipScorecardPage() {
         )}
 
         {/* ── Comparison Section ── */}
-        {compareZip && !comp.loading && (
+        {compareZip && !primary.loading && !comp.loading && (
           <motion.section
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
@@ -1023,10 +994,22 @@ export default function ZipScorecardPage() {
                   * Modeled - AccessMI-derived composite, not a directly
                   sourced statistic.
                 </p>
+                {!comp.healthResult.available && (
+                  <p className="text-[10px] text-muted-foreground mt-1">
+                    CDC PLACES data could not be loaded for ZIP {compareZip}{" "}
+                    right now, so its CDC-based scores are not available.
+                  </p>
+                )}
               </CardContent>
             </Card>
 
             {/* Radar Chart */}
+            {radarData.length === 0 && (
+              <p className="text-sm text-muted-foreground">
+                Score overlay not available: at least one score is missing for
+                one of these ZIP codes.
+              </p>
+            )}
             {radarData.length > 0 && (
               <Card>
                 <CardContent className="py-4">
@@ -1288,8 +1271,8 @@ export default function ZipScorecardPage() {
                 <CardContent className="py-8 text-center">
                   <Info className="h-8 w-8 text-muted-foreground mx-auto mb-3" />
                   <p className="text-sm text-muted-foreground">
-                    No CDC PLACES data available for ZIP {zip}. This ZCTA may
-                    not have sufficient population for reporting.
+                    CDC PLACES data could not be loaded for ZIP {zip} right
+                    now.
                   </p>
                 </CardContent>
               </Card>
@@ -1752,6 +1735,9 @@ export default function ZipScorecardPage() {
 
                 {/* Optional generated narrative */}
                 {AI_CHAT_ENABLED &&
+                  composite !== null &&
+                  compositeTier &&
+                  primary.healthResult.available &&
                   demographics.medianHouseholdIncome !== null &&
                   demographics.renter_pct !== null &&
                   demographics.lep_pct !== null &&
@@ -1760,7 +1746,7 @@ export default function ZipScorecardPage() {
                     <ZIPNarratives
                       zip={zip}
                       county={primary.county ?? ""}
-                      equityScore={primary.compositeScore}
+                      equityScore={composite}
                       equityTier={compositeTier.tier}
                       topHealthConcern={
                         primary.healthResult.concerns[0] ?? "Multiple factors"
@@ -1774,20 +1760,28 @@ export default function ZipScorecardPage() {
                 )}
 
                 <div className="flex justify-end">
-                  <Suspense fallback={null}>
-                    <CHNAExport
-                      zip={zip}
-                      county={primary.county ?? ""}
-                      equityScore={primary.compositeScore}
-                      equityTier={compositeTier.tier}
-                      topConcerns={[
-                        ...primary.healthResult.concerns,
-                        ...(primary.healthResult.strengths.length === 0
-                          ? ["Access barriers"]
-                          : []),
-                      ]}
-                    />
-                  </Suspense>
+                  {composite !== null && compositeTier && primary.healthResult.available ? (
+                    <Suspense fallback={null}>
+                      <CHNAExport
+                        zip={zip}
+                        county={primary.county ?? ""}
+                        equityScore={composite}
+                        equityTier={compositeTier.tier}
+                        topConcerns={[
+                          ...primary.healthResult.concerns,
+                          ...(primary.healthResult.strengths.length === 0
+                            ? ["Access barriers"]
+                            : []),
+                        ]}
+                      />
+                    </Suspense>
+                  ) : (
+                    !primary.loading && (
+                      <p className="text-xs text-muted-foreground">
+                        CHNA export is not available without a composite score.
+                      </p>
+                    )
+                  )}
                 </div>
               </div>
             ) : !demographicsLoading ? (
