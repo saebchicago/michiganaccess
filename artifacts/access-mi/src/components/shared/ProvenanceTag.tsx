@@ -20,6 +20,10 @@ interface ProvenanceTagProps {
   label: ProvenanceLabel;
   source?: string;
   vintage?: string;
+  /** Short plain-language note: what the figure is and why it carries this label. */
+  method?: string;
+  /** In-app link to the fuller explanation, shown as "How this is calculated". */
+  methodHref?: string;
   className?: string;
   /**
    * Render as a LEGEND entry - the chip explains what the label means and
@@ -75,6 +79,8 @@ export function ProvenanceTag({
   label,
   source,
   vintage,
+  method,
+  methodHref,
   className,
   legend = false,
 }: ProvenanceTagProps) {
@@ -98,21 +104,39 @@ export function ProvenanceTag({
             className,
           )}
           title={title}
-          aria-label={`Provenance: ${label}${source ? `. Source: ${source}` : ""}. Click for source ledger.`}
+          aria-label={`Provenance: ${label}${source ? `. Source: ${source}` : ""}. ${method ? "Click for how this is calculated." : "Click for source ledger."}`}
         >
           <Icon className="h-2.5 w-2.5" aria-hidden="true" />
           {label}
         </button>
       </PopoverTrigger>
-      <PopoverContent className="w-72 text-xs" align="start">
+      <PopoverContent
+        className="max-h-[var(--radix-popover-content-available-height)] w-72 overflow-y-auto text-left text-xs normal-case tracking-normal"
+        align="start"
+        // Keep clear of the sticky header and the fixed bottom bars on phones.
+        collisionPadding={{ top: 130, bottom: 140, left: 8, right: 8 }}
+        aria-label={`${label} explanation`}
+      >
         <p className="font-semibold text-foreground text-[11px] uppercase tracking-wider mb-1.5">
           {label}
         </p>
         <p className="text-muted-foreground leading-relaxed">{explainer}</p>
+        {method && (
+          <p className="mt-2 font-normal text-foreground leading-relaxed">{method}</p>
+        )}
         {provenance && (
           <p className="mt-2 text-foreground/80 leading-relaxed">
             <span className="font-semibold">Source:</span> {provenance}
           </p>
+        )}
+        {methodHref && (
+          <Link
+            to={methodHref}
+            className="mt-3 flex items-center gap-1 text-primary hover:underline text-[11px] font-medium"
+          >
+            How this is calculated
+            <ArrowRight className="h-3 w-3" aria-hidden="true" />
+          </Link>
         )}
         <Link
           to="/data-sources"

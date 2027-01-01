@@ -22,18 +22,19 @@ function DeltaBadge({ value, stateAvg, direction }: { value: number; stateAvg: n
   );
 }
 
-function getPercentileLabel(value: number, stateAvg: number, direction: string): string {
+// Fixed cut-offs on the ratio to the Michigan average, not a rank among places.
+export function getComparisonLabel(value: number, stateAvg: number, direction: string): string {
   const ratio = value / stateAvg;
   if (direction === "lower-is-better") {
-    if (ratio < 0.7) return "Top 20%";
+    if (ratio < 0.7) return "Over 30% better";
     if (ratio < 0.9) return "Above avg";
-    if (ratio > 1.3) return "Bottom 20%";
+    if (ratio > 1.3) return "Over 30% worse";
     if (ratio > 1.1) return "Below avg";
     return "Average";
   }
-  if (ratio > 1.3) return "Top 20%";
+  if (ratio > 1.3) return "Over 30% better";
   if (ratio > 1.1) return "Above avg";
-  if (ratio < 0.7) return "Bottom 20%";
+  if (ratio < 0.7) return "Over 30% worse";
   if (ratio < 0.9) return "Below avg";
   return "Average";
 }
@@ -82,7 +83,7 @@ export default function CommunitySummary({ place }: { place: Place }) {
               <div className="flex flex-wrap items-center gap-2 mb-1">
                 <span className="text-sm font-semibold text-foreground">{insight.label}</span>
                 <DeltaBadge value={insight.numericValue} stateAvg={insight.stateAvg} direction={insight.direction} />
-                <Badge variant="outline" className="text-[9px] h-4 px-1.5">{getPercentileLabel(insight.numericValue, insight.stateAvg, insight.direction)}</Badge>
+                <Badge variant="outline" className="text-[9px] h-4 px-1.5">{getComparisonLabel(insight.numericValue, insight.stateAvg, insight.direction)}</Badge>
               </div>
               <div className="flex items-baseline gap-2">
                 <span className="text-xl font-bold text-foreground">{insight.value}</span>

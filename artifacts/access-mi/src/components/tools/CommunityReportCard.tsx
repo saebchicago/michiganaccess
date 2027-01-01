@@ -1,7 +1,13 @@
 import { FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { computeHealthScore } from "@/lib/health-score";
-import { MI_STATE_AVERAGES } from "@/lib/places-client";
+import {
+  computeHealthScore,
+  sameBaselineYear,
+  SCORE_YEAR_MISMATCH,
+} from "@/lib/health-score";
+import { miAverage } from "@/lib/places-client";
+import { PLACES_SURVEY_LABEL, PLACES_ZIP_LABEL } from "@/config/placesRelease";
+import { MI_BASELINE_METHOD } from "@/config/modeledMethods";
 import type { PlacesMeasure } from "@/lib/places-client";
 
 interface Props {
@@ -9,13 +15,16 @@ interface Props {
   data: PlacesMeasure[];
 }
 
-function generateRecommendations(dataMap: Record<string, number>): string[] {
+function generateRecommendations(
+  dataMap: Record<string, number>,
+  miFor: (measure: string) => number | undefined,
+): string[] {
   const recs: string[] = [];
   const gaps = Object.entries(dataMap)
-    .filter(([m]) => MI_STATE_AVERAGES[m] != null)
+    .filter(([m]) => miFor(m) != null)
     .map(([m, v]) => ({
       measure: m,
-      gap: v - (MI_STATE_AVERAGES[m] || 0),
+      gap: v - miFor(m)!,
       value: v,
     }))
     .filter((g) => g.gap > 1)
@@ -23,7 +32,7 @@ function generateRecommendations(dataMap: Record<string, number>): string[] {
 
   for (const g of gaps.slice(0, 3)) {
     recs.push(
-      `${g.measure} intervention needed (${g.value.toFixed(1)}% - ${g.gap.toFixed(1)} points above state average)`,
+      `${g.measure} intervention needed (${g.value.toFixed(1)}% - ${g.gap.toFixed(1)} points above the modeled Michigan figure)`,
     );
   }
   if (
@@ -48,8 +57,10 @@ export default function CommunityReportCard({ zipCode, data }: Props) {
 
     const score = computeHealthScore(dataMap);
     if (!score.available) return;
+    const miFor = (m: string) =>
+      miAverage(m, data.find((d) => d.short_question_text === m));
     const pop = data[0]?.totalpopulation || 0;
-    const recs = generateRecommendations(dataMap);
+    const recs = generateRecommendations(dataMap, miFor);
     const date = new Date().toLocaleDateString("en-US", {
       year: "numeric",
       month: "long",
@@ -67,10 +78,10 @@ export default function CommunityReportCard({ zipCode, data }: Props) {
     const stats = KEY_MEASURES.map((m) => ({
       name: m,
       value: dataMap[m],
-      stateAvg: MI_STATE_AVERAGES[m],
+      stateAvg: miFor(m),
       above:
-        dataMap[m] && MI_STATE_AVERAGES[m]
-          ? dataMap[m] > MI_STATE_AVERAGES[m] + 1
+        dataMap[m] && miFor(m)
+          ? dataMap[m] > miFor(m)! + 1
           : false,
     })).filter((s) => s.value != null);
 
@@ -99,12 +110,12 @@ h2{font-size:15px;color:#0A4C95;margin-top:20px}
 </style></head><body>
 <h1>Community Health Report Card</h1>
 <p class="meta">ZIP Code ${zipCode} · Population: ~${pop.toLocaleString()} · Generated ${date} · Source: Access Michigan (accessmi.org)</p>
-<div class="score-box">
+${sameBaselineYear(data) ? `<div class="score-box">
 <div class="score-num">${score.score}</div>
 <div>/100 - <span class="grade">${score.tier.badge}</span></div>
 <p style="font-size:11px;color:#6b7280;margin-top:4px">${score.tier.opportunity}</p>
 <p style="font-size:10px;color:#6b7280;margin-top:8px">Neighborhood Health Score (modeled composite)</p>
-</div>
+</div>` : `<div class="score-box"><p><strong>Neighborhood Health Score: Not available</strong></p><p style="font-size:11px;color:#6b7280">${SCORE_YEAR_MISMATCH}</p></div>`}
 <h2>Key Health Indicators</h2>
 <div class="stat-grid">${stats
       .map(
@@ -112,17 +123,18 @@ h2{font-size:15px;color:#0A4C95;margin-top:20px}
 <div class="stat">
 <div class="stat-val">${s.value!.toFixed(1)}%</div>
 <div class="stat-label">${s.name}</div>
-<div class="stat-cmp ${s.above ? "above" : "below"}">MI avg: ${s.stateAvg?.toFixed(1)}% ${s.above ? "▲ Above" : "✓ At/Below"}</div>
+${s.stateAvg === undefined ? '<div class="stat-cmp">Michigan figure not available</div>' : `<div class="stat-cmp ${s.above ? "above" : "below"}">Michigan (modeled): ${s.stateAvg.toFixed(1)}% ${s.above ? "▲ Above" : "✓ At/Below"}</div>`}
 </div>`,
       )
       .join("")}</div>
-${score.strengths.length ? `<p style="font-size:12px"><strong style="color:#22c55e">Strengths:</strong> ${score.strengths.join(", ")}</p>` : ""}
-${score.concerns.length ? `<p style="font-size:12px"><strong style="color:#DC2626">Concerns:</strong> ${score.concerns.join(", ")}</p>` : ""}
+${sameBaselineYear(data) && score.strengths.length ? `<p style="font-size:12px"><strong style="color:#22c55e">Strengths:</strong> ${score.strengths.join(", ")}</p>` : ""}
+${sameBaselineYear(data) && score.concerns.length ? `<p style="font-size:12px"><strong style="color:#DC2626">Concerns:</strong> ${score.concerns.join(", ")}</p>` : ""}
 ${recs.length ? `<h2>Recommendations</h2><div class="recs"><ol style="margin:0;padding-left:16px">${recs.map((r) => `<li>${r}</li>`).join("")}</ol><p style="font-size:9px;color:#6b7280;margin-top:8px">Population-level suggestions based on data. Not clinical recommendations.</p></div>` : ""}
 <h2>Data Sources</h2>
-<p style="font-size:10px;color:#6b7280">CDC PLACES 2024 (ZCTA-level) · BRFSS 2022 · Robert Wood Johnson Foundation · CDC Foundation · Census ACS</p>
+<p style="font-size:10px;color:#6b7280">${PLACES_ZIP_LABEL} (ZCTA-level) · ${PLACES_SURVEY_LABEL} · Robert Wood Johnson Foundation · CDC Foundation · Census ACS</p>
 <div class="footer">
 <p>Access Michigan · accessmi.org · Independent Michigan civic intelligence platform.</p>
+<p>Michigan (modeled): ${MI_BASELINE_METHOD}</p>
 <p>Modeled estimates - see accessmi.org/methodology for documentation.</p>
 </div></body></html>`);
     w.document.close();

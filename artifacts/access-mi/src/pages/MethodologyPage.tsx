@@ -1,5 +1,9 @@
+import { useEffect } from "react";
+import { BRFSS_CHECK_TEXT, BRFSS_CHECK_YEAR, IRS_RATIO_METHOD } from "@/config/modeledMethods";
+import { PLACES_COUNTY_VINTAGE } from "@/config/placesRelease";
+import { IRS_SOI_URL, IRS_SOI_VINTAGE } from "@/data/irs-zip-income";
 import { motion } from "framer-motion";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import Layout from "@/components/layout/Layout";
@@ -120,6 +124,16 @@ const equityPrinciples = [
 const EVIDENCE_ACT_NAME = "Foundations for Evidence-Based Policymaking Act"; // check-copy-ok: official US federal law name
 
 export default function MethodologyPage() {
+  // Client-side navigation does not scroll to a #section on its own.
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (!hash) return;
+    const frame = requestAnimationFrame(() =>
+      document.getElementById(hash.slice(1))?.scrollIntoView(),
+    );
+    return () => cancelAnimationFrame(frame);
+  }, [hash]);
+
   const { t } = useTranslation();
   usePageMeta({
     title: t("methodologyPage.badge"),
@@ -1267,6 +1281,59 @@ export default function MethodologyPage() {
                   </li>
                 </ul>
               </div>
+            </CardContent>
+          </Card>
+
+          <Card className="mt-4">
+            <CardContent
+              id="michigan-places-figures"
+              className="scroll-mt-32 p-6 space-y-3 text-sm text-muted-foreground leading-relaxed"
+            >
+              <h3 className="text-base font-semibold text-foreground">
+                Michigan figures beside ZIP health estimates
+              </h3>
+              <p>
+                <strong className="text-foreground">Why modeled.</strong> CDC
+                PLACES publishes estimates for counties, ZIP areas and the
+                nation, but no Michigan state row. So that a ZIP is compared
+                with a figure made the same way, AccessMI calculates one.
+              </p>
+              <p>
+                <strong className="text-foreground">How.</strong> For each
+                measure we take the crude prevalence for all 83 counties from
+                the {PLACES_COUNTY_VINTAGE} and average them, weighting each
+                county by its adults 18+. Some measures cover a narrower group
+                (for example uninsured adults 18-64), so that weighting is
+                approximate. All Teeth Lost covers adults 65+ and has no
+                Michigan figure. No confidence interval can be calculated.
+              </p>
+              <p>
+                <strong className="text-foreground">Cross-check.</strong> CDC's
+                direct BRFSS {BRFSS_CHECK_YEAR} survey of Michigan:{" "}
+                {BRFSS_CHECK_TEXT}. The survey and the model are different
+                methods, so the figures differ.
+              </p>
+              <p>
+                A Michigan figure is withheld when the ZIP estimate comes from a
+                different survey year.
+              </p>
+            </CardContent>
+          </Card>
+          <Card className="mt-4">
+            <CardContent
+              id="michigan-irs-figures"
+              className="scroll-mt-32 p-6 space-y-3 text-sm text-muted-foreground leading-relaxed"
+            >
+              <h3 className="text-base font-semibold text-foreground">
+                ZIP and Michigan income figures from IRS returns
+              </h3>
+              <p>{IRS_RATIO_METHOD}</p>
+              <p>
+                Source:{" "}
+                <a className="underline" href={IRS_SOI_URL}>
+                  IRS SOI ZIP Code Data, {IRS_SOI_VINTAGE}
+                </a>
+              </p>
             </CardContent>
           </Card>
         </section>

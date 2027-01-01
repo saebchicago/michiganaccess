@@ -27,9 +27,9 @@ describe("scores without CDC PLACES data", () => {
   });
 
   it("still scores real inputs", () => {
-    const health = computeHealthScore({ Diabetes: 12.1 });
+    const health = computeHealthScore({ Diabetes: 11.9 });
     expect(health).toMatchObject({ available: true, score: 50 });
-    expect(computeEnvironmentScore({ "Current Asthma": 11.2 })).toBe(50);
+    expect(computeEnvironmentScore({ "Current Asthma": 11.5 })).toBe(50);
     expect(computeCompositeScore(40, 60, 50)).toBe(49);
   });
 });

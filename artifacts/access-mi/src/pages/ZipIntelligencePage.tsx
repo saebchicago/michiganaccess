@@ -1,3 +1,4 @@
+import { PLACES_SURVEY_LABEL, PLACES_ZIP_LABEL } from "@/config/placesRelease";
 import { useMemo } from "react";
 import { useSearchParams, Link } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -63,7 +64,7 @@ export default function ZipIntelligencePage() {
           >
             Access Michigan
           </a>{" "}
-          · CDC PLACES 2024 (ZCTA-level)
+          · {PLACES_ZIP_LABEL} (ZCTA-level)
         </p>
       </div>
     );
@@ -129,7 +130,7 @@ export default function ZipIntelligencePage() {
       {/* Source */}
       <section className="container max-w-3xl py-6 border-t border-border">
         <p className="text-[10px] text-muted-foreground text-center">
-          Data from CDC PLACES 2024 release (BRFSS 2022 small area estimates).
+          Data from the {PLACES_ZIP_LABEL} ({PLACES_SURVEY_LABEL}, small area estimates).
           Robert Wood Johnson Foundation. CDC Foundation. Measures are
           model-based estimates and may differ from local surveillance. See{" "}
           <a

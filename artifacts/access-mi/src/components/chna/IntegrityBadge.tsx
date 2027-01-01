@@ -7,6 +7,10 @@ interface IntegrityBadgeProps {
   source?: string;
   /** Data vintage (e.g. "2022 5-Year ACS"). Shown in the popover. */
   vintage?: string;
+  /** Why the figure is labeled this way. */
+  method?: string;
+  /** Link to the fuller explanation. */
+  methodHref?: string;
   className?: string;
   /** Legend entry - explains the label, asserts nothing. See ProvenanceTag. */
   legend?: boolean;
@@ -23,6 +27,8 @@ export function IntegrityBadge({
   label,
   source,
   vintage,
+  method,
+  methodHref,
   className,
   legend,
 }: IntegrityBadgeProps) {
@@ -31,6 +37,8 @@ export function IntegrityBadge({
       label={label}
       source={source}
       vintage={vintage}
+      method={method}
+      methodHref={methodHref}
       className={className}
       legend={legend}
     />

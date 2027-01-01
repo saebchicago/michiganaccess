@@ -3,23 +3,44 @@
  * Higher = healthier community. THIS IS AN ILLUSTRATIVE COMPOSITE.
  */
 
-import { MI_STATE_AVERAGES } from "@/lib/places-client";
+import { MI_STATE_AVERAGES, miAverage } from "@/lib/places-client";
 
 // Measure names must match CDC PLACES API short_question_text exactly
-const SCORE_MEASURES: { measure: string; stateAvg: number; weight: number; lowerIsBetter: boolean }[] = [
-  { measure: "Diabetes", stateAvg: 12.1, weight: 1.2, lowerIsBetter: true },
-  { measure: "Obesity", stateAvg: 36.4, weight: 1.0, lowerIsBetter: true },
-  { measure: "Current Asthma", stateAvg: 11.2, weight: 0.8, lowerIsBetter: true },
-  { measure: "Depression", stateAvg: 23.8, weight: 1.0, lowerIsBetter: true },
-  { measure: "Current Cigarette Smoking", stateAvg: 18.7, weight: 1.0, lowerIsBetter: true },
-  { measure: "Physical Inactivity", stateAvg: 27.6, weight: 0.8, lowerIsBetter: true },
-  { measure: "Health Insurance", stateAvg: 6.8, weight: 1.2, lowerIsBetter: true },
-  { measure: "General Health", stateAvg: 20.1, weight: 1.0, lowerIsBetter: true },
-  { measure: "Annual Checkup", stateAvg: 76.3, weight: 0.8, lowerIsBetter: false },
-  { measure: "Dental Visit", stateAvg: 62.1, weight: 0.6, lowerIsBetter: false },
-  { measure: "Frequent Mental Distress", stateAvg: 17.2, weight: 1.0, lowerIsBetter: true },
-  { measure: "Any Disability", stateAvg: 30.3, weight: 0.6, lowerIsBetter: true },
+const SCORE_MEASURES: { measure: string; weight: number; lowerIsBetter: boolean }[] = [
+  { measure: "Diabetes", weight: 1.2, lowerIsBetter: true },
+  { measure: "Obesity", weight: 1.0, lowerIsBetter: true },
+  { measure: "Current Asthma", weight: 0.8, lowerIsBetter: true },
+  { measure: "Depression", weight: 1.0, lowerIsBetter: true },
+  { measure: "Current Cigarette Smoking", weight: 1.0, lowerIsBetter: true },
+  { measure: "Physical Inactivity", weight: 0.8, lowerIsBetter: true },
+  { measure: "Health Insurance", weight: 1.2, lowerIsBetter: true },
+  { measure: "General Health", weight: 1.0, lowerIsBetter: true },
+  { measure: "Annual Checkup", weight: 0.8, lowerIsBetter: false },
+  { measure: "Dental Visit", weight: 0.6, lowerIsBetter: false },
+  { measure: "Frequent Mental Distress", weight: 1.0, lowerIsBetter: true },
+  { measure: "Any Disability", weight: 0.6, lowerIsBetter: true },
 ];
+
+export const HEALTH_MEASURES = SCORE_MEASURES.map((m) => m.measure);
+
+export const SCORE_YEAR_MISMATCH =
+  "CDC's ZIP estimates are from a different survey year than AccessMI's Michigan baseline.";
+
+/**
+ * A score measures distance from the Michigan baseline, so it is only shown
+ * when every ZIP estimate it uses is from the baseline's survey year. Dropping
+ * the mismatched measures instead would change what the score is made of.
+ */
+export function sameBaselineYear(
+  rows: { short_question_text: string; year?: string }[],
+  measures: string[] = HEALTH_MEASURES,
+): boolean {
+  return rows.every(
+    (r) =>
+      !measures.includes(r.short_question_text) ||
+      miAverage(r.short_question_text, r) !== undefined,
+  );
+}
 
 export type HealthScoreResult =
   | { available: false }
@@ -46,11 +67,12 @@ export function computeHealthScore(zipData: Record<string, number>): HealthScore
 
   for (const m of SCORE_MEASURES) {
     const val = zipData[m.measure];
-    if (val == null) continue;
+    const stateAvg = MI_STATE_AVERAGES[m.measure];
+    if (val == null || !stateAvg) continue;
 
     const ratio = m.lowerIsBetter
-      ? m.stateAvg > 0 ? (m.stateAvg - val) / m.stateAvg : 0
-      : m.stateAvg > 0 ? (val - m.stateAvg) / m.stateAvg : 0;
+      ? (stateAvg - val) / stateAvg
+      : (val - stateAvg) / stateAvg;
 
     const clamped = Math.max(-1, Math.min(1, ratio));
     const measureScore = 50 + clamped * 50;
@@ -71,17 +93,20 @@ export function computeHealthScore(zipData: Record<string, number>): HealthScore
   return { available: true, score, grade: tier.badge, color, strengths: strengths.slice(0, 3), concerns: concerns.slice(0, 3), tier };
 }
 
-const ENVIRONMENT_MEASURES = [
+const ENVIRONMENT_INPUTS = [
   { measure: "Current Asthma", cap: 20, factor: 40 },
   { measure: "Physical Inactivity", cap: 15, factor: 30 },
   { measure: "Short Sleep Duration", cap: 15, factor: 30 },
 ];
 
+/** CDC measures behind the Environment score on the ZIP scorecard. */
+export const ENVIRONMENT_MEASURES = ENVIRONMENT_INPUTS.map((m) => m.measure);
+
 /** Environment proxy score, or null when none of its CDC measures is present. */
 export function computeEnvironmentScore(zipData: Record<string, number>): number | null {
   let score = 50;
   let used = 0;
-  for (const { measure, cap, factor } of ENVIRONMENT_MEASURES) {
+  for (const { measure, cap, factor } of ENVIRONMENT_INPUTS) {
     const val = zipData[measure];
     if (val == null) continue;
     used += 1;
@@ -117,7 +142,7 @@ export function getAccessTier(score: number): AccessTier {
     label: "Strong Access",
     badge: "Tier 1 - Strong Access",
     color: "text-emerald-600",
-    context: "This ZIP ranks among Michigan's strongest for healthcare access.",
+    context: "This score falls in the highest of five fixed score bands.",
     opportunity: "Model community for replication strategies.",
   };
   if (score >= 60) return {
@@ -125,7 +150,7 @@ export function getAccessTier(score: number): AccessTier {
     label: "Moderate Access",
     badge: "Tier 2 - Moderate Access",
     color: "text-teal-600",
-    context: "This ZIP is near the Michigan average for healthcare access.",
+    context: "This score falls in the second-highest of five fixed score bands.",
     opportunity: "Targeted investments could move this community to Tier 1.",
   };
   if (score >= 40) return {
@@ -141,7 +166,7 @@ export function getAccessTier(score: number): AccessTier {
     label: "Priority Access Area",
     badge: "Tier 4 - Priority Access Area",
     color: "text-orange-700",
-    context: "This ZIP is in the bottom 40% for healthcare access in Michigan.",
+    context: "This score falls in the second-lowest of five fixed score bands.",
     opportunity: "High-opportunity area for health investment and FQHC expansion.",
   };
   return {

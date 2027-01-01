@@ -36,14 +36,16 @@ import {
 } from "recharts";
 import {
   fetchZCTAData,
-  MI_STATE_AVERAGES,
-  US_AVERAGES,
+  miAverage,
+  usAverage,
   MEASURE_GROUPS,
   POPULAR_MEASURES,
   type PlacesMeasure,
 } from "@/lib/places-client";
 import NeighborhoodHealthScore from "@/components/tools/NeighborhoodHealthScore";
 import CommunityReportCard from "@/components/tools/CommunityReportCard";
+import { PlacesBaselineNote } from "@/components/zip/PlacesBaselineNote";
+import { PLACES_SURVEY_LABEL, PLACES_ZIP_LABEL } from "@/config/placesRelease";
 import NearMeFinder from "@/components/tools/NearMeFinder";
 import ZipQuickStats from "@/components/tools/ZipQuickStats";
 import IRSIncomeCard from "@/components/tools/IRSIncomeCard";
@@ -65,7 +67,7 @@ function generateInsights(
   let bestGap = { measure: "", gap: 0, value: 0, stateAvg: 0 };
 
   for (const d of data) {
-    const stateAvg = MI_STATE_AVERAGES[d.short_question_text];
+    const stateAvg = miAverage(d.short_question_text, d);
     if (!stateAvg) continue;
     const gap = d.data_value - stateAvg;
     if (gap > worstGap.gap)
@@ -81,12 +83,12 @@ function generateInsights(
 
   if (worstGap.gap > 2)
     insights.push({
-      text: `${zip} has ${worstGap.measure} at ${worstGap.value.toFixed(1)}% - ${worstGap.gap.toFixed(1)} points above the Michigan average.`,
+      text: `${zip} has ${worstGap.measure} at ${worstGap.value.toFixed(1)}% - ${worstGap.gap.toFixed(1)} points above the modeled Michigan figure.`,
       type: "warning",
     });
   if (bestGap.gap < -2)
     insights.push({
-      text: `${zip} performs better than Michigan on ${bestGap.measure} (${bestGap.value.toFixed(1)}% vs ${bestGap.stateAvg.toFixed(1)}%).`,
+      text: `${zip} performs better than the modeled Michigan figure on ${bestGap.measure} (${bestGap.value.toFixed(1)}% vs ${bestGap.stateAvg.toFixed(1)}%).`,
       type: "good",
     });
 
@@ -177,9 +179,15 @@ export default function ZipIntelligenceBuilder({
             : d.short_question_text,
         fullName: d.short_question_text,
         [activeZip]: d.data_value,
-        Michigan: MI_STATE_AVERAGES[d.short_question_text] || 0,
-        National: US_AVERAGES[d.short_question_text] || 0,
       };
+      const z2Row = zip2Data?.find(
+        (z) => z.short_question_text === d.short_question_text,
+      );
+      // No bar for a missing figure: 0 would read as a measurement.
+      const mi = miAverage(d.short_question_text, d, z2Row);
+      const us = usAverage(d.short_question_text, d, z2Row);
+      if (mi !== undefined) entry.Michigan = mi;
+      if (us !== undefined) entry.National = us;
       if (activeZip2 && zip2Data) {
         const z2 = zip2Data.find(
           (z) => z.short_question_text === d.short_question_text,
@@ -204,13 +212,13 @@ export default function ZipIntelligenceBuilder({
 
   const handleCSV = () => {
     if (!filteredData.length) return;
-    const headers = `Measure,${activeZip},Michigan,National${activeZip2 ? `,${activeZip2}` : ""}\n`;
+    const headers = `Measure,${activeZip},Michigan (modeled),National${activeZip2 ? `,${activeZip2}` : ""}\n`;
     const rows = filteredData
       .map((d) => {
         const z2 = zip2Data?.find(
           (z) => z.short_question_text === d.short_question_text,
         );
-        return `"${d.short_question_text}",${d.data_value},${MI_STATE_AVERAGES[d.short_question_text] || ""},${US_AVERAGES[d.short_question_text] || ""}${activeZip2 ? `,${z2?.data_value || ""}` : ""}`;
+        return `"${d.short_question_text}",${d.data_value},${miAverage(d.short_question_text, d, z2) ?? ""},${usAverage(d.short_question_text, d, z2) ?? ""}${activeZip2 ? `,${z2?.data_value || ""}` : ""}`;
       })
       .join("\n");
     const blob = new Blob([headers + rows], { type: "text/csv" });
@@ -593,7 +601,7 @@ export default function ZipIntelligenceBuilder({
                               </th>
                             )}
                             <th className="pb-2 text-xs font-medium text-right">
-                              MI Avg
+                              Michigan (modeled)
                             </th>
                             <th className="pb-2 text-xs font-medium text-right">
                               US Avg
@@ -605,13 +613,14 @@ export default function ZipIntelligenceBuilder({
                         </thead>
                         <tbody>
                           {filteredData.map((d) => {
-                            const stateAvg =
-                              MI_STATE_AVERAGES[d.short_question_text] || 0;
-                            const diff = d.data_value - stateAvg;
                             const z2 = zip2Data?.find(
                               (z) =>
                                 z.short_question_text === d.short_question_text,
                             );
+                            const stateAvg = miAverage(d.short_question_text, d, z2);
+                            const usAvg = usAverage(d.short_question_text, d, z2);
+                            const diff =
+                              stateAvg === undefined ? null : d.data_value - stateAvg;
                             return (
                               <tr
                                 key={d.short_question_text}
@@ -629,19 +638,15 @@ export default function ZipIntelligenceBuilder({
                                   </td>
                                 )}
                                 <td className="py-2 text-xs text-right text-muted-foreground">
-                                  {stateAvg.toFixed(1)}%
+                                  {stateAvg === undefined ? "Not available" : `${stateAvg.toFixed(1)}%`}
                                 </td>
                                 <td className="py-2 text-xs text-right text-muted-foreground">
-                                  {(
-                                    US_AVERAGES[d.short_question_text] || 0
-                                  ).toFixed(1)}
-                                  %
+                                  {usAvg === undefined ? "Not available" : `${usAvg.toFixed(1)}%`}
                                 </td>
                                 <td
-                                  className={`py-2 text-xs text-right font-semibold ${diff > 2 ? "text-michigan-coral-deep" : diff < -2 ? "text-michigan-forest-deep" : "text-muted-foreground"}`}
+                                  className={`py-2 text-xs text-right font-semibold ${diff !== null && diff > 2 ? "text-michigan-coral-deep" : diff !== null && diff < -2 ? "text-michigan-forest-deep" : "text-muted-foreground"}`}
                                 >
-                                  {diff > 0 ? "+" : ""}
-                                  {diff.toFixed(1)}
+                                  {diff === null ? "-" : `${diff > 0 ? "+" : ""}${diff.toFixed(1)}`}
                                 </td>
                               </tr>
                             );
@@ -768,10 +773,11 @@ export default function ZipIntelligenceBuilder({
 
             {/* Source */}
             <p className="text-[9px] text-muted-foreground text-center">
-              Source: CDC PLACES 2024 (ZCTA-level) · Robert Wood Johnson
-              Foundation · CDC Foundation · Small area estimates from BRFSS
-              2022
+              Source: {PLACES_ZIP_LABEL} (ZCTA-level) · Robert Wood Johnson
+              Foundation · CDC Foundation · Small area estimates from{" "}
+              {PLACES_SURVEY_LABEL}
             </p>
+            <PlacesBaselineNote className="text-center" />
           </motion.div>
         )}
       </AnimatePresence>

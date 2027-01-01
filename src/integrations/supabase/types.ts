@@ -25,6 +25,7 @@ export type Database = {
           id: string
           outcome: string
         }
+        ComputedFields: never
         Insert: {
           appeal_type?: string
           carrier?: string | null
@@ -74,6 +75,7 @@ export type Database = {
           website: string | null
           zip: string | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           city: string
@@ -139,6 +141,7 @@ export type Database = {
           status: string
           zipcode: string | null
         }
+        ComputedFields: never
         Insert: {
           category?: string
           county?: string | null
@@ -192,6 +195,7 @@ export type Database = {
           website: string | null
           zip: string | null
         }
+        ComputedFields: never
         Insert: {
           accepts_insurance?: boolean | null
           address?: string | null
@@ -263,6 +267,7 @@ export type Database = {
           name: string
           subject: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -285,7 +290,7 @@ export type Database = {
         Row: {
           cache_ttl_hours: number
           category: string | null
-          column_map: Json
+          column_map: NonNullable<Json>
           created_at: string
           dataset_id: string
           description: string | null
@@ -301,10 +306,11 @@ export type Database = {
           state_fips: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           cache_ttl_hours?: number
           category?: string | null
-          column_map?: Json
+          column_map?: NonNullable<Json>
           created_at?: string
           dataset_id: string
           description?: string | null
@@ -323,7 +329,7 @@ export type Database = {
         Update: {
           cache_ttl_hours?: number
           category?: string | null
-          column_map?: Json
+          column_map?: NonNullable<Json>
           created_at?: string
           dataset_id?: string
           description?: string | null
@@ -375,6 +381,7 @@ export type Database = {
           wheelchair_accessible: boolean | null
           zip: string
         }
+        ComputedFields: never
         Insert: {
           accepting_new_patients?: boolean | null
           address: string
@@ -460,6 +467,7 @@ export type Database = {
           program_type: string
           services_covered: string[] | null
         }
+        ComputedFields: never
         Insert: {
           application_url?: string | null
           coverage_area?: string | null
@@ -503,6 +511,7 @@ export type Database = {
           text: string
           topic: string
         }
+        ComputedFields: never
         Insert: {
           audience?: string
           created_at?: string
@@ -523,21 +532,22 @@ export type Database = {
       }
       ingestion_cache: {
         Row: {
-          data: Json
+          data: NonNullable<Json>
           dataset_id: string
           id: string
           ingested_at: string
           source_id: string
         }
+        ComputedFields: never
         Insert: {
-          data?: Json
+          data?: NonNullable<Json>
           dataset_id: string
           id?: string
           ingested_at?: string
           source_id: string
         }
         Update: {
-          data?: Json
+          data?: NonNullable<Json>
           dataset_id?: string
           id?: string
           ingested_at?: string
@@ -556,6 +566,7 @@ export type Database = {
           started_at: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           dataset_id: string
           error_message?: string | null
@@ -594,6 +605,7 @@ export type Database = {
           preterm_birth_rate: number | null
           teen_birth_rate: number | null
         }
+        ComputedFields: never
         Insert: {
           birthing_hospitals?: number | null
           county: string
@@ -648,6 +660,7 @@ export type Database = {
           updated_at: string
           website: string | null
         }
+        ComputedFields: never
         Insert: {
           council_agenda_url?: string | null
           council_minutes_url?: string | null
@@ -700,6 +713,7 @@ export type Database = {
           is_helpful: boolean
           page_path: string
         }
+        ComputedFields: never
         Insert: {
           comment?: string | null
           created_at?: string
@@ -734,6 +748,7 @@ export type Database = {
           submitted_at: string
           website: string | null
         }
+        ComputedFields: never
         Insert: {
           city?: string | null
           contact_email: string
@@ -790,6 +805,7 @@ export type Database = {
           title: string | null
           years_experience: number | null
         }
+        ComputedFields: never
         Insert: {
           accepting_new_patients?: boolean | null
           board_certified?: boolean | null
@@ -852,6 +868,7 @@ export type Database = {
           updated_at: string
           value: number | null
         }
+        ComputedFields: never
         Insert: {
           data_source?: string | null
           facility_id: string
@@ -898,6 +915,7 @@ export type Database = {
           resource_id: string
           resource_type: string
         }
+        ComputedFields: never
         Insert: {
           comment?: string | null
           county?: string | null
@@ -939,6 +957,7 @@ export type Database = {
           walk_in_available: boolean | null
           website: string | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           city?: string | null
@@ -991,6 +1010,7 @@ export type Database = {
           search_source: string
           search_term: string
         }
+        ComputedFields: never
         Insert: {
           corrected_to?: string | null
           created_at?: string
@@ -1018,6 +1038,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1059,6 +1080,7 @@ export type Database = {
           website: string | null
           zip: string | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           city?: string | null
@@ -1112,7 +1134,7 @@ export type Database = {
     }
     Functions: {
       appeal_outcome_summary: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           total_outcomes: number
           total_saved: number

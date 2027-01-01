@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import L from "leaflet";
 import { useArcGISData } from "@/hooks/useArcGISData";
+import { escapeHtml } from "@/lib/escapeHtml";
 
 interface CountyBoundaryLayerProps {
   map: L.Map | null;
@@ -54,7 +55,7 @@ export default function CountyBoundaryLayer({ map, selectedCounty, onCountyClick
         
         const displayName = name?.replace(/\s+County$/i, "").trim() || name;
         layer.bindTooltip(
-          `<strong>${displayName} County</strong>${pop ? `<br/>Pop: ${Number(pop).toLocaleString()}` : ""}`,
+          `<strong>${escapeHtml(displayName)} County</strong>${pop ? `<br/>Pop: ${Number(pop).toLocaleString()}` : ""}`,
           { sticky: true, className: "county-tooltip" }
         );
 

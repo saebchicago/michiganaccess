@@ -243,6 +243,127 @@ function buildJsonPayload(meta, ingestedAt, records) {
   };
 }
 
+// ── State and US baselines for the ZIP pages ─────────────────────────────
+// The ZIP scorecard compares ZCTA estimates with a Michigan figure. PLACES
+// publishes no Michigan row, so it is computed here from the same release's
+// county rows, weighted by adults 18+. Kept apart from `counties`, which the
+// county views read. Names are the ZCTA short_question_text values.
+const ZCTA_DATASET_ID = "qnzd-25i4";
+const BRFSS_DATASET_ID = "dttw-5yxu";
+const BASELINE_MEASURES = [
+  "CASTHMA", "BPHIGH", "DIABETES", "OBESITY", "CSMOKING", "DEPRESSION", "LPA",
+  "BINGE", "GHLTH", "ACCESS2", "CHECKUP", "DENTAL", "DISABILITY", "MHLTH",
+  "CANCER", "COPD", "CHD", "STROKE", "SLEEP", "ARTHRITIS", "HIGHCHOL",
+  "TEETHLOST", "FOODSTAMP", "FOODINSECU", "HOUSINSECU", "SHUTUTILITY",
+];
+// No Michigan figure: the measure covers adults 65+, and CDC's aggregation
+// method weights by that group, which the county rows do not carry.
+const NO_STATE_AGGREGATE = new Set(["TEETHLOST"]);
+// Direct survey estimates used as a published cross-check.
+const BRFSS_CHECKS = [
+  { measureid: "ACCESS2", questionid: "_HCVU653", response: "Do not have some form of health insurance" },
+  { measureid: "DIABETES", questionid: "DIABETE4", response: "Yes" },
+  { measureid: "OBESITY", questionid: "_BMI5CAT", response: "Obese (BMI 30.0 - 99.8)" },
+];
+
+function releaseYear(name) {
+  const m = /(\d{4}) release/.exec(name ?? "");
+  if (!m) throw new Error(`Sanity: no release year in dataset name "${name}".`);
+  return m[1];
+}
+
+async function fetchBaselines(meta, miCountyFips) {
+  const zcta = await fetchJson(
+    `https://data.cdc.gov/api/views/${ZCTA_DATASET_ID}.json`,
+    "cdc-places-zcta-metadata",
+  );
+  const where = `stateabbr in('MI','US') AND datavaluetypeid='CrdPrv' AND measureid in(${BASELINE_MEASURES.map((m) => `'${m}'`).join(",")})`;
+  const rows = await fetchJson(
+    `${SOCRATA_ROWS_URL}?$where=${encodeURIComponent(where)}&$limit=5000`,
+    "cdc-places-county-baseline-rows",
+  );
+
+  const fips = [...miCountyFips.keys()].sort();
+  const population = fips.map((f) => {
+    const row = rows.find((r) => r.locationid === f);
+    return row ? toNumber(row.totalpop18plus) : null;
+  });
+
+  const measures = {};
+  const values = {};
+  const names = {};
+  for (const measureid of BASELINE_MEASURES) {
+    const own = rows.filter((r) => r.measureid === measureid);
+    const us = own.find((r) => r.stateabbr === "US");
+    const byFips = new Map(
+      own.filter((r) => r.stateabbr === "MI").map((r) => [r.locationid, r]),
+    );
+    const vals = fips.map((f) => toNumber(byFips.get(f)?.data_value));
+    const years = new Set([...byFips.values()].map((r) => r.year));
+    const complete =
+      vals.every((v) => v !== null) &&
+      population.every((p) => p > 0) &&
+      years.size === 1;
+    if (!complete) {
+      throw new Error(
+        `Sanity: incomplete county baseline inputs for ${measureid}.`,
+      );
+    }
+    const name = (us ?? byFips.get(fips[0])).short_question_text;
+    const weighted =
+      vals.reduce((sum, v, i) => sum + v * population[i], 0) /
+      population.reduce((sum, p) => sum + p, 0);
+    names[measureid] = name;
+    values[measureid] = vals;
+    measures[name] = {
+      measureid,
+      year: [...years][0],
+      michigan: NO_STATE_AGGREGATE.has(measureid)
+        ? null
+        : Math.round(weighted * 10) / 10,
+      us: toNumber(us?.data_value),
+    };
+  }
+
+  const brfssWhere = `locationabbr='MI' AND break_out='Overall' AND questionid in(${BRFSS_CHECKS.map((c) => `'${c.questionid}'`).join(",")})`;
+  const brfssRows = await fetchJson(
+    `https://data.cdc.gov/resource/${BRFSS_DATASET_ID}.json?$where=${encodeURIComponent(brfssWhere)}&$limit=5000`,
+    "cdc-brfss-mi-prevalence",
+  );
+  const brfss = {};
+  for (const c of BRFSS_CHECKS) {
+    const name = names[c.measureid];
+    const row = brfssRows.find(
+      (r) =>
+        r.questionid === c.questionid &&
+        r.response === c.response &&
+        r.year === measures[name].year,
+    );
+    if (!row) continue;
+    brfss[name] = {
+      year: row.year,
+      value: toNumber(row.data_value),
+      low: toNumber(row.confidence_limit_low),
+      high: toNumber(row.confidence_limit_high),
+    };
+  }
+
+  return {
+    baselines: {
+      county_release: releaseYear(meta.name),
+      zcta_release: releaseYear(zcta.name),
+      zcta_dataset_id: ZCTA_DATASET_ID,
+      value_label: "MODELED",
+      method:
+        "Michigan: mean of the 83 county crude prevalence estimates weighted by adults 18+. US: the US row CDC publishes in the county release.",
+      measures,
+      brfss_source_url: `https://data.cdc.gov/d/${BRFSS_DATASET_ID}`,
+      brfss,
+    },
+    baselineInputs: { countyFips: fips, totalPop18Plus: population, values },
+  };
+}
+
 function buildTsShim() {
   return `/**
  * Typed accessor for the CDC PLACES County generated data. The JSON
@@ -445,7 +566,10 @@ async function main() {
   );
 
   const ingestedAt = new Date().toISOString();
-  const payload = buildJsonPayload(meta, ingestedAt, records);
+  const payload = {
+    ...buildJsonPayload(meta, ingestedAt, records),
+    ...(await fetchBaselines(meta, miCountyFips)),
+  };
   const shim = buildTsShim();
 
   if (manifestEntries.length > 0) {

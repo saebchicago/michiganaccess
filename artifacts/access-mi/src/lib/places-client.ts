@@ -1,9 +1,11 @@
 /**
  * CDC PLACES API client - ZCTA (ZIP code) level health data
  * Source: CDC, Robert Wood Johnson Foundation, CDC Foundation
- * Dataset: qnzd-25i4 (ZCTA 2024 release)
+ * Dataset: qnzd-25i4 (ZCTA; CDC replaces it in place at each release, see
+ * src/config/placesRelease.ts for the current label)
  * No auth required.
  */
+import { baselines } from "@/data/cdc-places-county.generated.json";
 
 const PLACES_BASE = "https://data.cdc.gov/resource/qnzd-25i4.json";
 
@@ -17,6 +19,8 @@ export interface PlacesMeasure {
   totalpopulation: number;
   low_confidence_limit: number;
   high_confidence_limit: number;
+  /** BRFSS survey year of the estimate. */
+  year?: string;
 }
 
 // IMPORTANT: These names must EXACTLY match the API's short_question_text values
@@ -79,34 +83,41 @@ export async function fetchZCTAData(zcta: string): Promise<PlacesMeasure[]> {
     totalpopulation: parseInt(d.totalpopulation) || 0,
     low_confidence_limit: parseFloat(d.low_confidence_limit) || 0,
     high_confidence_limit: parseFloat(d.high_confidence_limit) || 0,
+    year: d.year,
   }));
 }
 
-// Keys must match API short_question_text exactly
-export const MI_STATE_AVERAGES: Record<string, number> = {
-  "Current Asthma": 11.2, "High Blood Pressure": 33.4, "Diabetes": 12.1,
-  "Obesity": 36.4, "Current Cigarette Smoking": 18.7, "Depression": 23.8,
-  "Physical Inactivity": 27.6, "Binge Drinking": 18.2,
-  "General Health": 20.1, "Health Insurance": 6.8,
-  "Annual Checkup": 76.3, "Dental Visit": 62.1, "Any Disability": 30.3,
-  "Frequent Mental Distress": 17.2, "Cancer (non-skin) or Melanoma": 6.8,
-  "COPD": 8.4, "Coronary Heart Disease": 6.2, "Stroke": 3.8,
-  "Short Sleep Duration": 37.8, "Arthritis": 26.5,
-  "High Cholesterol": 31.2, "All Teeth Lost": 14.2,
-  "Food Stamps": 22.0, "Food Insecurity": 12.5,
-  "Housing Insecurity": 15.0, "Utility Services Threat": 8.5,
-};
+// Both tables are generated: see `baselines` in
+// src/data/cdc-places-county.generated.json. Keys are API short_question_text.
+// A measure with no computable value has no key, and pages say so.
+const BASELINES: Record<string, { year: string; michigan: number | null; us: number | null }> =
+  baselines.measures;
 
-export const US_AVERAGES: Record<string, number> = {
-  "Current Asthma": 10.3, "High Blood Pressure": 32.5, "Diabetes": 11.4,
-  "Obesity": 33.0, "Current Cigarette Smoking": 15.3, "Depression": 21.4,
-  "Physical Inactivity": 26.1, "Binge Drinking": 17.4,
-  "General Health": 18.4, "Health Insurance": 10.3,
-  "Annual Checkup": 77.4, "Dental Visit": 65.0, "Any Disability": 28.7,
-  "Frequent Mental Distress": 15.6, "Cancer (non-skin) or Melanoma": 6.3,
-  "COPD": 6.6, "Coronary Heart Disease": 5.7, "Stroke": 3.4,
-  "Short Sleep Duration": 35.6, "Arthritis": 24.8,
-  "High Cholesterol": 29.8, "All Teeth Lost": 12.1,
-  "Food Stamps": 19.5, "Food Insecurity": 11.0,
-  "Housing Insecurity": 13.5, "Utility Services Threat": 7.2,
-};
+const pick = (field: "michigan" | "us"): Record<string, number> =>
+  Object.fromEntries(
+    Object.entries(BASELINES).flatMap(([name, m]) => {
+      const value = m[field];
+      return value === null ? [] : [[name, value]];
+    }),
+  );
+
+/** Modeled by AccessMI from CDC PLACES county estimates. */
+export const MI_STATE_AVERAGES: Record<string, number> = pick("michigan");
+/** CDC PLACES US estimates. */
+export const US_AVERAGES: Record<string, number> = pick("us");
+
+type ZipEstimate = { year?: string } | undefined;
+
+// A baseline is shown only beside ZIP estimates from the same survey year.
+// Pass every ZIP row that will sit next to it; absent rows are ignored.
+function sameYear(measure: string, rows: ZipEstimate[]) {
+  return rows.every((r) => !r || r.year === BASELINES[measure]?.year);
+}
+
+export function miAverage(measure: string, ...rows: ZipEstimate[]): number | undefined {
+  return sameYear(measure, rows) ? MI_STATE_AVERAGES[measure] : undefined;
+}
+
+export function usAverage(measure: string, ...rows: ZipEstimate[]): number | undefined {
+  return sameYear(measure, rows) ? US_AVERAGES[measure] : undefined;
+}

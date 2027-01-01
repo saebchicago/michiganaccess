@@ -43,9 +43,9 @@ describe("ZIP scorecard when CDC PLACES fails", () => {
     expect(
       await screen.findByText(/Health, Environment and Composite scores are not available/),
     ).toBeInTheDocument();
-    // Composite, Health and Environment; Economic still renders its gauge.
-    expect(screen.getAllByText("Not available")).toHaveLength(3);
-    expect(screen.getAllByText("/100")).toHaveLength(1);
+    // Composite, Health, Environment, and Economic (no sourced MI median income).
+    expect(screen.getAllByText("Not available")).toHaveLength(4);
+    expect(screen.queryByText("/100")).not.toBeInTheDocument();
     expect(container.textContent).not.toMatch(/Tier \d|bottom 40%|Priority Access|Critical Access/);
   });
 
@@ -83,6 +83,6 @@ describe("ZIP scorecard when CDC PLACES fails", () => {
     ).toBeInTheDocument();
     expect(screen.getByText(/CDC may not report this ZIP code/)).toBeInTheDocument();
     expect(container.textContent).not.toMatch(/could not be loaded|Failed to load/);
-    expect(screen.getAllByText("Not available")).toHaveLength(3);
+    expect(screen.getAllByText("Not available")).toHaveLength(4);
   });
 });
