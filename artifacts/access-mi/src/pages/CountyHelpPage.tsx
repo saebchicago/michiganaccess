@@ -77,7 +77,7 @@ export default function CountyHelpPage() {
                 Local care sites
               </a>
             )}
-            <Link className="py-3 underline underline-offset-4" to="/community-resources">
+            <Link className="py-3 underline underline-offset-4" to="/resources">
               Browse assistance programs
             </Link>
           </nav>
@@ -263,7 +263,7 @@ export default function CountyHelpPage() {
           >
             <ArrowLeft className="h-4 w-4" /> Back to the {county} County brief
           </Link>
-          <Link to="/community-resources" className="text-primary underline">
+          <Link to="/resources" className="text-primary underline">
             Browse the full resource directory
           </Link>
         </div>
