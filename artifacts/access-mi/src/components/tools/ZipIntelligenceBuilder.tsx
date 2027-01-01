@@ -125,6 +125,7 @@ export default function ZipIntelligenceBuilder({
     data: zipData,
     isLoading,
     isFetched,
+    isError,
   } = useQuery({
     queryKey: ["places-zcta", activeZip],
     queryFn: () => fetchZCTAData(activeZip),
@@ -132,7 +133,7 @@ export default function ZipIntelligenceBuilder({
     enabled: activeZip.length === 5,
   });
 
-  const { data: zip2Data } = useQuery({
+  const { data: zip2Data, isError: isZip2Error } = useQuery({
     queryKey: ["places-zcta", activeZip2],
     queryFn: () => fetchZCTAData(activeZip2),
     staleTime: 30 * 60 * 1000,
@@ -191,7 +192,8 @@ export default function ZipIntelligenceBuilder({
         const z2 = zip2Data.find(
           (z) => z.short_question_text === d.short_question_text,
         );
-        entry[activeZip2] = z2?.data_value || 0;
+        // No bar for a missing value: 0 would read as a measurement.
+        if (z2) entry[activeZip2] = z2.data_value;
       }
       return entry;
     });
@@ -255,10 +257,15 @@ export default function ZipIntelligenceBuilder({
             </Button>
           </form>
           {activeZip && <ZipQuickStats zip={activeZip} />}
+          {isError && !zipData && activeZip && (
+            <p className="text-sm text-michigan-coral-deep mt-2" role="status">
+              CDC PLACES data could not be loaded for ZIP {activeZip} right now.
+            </p>
+          )}
           {isFetched && zipData && zipData.length === 0 && activeZip && (
-            <p className="text-sm text-michigan-coral-deep mt-2">
-              No data found for ZIP {activeZip}. Try a different Michigan ZIP
-              code.
+            <p className="text-sm text-michigan-coral-deep mt-2" role="status">
+              CDC PLACES returned no measures for ZIP {activeZip}. CDC may not
+              report this ZIP code.
             </p>
           )}
         </CardContent>
@@ -327,6 +334,18 @@ export default function ZipIntelligenceBuilder({
                       Go
                     </Button>
                   </form>
+                  {activeZip2 && isZip2Error && !zip2Data && (
+                    <p className="text-xs text-michigan-coral-deep" role="status">
+                      CDC PLACES data could not be loaded for ZIP {activeZip2}{" "}
+                      right now.
+                    </p>
+                  )}
+                  {activeZip2 && zip2Data && zip2Data.length === 0 && (
+                    <p className="text-xs text-michigan-coral-deep" role="status">
+                      CDC PLACES returned no measures for ZIP {activeZip2}. CDC
+                      may not report this ZIP code.
+                    </p>
+                  )}
                   <button
                     onClick={() => {
                       setShowZip2(false);
@@ -498,7 +517,7 @@ export default function ZipIntelligenceBuilder({
                           fill="#0A4C95"
                           radius={[0, 3, 3, 0]}
                         />
-                        {activeZip2 && zip2Data && (
+                        {activeZip2 && zip2Data && zip2Data.length > 0 && (
                           <Bar
                             dataKey={activeZip2}
                             fill="#FF6B6B"
@@ -544,7 +563,7 @@ export default function ZipIntelligenceBuilder({
                             fill="#0A4C95"
                             fillOpacity={0.25}
                           />
-                          {activeZip2 && zip2Data && (
+                          {activeZip2 && zip2Data && zip2Data.length > 0 && (
                             <Radar
                               name={activeZip2}
                               dataKey={activeZip2}

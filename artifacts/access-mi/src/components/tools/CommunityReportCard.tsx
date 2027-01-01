@@ -45,6 +45,10 @@ function generateRecommendations(
 }
 
 export default function CommunityReportCard({ zipCode, data }: Props) {
+  const available = computeHealthScore(
+    Object.fromEntries(data.map((d) => [d.short_question_text, d.data_value])),
+  ).available;
+
   const handleGenerate = () => {
     const dataMap: Record<string, number> = {};
     data.forEach((d) => {
@@ -52,6 +56,7 @@ export default function CommunityReportCard({ zipCode, data }: Props) {
     });
 
     const score = computeHealthScore(dataMap);
+    if (!score.available) return;
     const miFor = (m: string) =>
       miAverage(m, data.find((d) => d.short_question_text === m));
     const pop = data[0]?.totalpopulation || 0;
@@ -107,8 +112,8 @@ h2{font-size:15px;color:#0A4C95;margin-top:20px}
 <p class="meta">ZIP Code ${zipCode} · Population: ~${pop.toLocaleString()} · Generated ${date} · Source: Access Michigan (accessmi.org)</p>
 ${sameBaselineYear(data) ? `<div class="score-box">
 <div class="score-num">${score.score}</div>
-<div>/100 - <span class="grade">${score.tier?.badge ?? score.grade}</span></div>
-<p style="font-size:11px;color:#6b7280;margin-top:4px">${score.tier?.opportunity ?? ""}</p>
+<div>/100 - <span class="grade">${score.tier.badge}</span></div>
+<p style="font-size:11px;color:#6b7280;margin-top:4px">${score.tier.opportunity}</p>
 <p style="font-size:10px;color:#6b7280;margin-top:8px">Neighborhood Health Score (modeled composite)</p>
 </div>` : `<div class="score-box"><p><strong>Neighborhood Health Score: Not available</strong></p><p style="font-size:11px;color:#6b7280">${SCORE_YEAR_MISMATCH}</p></div>`}
 <h2>Key Health Indicators</h2>
@@ -142,6 +147,7 @@ ${recs.length ? `<h2>Recommendations</h2><div class="recs"><ol style="margin:0;p
       size="sm"
       className="text-xs gap-1"
       onClick={handleGenerate}
+      disabled={!available}
     >
       <FileText className="h-3 w-3" /> Report Card
     </Button>

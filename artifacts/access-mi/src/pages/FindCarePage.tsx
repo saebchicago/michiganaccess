@@ -1,4 +1,6 @@
 import { useState, useCallback, useMemo, useEffect, useRef } from "react";
+import DemoVideo from "@/components/shared/DemoVideo";
+import { FIND_CARE_DEMO, demoVideoJsonLd } from "@/config/demoVideos";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -179,6 +181,7 @@ export default function FindCarePage() {
         "@type": "PeopleAudience",
         geographicArea: { "@type": "State", name: "Michigan" },
       },
+      video: demoVideoJsonLd(FIND_CARE_DEMO),
     },
   });
 
@@ -1124,6 +1127,12 @@ export default function FindCarePage() {
           </div>
         )}
       </div>
+
+      {!hasSearched && (
+        <div className="container pb-6">
+          <DemoVideo video={FIND_CARE_DEMO} />
+        </div>
+      )}
 
       {/* ── Insurance Navigator ── */}
       <div className="container pb-6">
