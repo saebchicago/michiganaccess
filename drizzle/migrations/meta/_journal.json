@@ -15,6 +15,13 @@
       "when": 1795400856837,
       "tag": "0001_private_reports_and_appeal_outcomes",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798780992034,
+      "tag": "0002_restrict_event_contact_reads",
+      "breakpoints": true
     }
   ]
 }

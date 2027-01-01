@@ -16,6 +16,7 @@ import SemcogSidewalkLayer from "./SemcogSidewalkLayer";
 import { useArcGISData, type ArcGISLayer } from "@/hooks/useArcGISData";
 import { useGTFSRealtime } from "@/hooks/useGTFSRealtime";
 import { useAirQuality } from "@/hooks/useAirQuality";
+import { escapeHtml } from "@/lib/escapeHtml";
 
 // Fix default icon
 delete (L.Icon.Default.prototype as any)._getIconUrl;
@@ -90,9 +91,6 @@ function createMarkerIcon(color: string, type: string, pulse = false) {
     popupAnchor: [0, -40],
   });
 }
-
-const escapeHtml = (v: string) =>
-  v.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 function buildPopupContent(facility: Facility): string {
   const typeLabel =
@@ -335,7 +333,7 @@ export default function HealthMap({
           onEachFeature: (feature, layer) => {
             const p = feature.properties || {};
             layer.bindPopup(
-              `<strong>🚧 ${p.PROJECT_NAME || "Work Zone"}</strong><br/>${p.DESCRIPTION || ""}<br/><em>${p.STATUS || ""}</em>`,
+              `<strong>🚧 ${escapeHtml(p.PROJECT_NAME || "Work Zone")}</strong><br/>${escapeHtml(p.DESCRIPTION || "")}<br/><em>${escapeHtml(p.STATUS || "")}</em>`,
             );
           },
         }).addTo(lg);
@@ -360,7 +358,7 @@ export default function HealthMap({
           onEachFeature: (feature, layer) => {
             const p = feature.properties || {};
             layer.bindPopup(
-              `<strong>🌬️ ${p.SITE_NAME || "Air Monitor"}</strong><br/>Type: ${p.MONITOR_TYPE || "N/A"}<br/>Status: ${p.STATUS || "Active"}`,
+              `<strong>🌬️ ${escapeHtml(p.SITE_NAME || "Air Monitor")}</strong><br/>Type: ${escapeHtml(p.MONITOR_TYPE || "N/A")}<br/>Status: ${escapeHtml(p.STATUS || "Active")}`,
             );
           },
         }).addTo(lg);
@@ -385,7 +383,7 @@ export default function HealthMap({
           onEachFeature: (feature, layer) => {
             const p = feature.properties || {};
             layer.bindPopup(
-              `<strong>⚡ ${p.Station_Name || "EV Station"}</strong><br/>${p.Street_Address || ""}, ${p.City || ""}<br/>Network: ${p.EV_Network || "N/A"}<br/>L2: ${p.EV_Level2_EVSE_Num || 0} · DC Fast: ${p.EV_DC_Fast_Count || 0}`,
+              `<strong>⚡ ${escapeHtml(p.Station_Name || "EV Station")}</strong><br/>${escapeHtml(p.Street_Address || "")}, ${escapeHtml(p.City || "")}<br/>Network: ${escapeHtml(p.EV_Network || "N/A")}<br/>L2: ${escapeHtml(p.EV_Level2_EVSE_Num || 0)} · DC Fast: ${escapeHtml(p.EV_DC_Fast_Count || 0)}`,
             );
           },
         }).addTo(lg);
@@ -415,7 +413,7 @@ export default function HealthMap({
           onEachFeature: (feature, layer) => {
             const p = feature.properties || {};
             layer.bindPopup(
-              `<strong>🚌 DDOT ${p.ROUTE_NUM || p.route_short_name || ""}</strong><br/>${p.ROUTE_NAME || p.route_long_name || "Bus Route"}`,
+              `<strong>🚌 DDOT ${escapeHtml(p.ROUTE_NUM || p.route_short_name || "")}</strong><br/>${escapeHtml(p.ROUTE_NAME || p.route_long_name || "Bus Route")}`,
             );
           },
         }).addTo(lg);
@@ -446,7 +444,7 @@ export default function HealthMap({
           onEachFeature: (feature, layer) => {
             const p = feature.properties || {};
             layer.bindPopup(
-              `<strong>🚌 CATA ${p.route_short_name || ""}</strong><br/>${p.route_long_name || "Bus Route"}`,
+              `<strong>🚌 CATA ${escapeHtml(p.route_short_name || "")}</strong><br/>${escapeHtml(p.route_long_name || "Bus Route")}`,
             );
           },
         }).addTo(lg);

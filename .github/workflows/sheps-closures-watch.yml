@@ -48,9 +48,10 @@ jobs:
         working-directory: artifacts/access-mi
         env:
           SHEPS_XLSX_URL: ${{ inputs.sheps_xlsx_url || vars.SHEPS_XLSX_URL }}
+          SINCE_YEAR: ${{ inputs.since_year || '2020' }}
         run: |
           set +e
-          OUT=$(node scripts/check-sheps-closures.mjs --strict --since "${{ inputs.since_year || '2020' }}" 2>&1)
+          OUT=$(node scripts/check-sheps-closures.mjs --strict --since "$SINCE_YEAR" 2>&1)
           CODE=$?
           set -e
           echo "$OUT"
