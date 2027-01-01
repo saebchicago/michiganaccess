@@ -252,11 +252,14 @@ export default function IntelligenceBriefing() {
           borderColor: `${C.emerald}1A`,
         }}
       >
+        {/* Stacked, the card takes only the space the source link leaves, so
+            the next card cannot paint over the link. Side by side (sm and up)
+            the link already sits clear below the row. */}
         {stories.map((story) => (
-          <li key={story.id}>
+          <li key={story.id} className="flex flex-col sm:block">
             <Link
               to={story.href}
-              className="group flex h-full min-h-[44px] flex-col gap-2 px-5 py-4 transition-colors"
+              className="group flex flex-1 sm:h-full min-h-[44px] flex-col gap-2 px-5 py-4 transition-colors"
               style={{ backgroundColor: C.cream, color: C.emerald }}
             >
               <p
