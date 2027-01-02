@@ -51,7 +51,7 @@ export default function DisasterPage() {
   });
 
   const [selectedCounty, setSelectedCounty] = useState<string | null>(null);
-  const { data: declarations, isLoading } = useFEMADeclarations(selectedCounty);
+  const { data: declarations, isLoading, isError } = useFEMADeclarations(selectedCounty);
 
   const nriScatter = useMemo(() =>
     MICHIGAN_FEMA_NRI.map(n => ({
@@ -197,7 +197,15 @@ export default function DisasterPage() {
 
             {isLoading && <div className="flex items-center gap-2 text-sm text-muted-foreground py-4"><Loader2 className="h-4 w-4 animate-spin" /> Fetching from FEMA API...</div>}
 
-            {declarations && declarations.length > 0 && (
+            {isError && (
+              <p role="status" className="text-sm text-muted-foreground py-4">
+                Disaster declarations not available right now.{" "}
+                <a href="https://www.fema.gov/disaster/declarations" target="_blank" rel="noopener noreferrer" className="text-primary underline">
+                  Check FEMA declarations
+                </a>
+              </p>
+            )}
+            {!isError && declarations && declarations.length > 0 && (
               <div className="overflow-x-auto">
                 <p className="text-xs font-semibold text-foreground mb-2">{declarations.length} declaration(s) for {selectedCounty} County</p>
                 <table className="w-full text-sm">
@@ -222,7 +230,7 @@ export default function DisasterPage() {
                 </table>
               </div>
             )}
-            {declarations && declarations.length === 0 && selectedCounty && (
+            {!isError && declarations && declarations.length === 0 && selectedCounty && (
               <p className="text-sm text-muted-foreground py-4">No disaster declarations found for {selectedCounty} County in the FEMA API.</p>
             )}
           </CardContent>

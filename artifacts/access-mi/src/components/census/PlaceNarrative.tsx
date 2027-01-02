@@ -8,10 +8,12 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { BookOpen, Sparkles, RefreshCw } from "lucide-react";
-import { useCensusACS, getCensusValue, formatDollars, formatCount, formatPercent } from "@/hooks/useCensusACS";
+import { useCensusACS, getCensusValue, formatDollars, formatCount, formatPercent, isCensusAvailable } from "@/hooks/useCensusACS";
 import { getCountyFips } from "@/data/census-geographies";
 import type { Place } from "@/models/Place";
 import { ACS5_LABEL, ACS5_PERIOD } from "@/config/acsVintage";
+import { bachelorsOrHigher } from "@/lib/acsAttainment";
+import { MI_STATE_AVERAGES } from "@/data/cross-domain-indicators";
 
 // Cache narratives per place slug to avoid repeat AI calls
 const narrativeCache = new Map<string, string>();
@@ -24,7 +26,7 @@ function buildStaticNarrative(place: Place, data: any): string {
   const rent = getCensusValue(data, "B25003", "B25003_003E");
   const totalHousing = (own || 0) + (rent || 0);
   const ownerPct = totalHousing > 0 ? ((own || 0) / totalHousing * 100).toFixed(0) : "N/A";
-  const bachPlus = getCensusValue(data, "B15003", "B15003_022E");
+  const bachPlus = bachelorsOrHigher(data);
   const totalEd = getCensusValue(data, "B15003", "B15003_001E");
   const bachPct = totalEd && bachPlus ? ((bachPlus / totalEd) * 100).toFixed(1) : "N/A";
 
@@ -35,8 +37,8 @@ function buildStaticNarrative(place: Place, data: any): string {
     `making it ${pop && pop > 500000 ? "one of Michigan's most populous counties" : pop && pop < 30000 ? "one of Michigan's smaller counties" : "a mid-sized Michigan county"}.`
   );
 
-  if (income) {
-    const stateMedian = 63498;
+  const stateMedian = MI_STATE_AVERAGES.medianIncome;
+  if (income && stateMedian) {
     const diff = income - stateMedian;
     const pctDiff = Math.abs(diff / stateMedian * 100).toFixed(0);
     lines.push(
@@ -77,7 +79,7 @@ export default function PlaceNarrative({ place }: { place: Place }) {
   });
 
   const narrative = useMemo(() => {
-    if (!data) return null;
+    if (!isCensusAvailable(data)) return null;
     const cached = narrativeCache.get(place.slug);
     if (cached) return cached;
     const text = buildStaticNarrative(place, data);
@@ -92,6 +94,16 @@ export default function PlaceNarrative({ place }: { place: Place }) {
           <Skeleton className="h-4 w-3/4" />
           <Skeleton className="h-4 w-full" />
           <Skeleton className="h-4 w-5/6" />
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (data && !isCensusAvailable(data)) {
+    return (
+      <Card>
+        <CardContent className="py-4 text-sm text-muted-foreground" role="status">
+          Community profile not available right now: Census data could not be loaded.
         </CardContent>
       </Card>
     );

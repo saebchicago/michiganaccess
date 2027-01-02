@@ -6,6 +6,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { IMPACT_STORIES } from "@/data/impactStories";
+import { IntegrityBadge } from "@/components/chna/IntegrityBadge";
+import { METHODOLOGY_PLACES_HREF, ZIP_ESTIMATE_METHOD } from "@/config/modeledMethods";
 
 const slideVariants = {
   enter: (direction: number) => ({
@@ -73,12 +75,22 @@ export default function ImpactStories() {
                   <div key={dp.label} className="bg-muted/30 rounded-md px-3 py-2">
                     <p className="text-lg font-bold text-foreground tabular-nums">{dp.value}</p>
                     <p className="text-[10px] text-muted-foreground">{dp.label}</p>
+                    {dp.modeled && (
+                      <IntegrityBadge
+                        label="MODELED"
+                        source={dp.source}
+                        method={ZIP_ESTIMATE_METHOD}
+                        methodHref={METHODOLOGY_PLACES_HREF}
+                      />
+                    )}
                   </div>
                 ))}
               </div>
 
               <div className="flex items-center justify-between">
-                <p className="text-[9px] text-muted-foreground">{story.stats[0]?.source}</p>
+                <p className="text-[9px] text-muted-foreground">
+                  {[...new Set(story.stats.map((dp) => dp.source))].join("; ")}
+                </p>
                 <Link to={story.href}>
                   <Button variant="outline" size="sm" className="gap-1 text-xs">
                     Explore <ArrowRight className="h-3 w-3" />

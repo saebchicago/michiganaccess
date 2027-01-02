@@ -21,30 +21,30 @@ interface FDARecall {
 
 const CLASS_COLORS: Record<string, string> = {
   "Class I": "bg-red-600 text-white",
-  "Class II": "bg-amber-500 text-white",
-  "Class III": "bg-gray-400 text-white",
+  "Class II": "bg-amber-500 text-black",
+  "Class III": "bg-gray-400 text-black",
 };
 
 async function fetchMichiganFoodRecalls(): Promise<FDARecall[]> {
-  try {
-    const res = await fetch(
-      'https://api.fda.gov/food/enforcement.json?search=state:"Michigan"&limit=8&sort=report_date:desc',
-    );
-    if (!res.ok) return [];
-    const data = await res.json();
-    return (data.results || []).map((r: any) => ({
-      recallNumber: r.recall_number || "",
-      productDescription: (r.product_description || "").substring(0, 150),
-      reason: r.reason_for_recall || "",
-      classification: r.classification || "",
-      recallingFirm: r.recalling_firm || "",
-      city: r.city || "",
-      state: r.state || "",
-      reportDate: r.report_date || "",
-    }));
-  } catch {
-    return [];
-  }
+  // Failures throw: an empty list must only ever mean openFDA answered with none.
+  const res = await fetch(
+    'https://api.fda.gov/food/enforcement.json?search=state:"MI"&limit=8&sort=report_date:desc',
+    { signal: AbortSignal.timeout(10_000) },
+  );
+  if (!res.ok) throw new Error(`openFDA request failed: ${res.status}`);
+  const data = await res.json();
+  if (!Array.isArray(data?.results))
+    throw new Error("openFDA response had no recall list");
+  return data.results.map((r: any) => ({
+    recallNumber: r.recall_number || "",
+    productDescription: (r.product_description || "").substring(0, 150),
+    reason: r.reason_for_recall || "",
+    classification: r.classification || "",
+    recallingFirm: r.recalling_firm || "",
+    city: r.city || "",
+    state: r.state || "",
+    reportDate: r.report_date || "",
+  }));
 }
 
 function formatDate(raw: string) {
@@ -53,7 +53,11 @@ function formatDate(raw: string) {
 }
 
 export default function FDARecallFeed() {
-  const { data: recalls, isLoading } = useQuery({
+  const {
+    data: recalls,
+    isLoading,
+    isError,
+  } = useQuery({
     queryKey: ["fda-food-recalls-mi"],
     queryFn: fetchMichiganFoodRecalls,
     staleTime: 6 * 60 * 60 * 1000,
@@ -72,7 +76,30 @@ export default function FDARecallFeed() {
     );
   }
 
-  const hasRecalls = recalls && recalls.length > 0;
+  if (isError || !recalls) {
+    return (
+      <Card>
+        <CardContent className="py-6 sm:pt-6 space-y-2">
+          <h2 className="text-base font-semibold">
+            Michigan Food Safety Recalls
+          </h2>
+          <p role="status" className="text-sm text-muted-foreground">
+            Recalls not available right now.{" "}
+            <a
+              href="https://www.fda.gov/safety/recalls-market-withdrawals-safety-alerts"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary underline"
+            >
+              Check FDA recalls
+            </a>
+          </p>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  const hasRecalls = recalls.length > 0;
 
   return (
     <Card
@@ -102,7 +129,7 @@ export default function FDARecallFeed() {
                   {r.productDescription}
                 </p>
                 <Badge
-                  className={`text-[8px] shrink-0 ${CLASS_COLORS[r.classification] || "bg-gray-400 text-white"}`}
+                  className={`text-[8px] shrink-0 ${CLASS_COLORS[r.classification] || "bg-gray-400 text-black"}`}
                 >
                   {r.classification}
                 </Badge>
@@ -124,7 +151,8 @@ export default function FDARecallFeed() {
         )}
         <div className="flex items-center justify-between">
           <p className="text-[10px] text-muted-foreground">
-            Source: FDA openFDA - Michigan food enforcement
+            Source: FDA openFDA - food enforcement reports from firms based in
+            Michigan
           </p>
           <a
             href="https://www.fda.gov/safety/recalls-market-withdrawals-safety-alerts"

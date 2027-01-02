@@ -1,3 +1,4 @@
+import { parseProviderRatio } from "@/lib/parseRatio";
 import { useState, useMemo } from "react";
 import { motion } from "framer-motion";
 import { ArrowLeftRight, TrendingUp, TrendingDown, Minus, MapPin } from "lucide-react";
@@ -18,8 +19,7 @@ function parseRate(val: string): number {
 }
 
 function parseRatio(val: string): number {
-  const m = val.match(/([\d,]+)/);
-  return m ? parseInt(m[1].replace(/,/g, ""), 10) : 0;
+  return parseProviderRatio(val) ?? 0;
 }
 
 interface MetricRow {

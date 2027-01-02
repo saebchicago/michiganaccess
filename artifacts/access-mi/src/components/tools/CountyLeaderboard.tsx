@@ -1,3 +1,4 @@
+import { parseProviderRatio } from "@/lib/parseRatio";
 import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -23,6 +24,7 @@ import {
   type CountyProfile,
 } from "@/data/michigan-county-profiles";
 import { COUNTY_CROSS_DOMAIN } from "@/data/cross-domain-indicators";
+import { ACS_KEY_VINTAGE } from "@/data/acs-key-indicators.generated";
 
 type MetricKey = "uninsured" | "pcp" | "chronic" | "economic";
 type FilterKey = "all" | "urban" | "rural";
@@ -55,10 +57,7 @@ const METRICS: MetricDef[] = [
     unit: ":1",
     higherIsBetter: false,
     extract: (c) => {
-      const raw = COUNTY_PROFILES[c]?.healthHighlights[1]?.value;
-      if (!raw) return null;
-      const n = parseInt(raw.replace(/[^0-9]/g, ""), 10);
-      return Number.isFinite(n) && n > 0 ? n : null;
+      return parseProviderRatio(COUNTY_PROFILES[c]?.healthHighlights[1]?.value);
     },
   },
   {
@@ -400,7 +399,7 @@ export default function CountyLeaderboard() {
 
         <p className="text-[10px] text-muted-foreground text-center">
           Data: County Health Rankings & Roadmaps, 2025 edition (uninsured
-          rate, primary care access, food insecurity); ACS 5-year 2018-2022
+          rate, primary care access, food insecurity); ACS 5-year {ACS_KEY_VINTAGE}{" "}
           (poverty rate).
         </p>
       </CardContent>

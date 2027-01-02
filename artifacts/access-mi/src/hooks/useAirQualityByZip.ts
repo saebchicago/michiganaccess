@@ -43,43 +43,22 @@ export const AQI_CATEGORY_BG: Record<number, string> = {
   6: "bg-red-200 dark:bg-red-900/50",
 };
 
-const FALLBACK: AirQualityObservation[] = [
-  {
-    DateObserved: new Date().toISOString().split("T")[0],
-    HourObserved: 12,
-    LocalTimeZone: "EST",
-    ReportingArea: "Detroit-Ann Arbor",
-    StateCode: "MI",
-    Latitude: 42.33,
-    Longitude: -83.05,
-    ParameterName: "PM2.5",
-    AQI: 42,
-    Category: { Number: 1, Name: "Good" },
-  },
-];
-
 export function useAirQualityByZip(zipCode: string) {
   return useQuery<AirQualityObservation[]>({
     queryKey: ["air-quality-zip", zipCode],
+    // Failures throw: there is no stand-in reading to show.
     queryFn: async () => {
-      if (!zipCode || zipCode.length !== 5) return FALLBACK;
-
-      try {
-        const res = await fetch(
-          `/.netlify/functions/airnow-by-zip?zip=${zipCode}`,
-        );
-
-        if (!res.ok) {
-          console.warn(`AirNow proxy returned ${res.status}`);
-          return FALLBACK;
-        }
-
-        const data = await res.json();
-        return Array.isArray(data) && data.length > 0 ? data : FALLBACK;
-      } catch (err) {
-        console.warn("AirNow fetch failed:", err);
-        return FALLBACK;
-      }
+      const res = await fetch(
+        `/.netlify/functions/airnow-by-zip?zip=${zipCode}`,
+        {
+          signal: AbortSignal.timeout(10_000),
+        },
+      );
+      if (!res.ok) throw new Error(`AirNow proxy returned ${res.status}`);
+      const data = await res.json();
+      if (!Array.isArray(data))
+        throw new Error("AirNow response was not a list of readings");
+      return data;
     },
     staleTime: 30 * 60 * 1000,
     retry: 1,

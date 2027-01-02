@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import DataProvenance from "@/components/shared/DataProvenance";
-import { ZIP_QUICKSTATS } from "@/data/zip-quickstats";
+import { ZIP_QUICKSTATS, ZIP_QUICKSTATS_SOURCE, reliableMedianIncome } from "@/data/zip-quickstats";
 import { IRS_ZIP_DATA, IRS_SOI_VINTAGE } from "@/data/irs-zip-income";
 import { IrsLabel } from "@/components/zip/IrsNotes";
 import { MICHIGAN_EJSCREEN } from "@/data/ejscreen";
@@ -27,6 +27,7 @@ interface MetricDef {
   unit: string;
   getter: (zip: string) => number | null;
   source: string;
+  unavailable?: boolean;
 }
 
 const METRICS: MetricDef[] = [
@@ -48,8 +49,8 @@ const METRICS: MetricDef[] = [
     key: "median_income",
     label: "Median Income",
     unit: "$",
-    getter: (zip) => ZIP_QUICKSTATS[zip]?.medianIncome ?? null,
-    source: "Census ACS 5-year 2018-2022",
+    getter: (zip) => reliableMedianIncome(zip),
+    source: ZIP_QUICKSTATS_SOURCE,
   },
   {
     key: "ej_index",
@@ -67,21 +68,22 @@ const METRICS: MetricDef[] = [
   },
   {
     key: "fqhc_penetration",
-    label: "FQHC Penetration",
+    label: "FQHC Penetration (unverified)",
     unit: "%",
     getter: (zip) => {
       const g = MICHIGAN_GEOCARE[zip];
-      if (!g || g.is_suppressed) return null;
+      if (!g || g.is_suppressed || g.hcp_penetration_rate === null) return null;
       return Math.round(g.hcp_penetration_rate * 100);
     },
-    source: "HRSA GeoCare 2023",
+    source: "HRSA GeoCare 2023 (typed, unverified)",
   },
   {
     key: "grad_rate",
-    label: "Graduation Rate",
+    label: "Graduation Rate (not available)",
+    unavailable: true,
     unit: "%",
-    getter: (zip) => ZIP_QUICKSTATS[zip]?.gradRate ?? null,
-    source: "MI School Data",
+    getter: () => null,
+    source: "Not available",
   },
 ];
 
@@ -240,7 +242,7 @@ export default function ZipFinderPage() {
                     }
                   >
                     {METRICS.map((m) => (
-                      <option key={m.key} value={m.key}>
+                      <option key={m.key} value={m.key} disabled={m.unavailable}>
                         {m.label}
                       </option>
                     ))}
@@ -407,7 +409,7 @@ export default function ZipFinderPage() {
         <Separator />
 
         <DataProvenance
-          source="IRS SOI 2021, Census ACS 5-year 2018-2022, EPA EJSCREEN v2.3, HUD SAFMR FY2024, HRSA GeoCare 2023"
+          source={`IRS SOI 2021, ${ZIP_QUICKSTATS_SOURCE}, EPA EJSCREEN v2.3, HUD SAFMR FY2024, HRSA GeoCare 2023 (typed, unverified; withheld where it exceeds Census counts)`}
           updated="2025"
           methodologyHref="/methodology"
         />

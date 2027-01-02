@@ -38,9 +38,8 @@ export default function DataLimitationsNote({ place }: { place: Place }) {
             We always use the most local data available and tell you exactly what geography it represents.
           </p>
           <p>
-            <strong className="text-foreground">Estimated indicators</strong> (like energy burden) use proxy calculations
-            from federal models (e.g., DOE LEAD Tool) based on county type and demographics. These are labeled "Estimated"
-            with methodology notes.
+            <strong className="text-foreground">Energy burden</strong> is not available: there is no
+            confirmed source for a local figure.
           </p>
           {place.isFallback && (
             <p className="text-foreground font-medium">

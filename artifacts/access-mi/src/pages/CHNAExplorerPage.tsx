@@ -1,3 +1,4 @@
+import { parseProviderRatio } from "@/lib/parseRatio";
 import { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -126,8 +127,8 @@ function parsePercent(value: string): number | null {
  *  ratio string (e.g. "1,426:1"); convert to PCPs per 100,000 residents.
  *  Returns null for an unparseable or zero ratio rather than 0 per 100K. */
 function parseRatioToPer100k(value: string): number | null {
-  const n = parseInt(value.split(":")[0].replace(/[^0-9]/g, ""), 10);
-  return Number.isFinite(n) && n > 0 ? Math.round(100000 / n) : null;
+  const n = parseProviderRatio(value);
+  return n === null ? null : Math.round(100000 / n);
 }
 
 /** Mean over the counties that actually have a value. Nulls are excluded

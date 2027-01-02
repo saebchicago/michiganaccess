@@ -36,20 +36,18 @@ import ZipBriefTour from "@/components/shared/ZipBriefTour";
 import { useCounty } from "@/contexts/CountyContext";
 import { useCensusACS, getCensusValue, getCensusMOE, formatDollars, formatPercent } from "@/hooks/useCensusACS";
 import { MI_COUNTY_FIPS } from "@/data/census-geographies";
+import { MI_STATE_BENCHMARKS } from "@/data/state-benchmarks";
+import { ACS_KEY_VINTAGE } from "@/data/acs-key-indicators.generated";
+import { bachelorsOrHigher, bachelorsOrHigherMoe } from "@/lib/acsAttainment";
+import { ACS5_LABEL } from "@/config/acsVintage";
 import { ZipDataGrainBanner } from "@/components/shared/ZipDataGrainBanner";
-
-/** State-level ACS benchmarks (ACS 5-year 2018-2022 estimates) */
-const MI_STATE_BENCHMARKS = {
-  medianIncome: 63202,
-  povertyRate: 13.0,
-  uninsuredRate: 6.3,
-  bachelorRate: 29.6,
-};
 
 /* DeltaChip is now imported from @/components/shared/DeltaChip */
 
 /** Mirror card: shows a metric with county and state baselines */
-function MirrorMetricCard({ label, zipValue, countyValue, stateValue, format, higherIsBetter, soWhat, estimate, moe, source }: {
+function MirrorMetricCard({ label, zipValue, countyValue, stateValue, format, higherIsBetter, soWhat, estimate, moe, source, failed }: {
+  /** The Census request failed, so a blank says nothing about what is published. */
+  failed?: boolean;
   label: string;
   zipValue: number | null;
   countyValue: number | null;
@@ -69,9 +67,11 @@ function MirrorMetricCard({ label, zipValue, countyValue, stateValue, format, hi
         <CardContent className="flex flex-col items-center gap-2 py-8 text-center">
           <span className="text-2xl" role="img" aria-hidden>📊</span>
           <h3 className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">{label}</h3>
-          <p className="text-sm font-semibold text-foreground">Data Pending</p>
+          <p className="text-sm font-semibold text-foreground">{failed ? "Not available right now" : "Data Pending"}</p>
           <p className="text-[11px] text-muted-foreground/70 italic max-w-xs mx-auto leading-relaxed">
-            Census ZCTA-level data for this metric is not yet published. County and state averages may still be available on the county profile page.
+            {failed
+              ? "Census data could not be loaded. Try again later."
+              : "Census ZCTA-level data for this metric is not yet published. County and state averages may still be available on the county profile page."}
           </p>
         </CardContent>
       </Card>
@@ -156,18 +156,18 @@ export default function ZipPlacePage() {
   const countyPovDen = getCensusValue(countyACS, "B17001", "B17001_001E");
   const countyPovRate = countyPovNum && countyPovDen && countyPovDen > 0 ? +((countyPovNum / countyPovDen) * 100).toFixed(1) : null;
 
-  const zipBachNum = getCensusValue(zipACS, "B15003", "B15003_022E");
+  const zipBachNum = bachelorsOrHigher(zipACS);
   const zipBachDen = getCensusValue(zipACS, "B15003", "B15003_001E");
   const zipBachRate = zipBachNum && zipBachDen && zipBachDen > 0 ? +((zipBachNum / zipBachDen) * 100).toFixed(1) : null;
 
-  const countyBachNum = getCensusValue(countyACS, "B15003", "B15003_022E");
+  const countyBachNum = bachelorsOrHigher(countyACS);
   const countyBachDen = getCensusValue(countyACS, "B15003", "B15003_001E");
   const countyBachRate = countyBachNum && countyBachDen && countyBachDen > 0 ? +((countyBachNum / countyBachDen) * 100).toFixed(1) : null;
 
   // MoE values for quality badges
   const zipIncomeMoE = getCensusMOE(zipACS, "B19013", "B19013_001E");
   const zipPovMoE = getCensusMOE(zipACS, "B17001", "B17001_002E");
-  const zipBachMoE = getCensusMOE(zipACS, "B15003", "B15003_022E");
+  const zipBachMoE = bachelorsOrHigherMoe(zipACS);
 
   usePageMeta({
     title: place ? `ZIP ${place.slug} Community Brief - Access Michigan` : "ZIP Code Not Found",
@@ -256,9 +256,10 @@ export default function ZipPlacePage() {
               format={(v) => v !== null ? `$${v.toLocaleString()}` : "-"}
               higherIsBetter={true}
               soWhat="Higher income generally means more local spending power and tax base."
+              failed={zipACS?.source === "unavailable"}
               estimate={zipIncome}
               moe={zipIncomeMoE}
-              source="U.S. Census Bureau ACS 5-Year"
+              source={`U.S. Census Bureau ${ACS5_LABEL}; Michigan: ACS 5-year ${ACS_KEY_VINTAGE}`}
             />
             <MirrorMetricCard
               label="Poverty Rate"
@@ -268,9 +269,10 @@ export default function ZipPlacePage() {
               format={(v) => v !== null ? `${v}%` : "-"}
               higherIsBetter={false}
               soWhat="Lower poverty rates indicate broader economic stability in this area."
+              failed={zipACS?.source === "unavailable"}
               estimate={zipPovNum}
               moe={zipPovMoE}
-              source="U.S. Census Bureau ACS 5-Year"
+              source={`U.S. Census Bureau ${ACS5_LABEL}; Michigan: ACS 5-year ${ACS_KEY_VINTAGE}`}
             />
             <MirrorMetricCard
               label="Bachelor's Degree or Higher"
@@ -280,9 +282,10 @@ export default function ZipPlacePage() {
               format={(v) => v !== null ? `${v}%` : "-"}
               higherIsBetter={true}
               soWhat="Education attainment correlates with health outcomes and earning potential."
+              failed={zipACS?.source === "unavailable"}
               estimate={zipBachNum}
               moe={zipBachMoE}
-              source="U.S. Census Bureau ACS 5-Year"
+              source={`U.S. Census Bureau ${ACS5_LABEL}; Michigan: ACS 5-year ${ACS_KEY_VINTAGE}`}
             />
           </div>
         </section>
@@ -382,7 +385,7 @@ export default function ZipPlacePage() {
         </div>
 
         <DataProvenance
-          source="U.S. Census Bureau ACS 5-Year (ZCTA + County), County Health Rankings, MDHHS, DOE LEAD, FCC"
+          source={`U.S. Census Bureau ${ACS5_LABEL} (ZCTA + County), County Health Rankings, MDHHS, DOE LEAD, FCC`}
           updated="2025"
           methodologyHref="/data-validation"
         />

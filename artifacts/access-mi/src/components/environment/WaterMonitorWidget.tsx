@@ -56,7 +56,7 @@ function SiteRow({ site }: { site: WaterSite }) {
 }
 
 export default function WaterMonitorWidget() {
-  const { data, isLoading } = useWaterData();
+  const { data, isLoading, isError } = useWaterData();
 
   if (isLoading) {
     return (
@@ -69,7 +69,22 @@ export default function WaterMonitorWidget() {
     );
   }
 
-  if (!data || data.length === 0) return null;
+  if (isError || !data || data.length === 0) {
+    return (
+      <Card>
+        <CardContent className="py-6 sm:pt-6">
+          <p role="status" className="text-sm text-muted-foreground">
+            {isError || !data
+              ? "Stream readings not available right now."
+              : "USGS returned no current Michigan stream readings."}{" "}
+            <a href="https://waterdata.usgs.gov/state/michigan/" target="_blank" rel="noopener noreferrer" className="text-primary underline">
+              Check USGS water data
+            </a>
+          </p>
+        </CardContent>
+      </Card>
+    );
+  }
 
   return (
     <Card>

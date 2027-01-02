@@ -25,7 +25,7 @@ export function ZipDataGrainBanner({
           </p>
           <p className="mt-1">
             {hasZipLevelHealth
-              ? `CDC PLACES health metrics are reported at the ZCTA level, the Census Bureau's approximation of this ZIP. Socioeconomic indicators (income, poverty, education, crime) reflect ${countyName} County averages and are not specific to this ZIP.`
+              ? `CDC PLACES health metrics and Census ACS median household income are reported at the ZCTA level, the Census Bureau's approximation of this ZIP. Figures labeled as county values reflect ${countyName} County and are not specific to this ZIP.`
               : `Most metrics shown reflect ${countyName} County, the county that contains this ZIP. They are not specific to the ZIP itself.`}
           </p>
           <p className="mt-1">

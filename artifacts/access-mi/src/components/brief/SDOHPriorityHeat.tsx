@@ -12,7 +12,7 @@ type Intensity = "low" | "medium" | "high";
 interface DomainHeat {
   icon: typeof Heart;
   label: string;
-  intensity: Intensity;
+  intensity: Intensity | null;
   detail: string;
 }
 
@@ -71,8 +71,8 @@ export function buildDomainHeat(county: string): DomainHeat[] {
     {
       icon: Zap,
       label: "Utilities",
-      intensity: cd.drinkingWaterCompliance !== null && cd.drinkingWaterCompliance < 85 ? "high" : cd.drinkingWaterCompliance !== null && cd.drinkingWaterCompliance < 95 ? "medium" : "low",
-      detail: cd.drinkingWaterCompliance !== null ? `${cd.drinkingWaterCompliance}% water compliance` : "Data pending",
+      intensity: cd.drinkingWaterCompliance === null ? null : cd.drinkingWaterCompliance < 85 ? "high" : cd.drinkingWaterCompliance < 95 ? "medium" : "low",
+      detail: cd.drinkingWaterCompliance !== null ? `${cd.drinkingWaterCompliance}% water compliance` : "Water compliance not available",
     },
     {
       icon: Brain,
@@ -117,10 +117,12 @@ export default function SDOHPriorityHeat({ county }: { county: string }) {
                 <span className="text-xs font-medium text-foreground">{d.label}</span>
               </div>
               <div className="flex-1 h-3 bg-muted rounded-full overflow-hidden">
-                <div className={`h-full rounded-full transition-all ${INTENSITY_COLORS[d.intensity]} ${INTENSITY_WIDTH[d.intensity]}`} />
+                {d.intensity && (
+                  <div className={`h-full rounded-full transition-all ${INTENSITY_COLORS[d.intensity]} ${INTENSITY_WIDTH[d.intensity]}`} />
+                )}
               </div>
-              <span className={`text-[10px] font-medium w-12 text-right ${d.intensity === "high" ? "text-destructive" : d.intensity === "medium" ? "text-michigan-gold-deep" : "text-michigan-forest-deep"}`}>
-                {INTENSITY_LABELS[d.intensity]}
+              <span className={`text-[10px] font-medium w-12 text-right ${d.intensity === "high" ? "text-destructive" : d.intensity === "medium" ? "text-michigan-gold-deep" : d.intensity ? "text-michigan-forest-deep" : "text-muted-foreground"}`}>
+                {d.intensity ? INTENSITY_LABELS[d.intensity] : "N/A"}
               </span>
             </div>
           ))}

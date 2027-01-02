@@ -47,7 +47,7 @@ export default function MetricCluster({ county }: MetricClusterProps) {
       icon: Zap,
       title: "Utilities",
       items: [
-        { label: "Water Compliance", value: cd.drinkingWaterCompliance !== null ? `${cd.drinkingWaterCompliance}%` : "-", fill: cd.drinkingWaterCompliance !== null ? cd.drinkingWaterCompliance : 0, color: "bg-michigan-teal" },
+        { label: "Water Compliance", value: cd.drinkingWaterCompliance !== null ? `${cd.drinkingWaterCompliance}%` : "Not available", fill: cd.drinkingWaterCompliance !== null ? cd.drinkingWaterCompliance : 0, color: "bg-michigan-teal" },
         { label: "Vehicle Access", value: cd.vehicleAccess !== null ? `${cd.vehicleAccess}%` : "-", fill: cd.vehicleAccess !== null ? cd.vehicleAccess : 0, color: "bg-michigan-forest" },
       ],
     },

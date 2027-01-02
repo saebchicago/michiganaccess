@@ -29,42 +29,34 @@ export const SEVERITY_BORDER: Record<string, string> = {
   Unknown: "border-gray-400/30",
 };
 
-const FALLBACK: WeatherAlert[] = [];
-
 export function useWeatherAlerts() {
   return useQuery<WeatherAlert[]>({
     queryKey: ["nws-weather-alerts-mi"],
+    // Failures throw: an empty list must only ever mean NWS answered with no alerts.
     queryFn: async () => {
-      try {
-        const res = await fetch(
-          "https://api.weather.gov/alerts/active?area=MI",
-          {
-            headers: {
-              Accept: "application/geo+json",
-              "User-Agent": "(accessmi.org, civic-platform)",
-            },
-          },
-        );
-        if (!res.ok) return FALLBACK;
-        const data = await res.json();
-        const features = data?.features || [];
-        if (features.length === 0) return FALLBACK;
+      const res = await fetch("https://api.weather.gov/alerts/active?area=MI", {
+        signal: AbortSignal.timeout(10_000),
+        headers: {
+          Accept: "application/geo+json",
+          "User-Agent": "(accessmi.org, civic-platform)",
+        },
+      });
+      if (!res.ok) throw new Error(`NWS alerts request failed: ${res.status}`);
+      const data = await res.json();
+      if (!Array.isArray(data?.features)) throw new Error("NWS alerts response had no alert list");
 
-        return features.slice(0, 10).map((f: any) => ({
-          id: f.properties?.id || f.id || String(Math.random()),
-          event: f.properties?.event || "Weather Alert",
-          severity: f.properties?.severity || "Unknown",
-          urgency: f.properties?.urgency || "Unknown",
-          headline: f.properties?.headline || "",
-          description: (f.properties?.description || "").substring(0, 500),
-          areaDesc: f.properties?.areaDesc || "Michigan",
-          effective: f.properties?.effective || new Date().toISOString(),
-          expires: f.properties?.expires || "",
-          senderName: f.properties?.senderName || "NWS",
-        }));
-      } catch {
-        return FALLBACK;
-      }
+      return data.features.slice(0, 10).map((f: any) => ({
+        id: f.properties?.id || f.id || String(Math.random()),
+        event: f.properties?.event || "Weather Alert",
+        severity: f.properties?.severity || "Unknown",
+        urgency: f.properties?.urgency || "Unknown",
+        headline: f.properties?.headline || "",
+        description: (f.properties?.description || "").substring(0, 500),
+        areaDesc: f.properties?.areaDesc || "Michigan",
+        effective: f.properties?.effective || new Date().toISOString(),
+        expires: f.properties?.expires || "",
+        senderName: f.properties?.senderName || "NWS",
+      }));
     },
     staleTime: 10 * 60 * 1000,
     retry: 1,

@@ -1,3 +1,4 @@
+import { parseProviderRatio } from "@/lib/parseRatio";
 import { useState, useMemo, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "react-router-dom";
@@ -43,10 +44,7 @@ function parseMetricValue(county: string, metric: Metric): number | null {
       return isNaN(n) ? null : n;
     }
     case "pcpRatio": {
-      const v = profile.healthHighlights[1]?.value;
-      if (!v || v === "-" || v === "Varies") return null;
-      const n = parseFloat(v.replace(/[,:]/g, "").split(":")[0] || "");
-      return isNaN(n) ? null : n;
+      return parseProviderRatio(profile.healthHighlights[1]?.value);
     }
     default:
       return null;

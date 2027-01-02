@@ -7,67 +7,41 @@ import { Badge } from "@/components/ui/badge";
 import { Link } from "react-router-dom";
 import { PROPERTY_TAX_RATES } from "@/data/michigan-taxes";
 import { COUNTY_PROFILES } from "@/data/michigan-county-profiles";
-import { COUNTY_CROSS_DOMAIN } from "@/data/cross-domain-indicators";
+import { METHODOLOGY_CITY_RANKER_HREF } from "@/config/modeledMethods";
+import { IntegrityBadge } from "@/components/chna/IntegrityBadge";
 
 interface CityScore { city: string; county: string; score: number; bestFor: string[]; dimensions: Record<string, number>; }
 
-const WEIGHTS_DEFAULT = { affordability: 50, health: 50, schools: 50, safety: 50, environment: 50 };
+const WEIGHTS_DEFAULT = { affordability: 50, health: 50 };
+const TOP_N = 25;
 
-function getHealthScore(county: string): number {
+/** Null when a county input is missing; no default is substituted. */
+function getHealthScore(county: string): number | null {
   const p = COUNTY_PROFILES[county];
-  if (!p) return 50;
-  const u = parseFloat(p.healthHighlights[0]?.value || "6");
-  const food = parseFloat(p.healthHighlights[2]?.value || "12");
+  const u = parseFloat(p?.healthHighlights[0]?.value ?? "");
+  const food = parseFloat(p?.healthHighlights[2]?.value ?? "");
+  if (Number.isNaN(u) || Number.isNaN(food)) return null;
   return Math.max(0, Math.min(100, 100 - (u * 4 + food * 1.5)));
 }
 
-function getSchoolScore(county: string): number {
-  const cd = COUNTY_CROSS_DOMAIN[county];
-  if (!cd?.hsGradRate) return 65;
-  return Math.max(0, Math.min(100, cd.hsGradRate));
-}
-
-function getSafetyScore(county: string): number {
-  const cd = COUNTY_CROSS_DOMAIN[county];
-  if (!cd?.violentCrimeRate) return 65;
-  // Lower crime = higher safety. 0 crime → 100, 1500+ → ~20
-  return Math.max(20, Math.min(100, Math.round(100 - cd.violentCrimeRate / 18)));
-}
-
-function getEnvironmentScore(county: string): number {
-  const cd = COUNTY_CROSS_DOMAIN[county];
-  const water = cd?.drinkingWaterCompliance ?? 90;
-  const profile = COUNTY_PROFILES[county];
-  const isRural = profile?.countyType === "rural";
-  // Rural counties get a nature bonus, water compliance matters
-  return Math.max(30, Math.min(100, Math.round(water * 0.7 + (isRural ? 30 : profile?.countyType === "suburban" ? 20 : 10))));
-}
-
 function rankCities(weights: typeof WEIGHTS_DEFAULT): CityScore[] {
-  const totalWeight = weights.affordability + weights.health + weights.schools + weights.safety + weights.environment;
+  const totalWeight = weights.affordability + weights.health;
   if (totalWeight === 0) return [];
 
-  return Object.entries(PROPERTY_TAX_RATES).map(([city, data]) => {
+  return Object.entries(PROPERTY_TAX_RATES).flatMap(([city, data]) => {
     const afford = Math.max(0, 100 - (data.millageRate / 70 * 100));
     const health = getHealthScore(data.county);
-    const schools = getSchoolScore(data.county);
-    const safety = getSafetyScore(data.county);
-    const env = getEnvironmentScore(data.county);
+    // A city with no county health figure is not ranked.
+    if (health === null) return [];
 
     const wSum = (
       afford * weights.affordability +
-      health * weights.health +
-      schools * weights.schools +
-      safety * weights.safety +
-      env * weights.environment
+      health * weights.health
     ) / totalWeight;
 
     const dims = [
       { label: "Affordability", val: afford },
       { label: "Health", val: health },
-      { label: "Schools", val: schools },
-      { label: "Safety", val: safety },
-      { label: "Environment", val: env },
     ].sort((a, b) => b.val - a.val);
 
     const bestFor = dims.slice(0, 2).map((d) => d.label);
@@ -77,7 +51,7 @@ function rankCities(weights: typeof WEIGHTS_DEFAULT): CityScore[] {
       county: data.county,
       score: Math.round(wSum),
       bestFor,
-      dimensions: { Affordability: afford, Health: health, Schools: schools, Safety: safety, Environment: env },
+      dimensions: { Affordability: afford, Health: health },
     };
   }).sort((a, b) => b.score - a.score);
 }
@@ -96,9 +70,16 @@ export default function CityRanker() {
         <CardTitle className="flex items-center gap-2 text-base">
           <Sliders className="h-5 w-5 text-primary" /> Pick Your Priorities
         </CardTitle>
+        <IntegrityBadge
+          label="MODELED"
+          source="AccessMI score from property tax millage and County Health Rankings 2025"
+          method="An AccessMI score, not a measurement: affordability is 100 minus millage as a share of 70 mills; health is 100 minus four times the county uninsured rate and 1.5 times food insecurity. Your sliders set the weights."
+          methodHref={METHODOLOGY_CITY_RANKER_HREF}
+                hoverOpen
+        />
       </CardHeader>
       <CardContent className="space-y-4">
-        {(["affordability", "health", "schools", "safety", "environment"] as const).map((key) => (
+        {(["affordability", "health"] as const).map((key) => (
           <div key={key} className="flex items-center gap-3">
             <span className="text-xs text-muted-foreground w-24 capitalize">{key}</span>
             <Slider value={[weights[key]]} onValueChange={(v) => updateWeight(key, v)} max={100} step={5} className="flex-1" />
@@ -107,7 +88,7 @@ export default function CityRanker() {
         ))}
 
         <div className="space-y-1.5 mt-4">
-          {ranked.slice(0, 25).map((c, i) => (
+          {ranked.slice(0, TOP_N).map((c, i) => (
             <motion.div key={c.city} layout initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.02 }}>
               <Link to={`/county/${c.county.toLowerCase().replace(/\s+/g, "-")}`} className="flex items-center gap-2 rounded-lg border border-border p-2 min-h-[44px] hover:bg-muted/50 transition-colors">
                 <span className="text-xs font-bold text-muted-foreground w-5 text-right">#{i + 1}</span>
@@ -127,7 +108,10 @@ export default function CityRanker() {
         </div>
 
         <p className="text-[9px] text-muted-foreground">
-          Scores combine property tax millage rates, CDC health metrics, HS graduation rates (NCES), FBI/MICR crime data, and EGLE environmental data across 25 Michigan cities. Adjust sliders to weight what matters most to you.
+          Scores combine property tax millage rates and County Health Rankings health measures
+          across {Object.keys(PROPERTY_TAX_RATES).length} Michigan cities; top {TOP_N} shown. Schools,
+          safety and environment are not available: their county figures could not be reproduced
+          from a source.
         </p>
       </CardContent>
     </Card>

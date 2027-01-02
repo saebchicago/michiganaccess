@@ -10,11 +10,11 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import DataProvenance from "@/components/shared/DataProvenance";
-import { ZIP_QUICKSTATS } from "@/data/zip-quickstats";
+import { ZIP_QUICKSTATS, ZIP_QUICKSTATS_SOURCE, reliableMedianIncome } from "@/data/zip-quickstats";
 import { IRS_ZIP_DATA, IRS_SOI_VINTAGE } from "@/data/irs-zip-income";
 import { IrsLabel } from "@/components/zip/IrsNotes";
 import { SERVICE_AREA_EITC_METHOD } from "@/config/modeledMethods";
-import { MICHIGAN_GEOCARE } from "@/data/geocare";
+import { MICHIGAN_GEOCARE, GEOCARE_WITHHELD_REASON } from "@/data/geocare";
 import { ZIP_TO_COUNTY } from "@/data/michiganZips";
 import { toast } from "sonner";
 
@@ -107,11 +107,13 @@ export default function ServiceAreaPage() {
     let totalEitcWeighted = 0;
     let eitcCount = 0;
     let totalUnserved = 0;
+    let unservedCount = 0;
+    let withheldCount = 0;
 
     zips.forEach((z) => {
       const qs = ZIP_QUICKSTATS[z];
       if (qs) {
-        totalPop += qs.population;
+        totalPop += qs.population ?? 0;
         totalPopCount++;
       }
       const irs = IRS_ZIP_DATA[z];
@@ -121,12 +123,16 @@ export default function ServiceAreaPage() {
       }
       const gc = MICHIGAN_GEOCARE[z];
       if (gc && !gc.is_suppressed) {
-        totalUnserved += gc.unserved_low_income;
-        totalUninsuredWeighted += gc.hcp_penetration_rate * 100;
+        if (gc.unserved_low_income === null || gc.hcp_penetration_rate === null) {
+          withheldCount++;
+        } else {
+          unservedCount++;
+          totalUnserved += gc.unserved_low_income;
+          totalUninsuredWeighted += gc.hcp_penetration_rate * 100;
+        }
       }
     });
 
-    const gcCount = zips.filter((z) => MICHIGAN_GEOCARE[z] && !MICHIGAN_GEOCARE[z].is_suppressed).length;
     const counties = new Set(zips.map((z) => ZIP_TO_COUNTY[z]?.county).filter(Boolean));
 
     return {
@@ -135,8 +141,15 @@ export default function ServiceAreaPage() {
       counties: Array.from(counties).sort(),
       totalPopulation: totalPop,
       avgEitcRate: eitcCount > 0 ? totalEitcWeighted / eitcCount : null,
-      avgFqhcPenetration: gcCount > 0 ? totalUninsuredWeighted / gcCount : 0,
-      totalUnservedLowIncome: totalUnserved,
+      avgFqhcPenetration: unservedCount > 0 ? totalUninsuredWeighted / unservedCount : null,
+      totalUnservedLowIncome: withheldCount === 0 && unservedCount > 0 ? totalUnserved : null,
+      unservedNote: withheldCount > 0
+        ? GEOCARE_WITHHELD_REASON
+        : unservedCount === 0
+          ? "No HRSA figure for these ZIPs"
+          : unservedCount < zips.length
+            ? `Covers ${unservedCount} of ${zips.length} ZIPs`
+            : "",
     };
   }, [selectedZips]);
 
@@ -158,9 +171,9 @@ export default function ServiceAreaPage() {
         lookup?.city ?? "",
         lookup?.county ?? "",
         qs?.population ?? "",
-        qs?.medianIncome ?? "",
+        reliableMedianIncome(z) ?? "",
         irs?.eitcPct ?? "",
-        gc && !gc.is_suppressed ? Math.round(gc.hcp_penetration_rate * 100) : "",
+        gc && !gc.is_suppressed && gc.hcp_penetration_rate !== null ? Math.round(gc.hcp_penetration_rate * 100) : "",
       ].join(",");
     });
     const csv = [headers.join(","), ...rows].join("\n");
@@ -315,8 +328,11 @@ export default function ServiceAreaPage() {
                       <Stethoscope className="h-5 w-5 text-michigan-teal-deep" />
                     </div>
                     <div>
-                      <p className="text-lg font-bold">{stats.totalUnservedLowIncome.toLocaleString()}</p>
-                      <p className="text-[10px] text-muted-foreground">FQHC Unserved Low-Income</p>
+                      <p className="text-lg font-bold">{stats.totalUnservedLowIncome?.toLocaleString() ?? "Not available"}</p>
+                      <p className="text-[10px] text-muted-foreground">FQHC Unserved Low-Income (unverified)</p>
+                      {stats.unservedNote && (
+                        <p className="text-[10px] text-muted-foreground">{stats.unservedNote}</p>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -362,7 +378,7 @@ export default function ServiceAreaPage() {
                           <td className="py-1.5 px-2 text-xs">{lookup?.city ?? ""}</td>
                           <td className="py-1.5 px-2 text-xs">{lookup?.county ?? ""}</td>
                           <td className="py-1.5 px-2 text-right font-mono text-xs">{qs?.population?.toLocaleString() ?? "-"}</td>
-                          <td className="py-1.5 px-2 text-right font-mono text-xs">{qs?.medianIncome ? `$${qs.medianIncome.toLocaleString()}` : "-"}</td>
+                          <td className="py-1.5 px-2 text-right font-mono text-xs">{reliableMedianIncome(z) !== null ? `$${reliableMedianIncome(z)!.toLocaleString()}` : "-"}</td>
                           <td className="py-1.5 px-2 text-right font-mono text-xs">{irs?.eitcPct ? `${irs.eitcPct}%` : "-"}</td>
                         </tr>
                       );
@@ -377,7 +393,7 @@ export default function ServiceAreaPage() {
         <Separator />
 
         <DataProvenance
-          source="Census ACS 5-year 2018-2022, IRS SOI 2021, HRSA GeoCare 2023"
+          source={`${ZIP_QUICKSTATS_SOURCE}, IRS SOI 2021, HRSA GeoCare 2023 (typed, unverified)`}
           updated="2025"
           methodologyHref="/methodology"
         />

@@ -1,3 +1,4 @@
+import { parseHealthValue } from "@/lib/parseRatio";
 import { useParams, Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { usePageMeta } from "@/hooks/usePageMeta";
@@ -48,7 +49,7 @@ function aggregateRegionMetrics(region: MichiganRegion) {
       let num: number;
       if (h.label.includes("ratio")) {
         // Parse "1,320:1" → 1320
-        num = parseInt(h.value.split(":")[0].replace(/,/g, ""), 10);
+        num = parseHealthValue(h.value) ?? NaN;
       } else {
         num = parseFloat(h.value.replace(/%/g, ""));
       }
@@ -107,7 +108,7 @@ export default function RegionPage() {
   const accessGaps = avgMetrics.map(m => {
     const bench = BENCHMARKS[m.label];
     if (!bench) return null;
-    const benchVal = parseFloat(bench.state.replace(/[^0-9.]/g, ""));
+    const benchVal = parseHealthValue(bench.state) ?? NaN;
     const diff = m.numericAvg - benchVal;
     return { label: m.label, regionAvg: m.value, stateAvg: bench.state, usAvg: bench.us, diff, worse: diff > 0 };
   }).filter(Boolean);
@@ -168,7 +169,7 @@ export default function RegionPage() {
                         <span className="text-[10px] text-muted-foreground">US: {gap.usAvg}</span>
                       </div>
                     </div>
-                    {gap.worse && (
+                    {gap.worse && !gap.regionAvg.includes(":") && (
                       <p className="text-[10px] text-michigan-coral-deep font-medium">
                         ⚠ Access gap: {Math.abs(gap.diff).toFixed(1)} pts above state average
                       </p>

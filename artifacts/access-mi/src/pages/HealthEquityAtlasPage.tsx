@@ -14,7 +14,6 @@ import MapLegend from "@/components/atlas/MapLegend";
 import { COUNTY_PROFILES } from "@/data/michigan-county-profiles";
 import { getALICEByCounty } from "@/data/aliceData";
 import { getAcsSdohValue } from "@/data/acs-sdoh-county";
-import { MICHIGAN_ENERGY_BURDEN } from "@/data/environmentalData";
 import { MICHIGAN_BROADBAND_SEED } from "@/hooks/useBroadbandData";
 import { computeCompoundDeficit } from "@/utils/compoundDeficit";
 import { getInfantMortalityAtlas } from "@/lib/data-layers";
@@ -47,7 +46,6 @@ function getCountyData(
   county: string,
   imrLookup: Record<string, number | null>,
   broadbandLookup: Record<string, number>,
-  energyLookup: Record<string, number>,
 ) {
   const p = COUNTY_PROFILES[county];
   if (!p) return null;
@@ -62,8 +60,6 @@ function getCountyData(
     broadband_unserved: broadbandLookup[county] as number | undefined,
     // MDHHS: null until 2020-2024 five-year CSV seeded via seed-maternal-health.ts
     infant_mortality: imrLookup[county] ?? null,
-    // ACEEE LEAD 2023: real value for 7/83 counties, undefined elsewhere
-    energy_burden: energyLookup[county] as number | undefined,
     // USDA FARA 2019 low-income, low-access tract count (MODELED county sum)
     food_desert_tracts: getFoodAccessByCounty(county)?.lilaTracts,
     // ej_max: Guard 3 - FEMA NRI compositeRisk != EPA EJScreen index
@@ -92,12 +88,6 @@ export default function HealthEquityAtlasPage() {
       const a = getALICEByCounty(name);
       if (a) m[name] = a.combinedHardshipPct;
     }
-    return m;
-  }, []);
-
-  const energyLookup = useMemo(() => {
-    const m: Record<string, number> = {};
-    for (const e of MICHIGAN_ENERGY_BURDEN) m[e.county] = e.lowIncomeBurdenPct;
     return m;
   }, []);
 
@@ -138,8 +128,8 @@ export default function HealthEquityAtlasPage() {
           result[name] = computeCompoundDeficit(name, profile).compound;
           break;
         case "energy_burden":
-          // ACEEE LEAD Tool 2023 - 7/83 counties; null elsewhere
-          result[name] = energyLookup[name] ?? null;
+          // Withheld: no confirmed county-level source
+          result[name] = null;
           break;
         case "infant_mortality":
           // MDHHS Division for Vital Records 2020-2024 five-year average.
@@ -166,7 +156,7 @@ export default function HealthEquityAtlasPage() {
       }
     }
     return result;
-  }, [activeLayer, aliceLookup, energyLookup, broadbandLookup, imrLookup]);
+  }, [activeLayer, aliceLookup, broadbandLookup, imrLookup]);
 
   usePageMeta({
     title: "Michigan Health Equity | Access Michigan",
@@ -181,10 +171,9 @@ export default function HealthEquityAtlasPage() {
             selectedCounty,
             imrLookup,
             broadbandLookup,
-            energyLookup,
           )
         : null,
-    [selectedCounty, imrLookup, broadbandLookup, energyLookup],
+    [selectedCounty, imrLookup, broadbandLookup],
   );
 
   return (
@@ -276,7 +265,7 @@ export default function HealthEquityAtlasPage() {
             </Suspense>
             <p className="text-[10px] text-muted-foreground mt-4 text-center">
               Sources: USDA · FCC · EPA · CDC · MDHHS · March of Dimes · HRSA ·
-              ACEEE · Census. Click any county for detail. Data from county
+              Census. Click any county for detail. Data from county
               profiles where tract-level data is pending ingestion.
             </p>
           </div>

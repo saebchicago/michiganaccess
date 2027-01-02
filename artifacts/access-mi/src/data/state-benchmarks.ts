@@ -9,15 +9,16 @@
  *    https://www.countyhealthrankings.org/health-data/michigan
  *  - uninsuredRate: County Health Rankings & Roadmaps, 2025 edition
  *    https://www.countyhealthrankings.org/health-data/michigan
- *  - medianIncome: Census ACS 5-year 2018-2022 estimates
- *  - povertyRate: Census ACS 5-year 2018-2022 estimates
- *  - bachelorRate: Census ACS 5-year 2018-2022 estimates
+ *  - medianIncome, povertyRate, bachelorRate: Census ACS 5-Year Michigan row,
+ *    read from acs-key-indicators.generated.ts (vintage and cells there)
  */
+import { ACS_STATE_INDICATORS } from "./acs-key-indicators.generated";
+
 export const MI_STATE_BENCHMARKS = {
   foodInsecurityRate: 13.3, // Feeding America, Map the Meal Gap 2024, Michigan state summary
   primaryCareRatio: 1240,   // patients per PCP, County Health Rankings & Roadmaps 2025 edition
   uninsuredRate: 5,         // percent, County Health Rankings & Roadmaps 2025 edition
-  medianIncome: 63202,      // dollars, Census ACS 5-year 2018-2022
-  povertyRate: 13.0,        // percent, Census ACS 5-year 2018-2022
-  bachelorRate: 29.6,       // percent, Census ACS 5-year 2018-2022
+  medianIncome: ACS_STATE_INDICATORS.medianIncome!,
+  povertyRate: ACS_STATE_INDICATORS.povertyRate!,
+  bachelorRate: ACS_STATE_INDICATORS.bachelorRate!,
 } as const;

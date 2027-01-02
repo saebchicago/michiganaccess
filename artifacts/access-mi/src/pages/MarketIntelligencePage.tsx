@@ -1,3 +1,4 @@
+import { ACS_COUNTY_INDICATORS, ACS_KEY_VINTAGE } from "@/data/acs-key-indicators.generated";
 import { useState, useMemo } from "react";
 import { motion } from "framer-motion";
 import Layout from "@/components/layout/Layout";
@@ -45,7 +46,8 @@ interface Region {
 }
 
 // Source: CDC SVI 2022, County Health Rankings 2025, HRSA HPSA, Access Michigan facility database
-const REGIONS: Region[] = [
+// Population is summed from Census ACS county figures for the listed counties.
+const REGION_ROWS: Omit<Region, "pop">[] = [
   {
     id: "southeast",
     name: "Southeast Michigan",
@@ -59,7 +61,6 @@ const REGIONS: Region[] = [
       "Lenawee",
       "St. Clair",
     ],
-    pop: 4857000,
     facilities: 892,
     fqhcs: 52,
     avgSvi: 0.54,
@@ -84,7 +85,6 @@ const REGIONS: Region[] = [
       "Barry",
       "Ionia",
     ],
-    pop: 1580000,
     facilities: 412,
     fqhcs: 22,
     avgSvi: 0.38,
@@ -107,7 +107,6 @@ const REGIONS: Region[] = [
       "Midland",
       "Clare",
     ],
-    pop: 620000,
     facilities: 178,
     fqhcs: 14,
     avgSvi: 0.45,
@@ -127,7 +126,6 @@ const REGIONS: Region[] = [
       "Wexford",
       "Manistee",
     ],
-    pop: 285000,
     facilities: 68,
     fqhcs: 8,
     avgSvi: 0.42,
@@ -147,7 +145,6 @@ const REGIONS: Region[] = [
       "Iron",
       "Gogebic",
     ],
-    pop: 295000,
     facilities: 52,
     fqhcs: 10,
     avgSvi: 0.58,
@@ -162,7 +159,6 @@ const REGIONS: Region[] = [
     id: "thumb",
     name: "Thumb Region",
     counties: ["Huron", "Tuscola", "Sanilac", "Lapeer"],
-    pop: 152000,
     facilities: 28,
     fqhcs: 4,
     avgSvi: 0.52,
@@ -173,7 +169,6 @@ const REGIONS: Region[] = [
     id: "flint",
     name: "Flint/Saginaw Valley",
     counties: ["Genesee", "Saginaw", "Bay", "Shiawassee", "Arenac"],
-    pop: 680000,
     facilities: 185,
     fqhcs: 18,
     avgSvi: 0.72,
@@ -185,6 +180,11 @@ const REGIONS: Region[] = [
     ],
   },
 ];
+
+const REGIONS: Region[] = REGION_ROWS.map((r) => ({
+  ...r,
+  pop: r.counties.reduce((sum, c) => sum + ACS_COUNTY_INDICATORS[c].population!, 0),
+}));
 
 function severity(svi: number) {
   if (svi >= 0.7)
@@ -527,7 +527,7 @@ export default function MarketIntelligencePage() {
           <p className="text-xs text-muted-foreground">
             <strong>Sources:</strong> CDC SVI 2022, County Health Rankings 2025,
             HRSA HPSA, Access Michigan facility database. Population estimates
-            from U.S. Census Bureau ACS. SVI scores averaged across counties in
+            from U.S. Census Bureau ACS 5-year {ACS_KEY_VINTAGE}. SVI scores averaged across counties in
             each region. See{" "}
             <a href="/methodology" className="text-primary hover:underline">
               Methodology

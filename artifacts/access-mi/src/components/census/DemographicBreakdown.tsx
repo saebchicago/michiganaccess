@@ -7,10 +7,11 @@ import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pi
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useCensusACS, getCensusValue, formatDollars, formatCount, formatPercent } from "@/hooks/useCensusACS";
+import { useCensusACS, getCensusValue, formatDollars, formatCount, formatPercent, isCensusAvailable } from "@/hooks/useCensusACS";
 import { getCountyFips } from "@/data/census-geographies";
 import type { Place } from "@/models/Place";
 import { ACS5_LABEL, ACS5_PERIOD } from "@/config/acsVintage";
+import { bachelorsOrHigher } from "@/lib/acsAttainment";
 
 const CHART_COLORS = [
   "hsl(var(--primary))",
@@ -73,7 +74,7 @@ export default function DemographicBreakdown({ place }: { place: Place }) {
   const stateMedianIncome = getCensusValue(stateData, "B19013", "B19013_001E");
   const totalPop = getCensusValue(data, "B01001", "B01001_001E");
 
-  if (error) {
+  if (error || (data && !isCensusAvailable(data))) {
     return (
       <Card className="border-destructive/20">
         <CardContent className="py-6 text-center text-sm text-muted-foreground">
@@ -129,7 +130,7 @@ export default function DemographicBreakdown({ place }: { place: Place }) {
         <Card>
           <CardContent className="py-4 text-center">
             <p className="text-2xl font-bold text-foreground">
-              {formatPercent(getCensusValue(data, "B15003", "B15003_022E"), getCensusValue(data, "B15003", "B15003_001E"))}
+              {formatPercent(bachelorsOrHigher(data), getCensusValue(data, "B15003", "B15003_001E"))}
             </p>
             <p className="text-xs text-muted-foreground">Bachelor's Degree+</p>
           </CardContent>

@@ -1,3 +1,4 @@
+import { ACS_KEY_VINTAGE } from "@/data/acs-key-indicators.generated";
 import { useEffect } from "react";
 import { BRFSS_CHECK_TEXT, BRFSS_CHECK_YEAR, IRS_RATIO_METHOD } from "@/config/modeledMethods";
 import { PLACES_COUNTY_VINTAGE } from "@/config/placesRelease";
@@ -755,7 +756,7 @@ export default function MethodologyPage() {
                 transparent formula. The Civic Insight Score, for example,
                 combines four U.S. Census Bureau ACS measures - median household
                 income (B19013), poverty rate (B17001), share of adults 25+ with
-                a bachelor's degree (B15003), and unemployment rate (B23025) -
+                a bachelor's degree or higher (B15003), and unemployment rate (B23025) -
                 into a single 0–100 index. Each input is mapped to a 0–100
                 sub-score and averaged. When the Census API is unavailable for a
                 selected county, the score renders as "data unavailable" rather
@@ -1333,6 +1334,65 @@ export default function MethodologyPage() {
                 <a className="underline" href={IRS_SOI_URL}>
                   IRS SOI ZIP Code Data, {IRS_SOI_VINTAGE}
                 </a>
+              </p>
+            </CardContent>
+          </Card>
+          <Card className="mt-4">
+            <CardContent
+              id="city-ranker-score"
+              className="scroll-mt-32 p-6 space-y-3 text-sm text-muted-foreground leading-relaxed"
+            >
+              <h3 className="text-base font-semibold text-foreground">
+                City Ranker score
+              </h3>
+              <p>
+                <strong className="text-foreground">Why modeled.</strong>{" "}
+                No agency publishes a city score. AccessMI computes one, so it is an estimate of fit and not a measurement.
+              </p>
+              <p>
+                <strong className="text-foreground">Inputs.</strong>{" "}
+                City property tax millage (the site's Michigan tax table) and two figures for the city's county from County Health Rankings 2025: the uninsured rate and the food insecurity rate. The millage figures have not been re-verified.
+              </p>
+              <p>
+                <strong className="text-foreground">Formula.</strong>{" "}
+                Affordability = 100 - (millage / 70 x 100), not below 0. Health = 100 - (4 x uninsured rate + 1.5 x food insecurity rate), kept between 0 and 100. Score = the average of the two, weighted by your sliders (50 and 50 to start), rounded. The caps and multipliers are AccessMI's choice.
+              </p>
+              <p>
+                <strong className="text-foreground">Withheld.</strong>{" "}
+                Schools, safety and environment are left out: their county figures (graduation rate, violent crime rate, drinking water compliance) could not be reproduced from a source.
+              </p>
+            </CardContent>
+          </Card>
+          <Card className="mt-4">
+            <CardContent
+              id="sdoh-index"
+              className="scroll-mt-32 p-6 space-y-3 text-sm text-muted-foreground leading-relaxed"
+            >
+              <h3 className="text-base font-semibold text-foreground">
+                SDOH Vulnerability Index
+              </h3>
+              <p>
+                <strong className="text-foreground">Why modeled.</strong>{" "}
+                No agency publishes this index. AccessMI rescales county figures to 0-100 (higher is more vulnerable) and combines them.
+              </p>
+              <p>
+                <strong className="text-foreground">Inputs.</strong>{" "}
+                Census ACS 5-year {ACS_KEY_VINTAGE} (poverty, rent burden, median rent, median household income, households with a vehicle, mean commute) and County Health Rankings 2025 (uninsured rate, people per primary care physician, food insecurity).
+              </p>
+              <ul className="list-disc pl-5 space-y-1">
+                <li>Healthcare access: uninsured / 12 x 50 + people per physician / 8,000 x 50.</li>
+                <li>Economic stress: poverty rate / 30 x 100.</li>
+                <li>Housing instability: rent burden / 60 x 50 + (12 x median rent / median income) / 0.5 x 50.</li>
+                <li>Food security: food insecurity / 22 x 60 + (100 - vehicle access) / 20 x 40.</li>
+                <li>Transportation: commute minutes / 40 x 50 + (100 - vehicle access) / 20 x 50.</li>
+              </ul>
+              <p>
+                <strong className="text-foreground">Weights.</strong>{" "}
+                Each dimension is capped at 100 and starts at 20 percent. Sliders (0 to 50) are rescaled to shares of 100 and rounded. The caps and weights are AccessMI's choice.
+              </p>
+              <p>
+                <strong className="text-foreground">Withheld.</strong>{" "}
+                Social isolation (high school graduation plus a rural adjustment) and the unemployment part of economic stress are left out: those county figures could not be reproduced from a source. A county missing an input is not ranked, and is named with the reason.
               </p>
             </CardContent>
           </Card>

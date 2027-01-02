@@ -1,5 +1,4 @@
 import { ReactNode, lazy, Suspense } from "react";
-import { motion } from "framer-motion";
 import Header from "./Header";
 import Footer from "./Footer";
 import CrisisBar from "@/components/shared/CrisisBar";
@@ -54,17 +53,15 @@ const Layout = ({ children }: LayoutProps) => (
     <ContextBar />
     <RouteAnnouncer />
     <ErrorBoundary>
-      <motion.main
+      {/* No entrance fade: text must be at full contrast as soon as it paints. */}
+      <main
         id="main-content"
         tabIndex={-1}
         className="flex-1 pb-[calc(8rem+env(safe-area-inset-bottom,0px))] sm:pb-[calc(3.5rem+env(safe-area-inset-bottom,0px))] lg:pb-0 focus:outline-none"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.3, delay: 0.1 }}
         role="main"
       >
         {children}
-      </motion.main>
+      </main>
     </ErrorBoundary>
     <PublicTrustBar />
     <Footer />

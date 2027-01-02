@@ -63,7 +63,7 @@ function AlertCard({ alert }: { alert: WeatherAlert }) {
 }
 
 export default function WeatherAlerts() {
-  const { data: alerts, isLoading } = useWeatherAlerts();
+  const { data: alerts, isLoading, isError } = useWeatherAlerts();
 
   if (isLoading) {
     return (
@@ -75,6 +75,24 @@ export default function WeatherAlerts() {
   }
 
   const hasAlerts = alerts && alerts.length > 0;
+
+  // No answer, or a failed refresh of an empty list, is not an all-clear.
+  if (!alerts || (isError && !hasAlerts)) {
+    return (
+      <Card className="border-michigan-gold/40 bg-michigan-gold/5">
+        <CardContent className="py-4" role="status">
+          <p className="text-sm font-semibold text-foreground">Alerts not available right now</p>
+          <p className="text-xs text-muted-foreground mt-1">
+            The National Weather Service did not answer. Check{" "}
+            <a href="https://www.weather.gov/dtx/" target="_blank" rel="noopener noreferrer" className="text-primary underline">
+              weather.gov
+            </a>{" "}
+            for current warnings.
+          </p>
+        </CardContent>
+      </Card>
+    );
+  }
   const severeCount = alerts?.filter((a) => a.severity === "Extreme" || a.severity === "Severe").length || 0;
 
   return (

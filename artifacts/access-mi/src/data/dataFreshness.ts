@@ -248,21 +248,22 @@ export const DATA_FRESHNESS_SOURCES: DataSource[] = [
     lastVerified: "2026-07-29",
   }),
   entry({
-    // Matches acs-broadband-county.generated.json and trendSeries.json:
-    // the shipped window is 2019-2023 (2023 5-Year ACS). The 2020-2024
-    // release is out, so this is one cycle behind, not two.
+    // Matches acs-broadband-county.generated.json: the 2020-2024 window
+    // (2024 5-Year ACS), released 2026-01-29 per
+    // https://www.census.gov/programs-surveys/acs/news/data-releases/2024/release.html
+    // The trend series (trendSeries.json) is still 2019-2023.
+    // Next date: 2021-2025 5-year release, announced 2026-12-23 at
+    // https://www.census.gov/newsroom/press-releases/2026/acs-5-year-release-date.html
     id: "census-acs",
     name: "Census ACS 5-Year Estimates",
     category: "Demographics",
     url: "https://api.census.gov",
     generatedFrom: "acs-broadband-county.generated.json",
     updateFrequency: "Annual",
-    currentVersion: "2023 5-Year ACS (2019-2023)",
-    nextExpectedUpdate: "2026-12-01",
+    currentVersion: "2024 5-Year ACS (2020-2024)",
+    nextExpectedUpdate: "2027-01-21",
     isLive: true,
-    vintageStatus: "behind",
-    vintageNote:
-      "We ship the 2023 5-Year ACS (2019-2023); the 2020-2024 release is published. One cycle behind.",
+    vintageStatus: "current",
     lastVerified: "2026-07-29",
   }),
   entry({

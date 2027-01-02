@@ -3,6 +3,7 @@
  * Normalizes all geographic routes into a consistent Place type with fallback chains.
  */
 
+import { parseProviderRatio } from "@/lib/parseRatio";
 import { COUNTY_PROFILES, getCountyProfile, type CountyProfile } from "@/data/michigan-county-profiles";
 import { MICHIGAN_CITIES, zipToCounty } from "@/data/michigan-county-seats";
 import { getRegionForCounty, type MichiganRegion } from "@/data/michigan-regions";
@@ -42,37 +43,32 @@ export interface PlaceIndicator {
   sourceUrl: string;
   updated: string;
   grain: string;
+  /** No confirmed figure: show "Not available" and compare nothing. */
+  withheld?: boolean;
 }
 
-// ── State Averages (curated from CHR 2025, ACS, USDA, BLS, FBI UCR) ──
+import { getCountyCrossDomain, MI_STATE_AVERAGES } from "@/data/cross-domain-indicators";
+import { ACS_KEY_END_YEAR } from "@/data/acs-key-indicators.generated";
+
+// ── State Averages (CHR 2025, Feeding America; ACS values read from data) ──
 // CHR 2025: https://www.countyhealthrankings.org/health-data/michigan
 // Feeding America 2024: https://map.feedingamerica.org/county/2022/overall/michigan
 export const STATE_AVERAGES: Record<string, { value: number; label: string; unit: string }> = {
   uninsured: { value: 5, label: "Uninsured Rate", unit: "%" },
   pcRatio: { value: 1240, label: "Primary Care Ratio", unit: ":1" },
   foodInsecurity: { value: 13.3, label: "Food Insecurity", unit: "%" },
-  energyBurden: { value: 3.5, label: "Energy Burden", unit: "%" },
-  violentCrime: { value: 450, label: "Violent Crime Rate", unit: "per 100k" },
-  graduationRate: { value: 82, label: "HS Graduation Rate", unit: "%" },
   broadband: { value: 87, label: "Broadband Access", unit: "%" },
-  drinkingWater: { value: 92, label: "Clean Drinking Water", unit: "% compliant" },
-  medianIncome: { value: 63498, label: "Median Household Income", unit: "$" },
-  povertyRate: { value: 13.8, label: "Poverty Rate", unit: "%" },
-  rentBurden: { value: 47.2, label: "Rent Burden", unit: "%" },
-  vehicleAccess: { value: 92.1, label: "Vehicle Access", unit: "%" },
-  commuteTime: { value: 24.8, label: "Avg Commute", unit: "min" },
-  unemploymentRate: { value: 4.2, label: "Unemployment Rate", unit: "%" },
+  medianIncome: { value: MI_STATE_AVERAGES.medianIncome!, label: "Median Household Income", unit: "$" },
+  povertyRate: { value: MI_STATE_AVERAGES.povertyRate!, label: "Poverty Rate", unit: "%" },
+  rentBurden: { value: MI_STATE_AVERAGES.rentBurden!, label: "Rent Burden", unit: "%" },
+  vehicleAccess: { value: MI_STATE_AVERAGES.vehicleAccess!, label: "Vehicle Access", unit: "%" },
+  commuteTime: { value: MI_STATE_AVERAGES.commuteTime!, label: "Avg Commute", unit: "min" },
 };
 
 // ── Parsers ──
 function parseRate(val: string): number {
   const m = val.match(/([\d.]+)/);
   return m ? parseFloat(m[1]) : 0;
-}
-
-function parseRatio(val: string): number {
-  const m = val.match(/([\d,]+)/);
-  return m ? parseFloat(m[1].replace(",", "")) : 0;
 }
 
 // ── Resolver ──
@@ -274,8 +270,6 @@ export function buildPlaceIndicators(place: Place): PlaceIndicator[] {
 }
 
 // ── Full Cross-Domain Indicator Builder ──
-import { getCountyCrossDomain, MI_STATE_AVERAGES } from "@/data/cross-domain-indicators";
-
 export function buildFullIndicators(place: Place): PlaceIndicator[] {
   const p = place.countyProfile;
   const hh = p.healthHighlights;
@@ -294,7 +288,7 @@ export function buildFullIndicators(place: Place): PlaceIndicator[] {
     source: "County Health Rankings", sourceUrl: "https://www.countyhealthrankings.org/", updated: "2025", grain,
   });
 
-  const pcRatio = parseRatio(hh[1]?.value || "1,240:1");
+  const pcRatio = parseProviderRatio(hh[1]?.value || "1,240:1") ?? 0;
   indicators.push({
     id: "pc-ratio", domain: "health", label: "Primary Care Ratio",
     value: hh[1]?.value || "1,240:1", numericValue: pcRatio, unit: ":1",
@@ -320,7 +314,7 @@ export function buildFullIndicators(place: Place): PlaceIndicator[] {
       value: `${cd.povertyRate}%`, numericValue: cd.povertyRate, unit: "%",
       stateAvg: MI_STATE_AVERAGES.povertyRate!, direction: "lower-is-better",
       implication: cd.povertyRate > 18 ? "Higher poverty rate; residents may face economic barriers to housing and services." : cd.povertyRate < 10 ? "Lower poverty rate than state average." : "Near state average for poverty.",
-      source: "ACS 5-Year Estimates", sourceUrl: "https://data.census.gov/", updated: "2022", grain: "County",
+      source: "ACS 5-Year Estimates", sourceUrl: "https://data.census.gov/", updated: String(ACS_KEY_END_YEAR), grain: "County",
     });
   }
   if (cd.rentBurden !== null) {
@@ -328,8 +322,8 @@ export function buildFullIndicators(place: Place): PlaceIndicator[] {
       id: "rent-burden", domain: "housing", label: "Rent Burden",
       value: `${cd.rentBurden}%`, numericValue: cd.rentBurden, unit: "%",
       stateAvg: MI_STATE_AVERAGES.rentBurden!, direction: "lower-is-better",
-      implication: cd.rentBurden > 50 ? "Over half of renters pay more than 30% of income on housing." : "Rent burden is near or below state average.",
-      source: "ACS 5-Year Estimates", sourceUrl: "https://data.census.gov/", updated: "2022", grain: "County",
+      implication: cd.rentBurden > 50 ? "Over half of renters pay more than 30% of income on housing." : cd.rentBurden > MI_STATE_AVERAGES.rentBurden! ? "Rent burden is above the state figure." : "Rent burden is at or below the state figure.",
+      source: "ACS 5-Year Estimates", sourceUrl: "https://data.census.gov/", updated: String(ACS_KEY_END_YEAR), grain: "County",
     });
   }
 
@@ -339,8 +333,8 @@ export function buildFullIndicators(place: Place): PlaceIndicator[] {
       id: "median-income", domain: "workforce", label: "Median Household Income",
       value: `$${cd.medianIncome.toLocaleString()}`, numericValue: cd.medianIncome, unit: "$",
       stateAvg: MI_STATE_AVERAGES.medianIncome!, direction: "higher-is-better",
-      implication: cd.medianIncome < 45000 ? "Below state average; residents may qualify for income-based assistance." : cd.medianIncome > 70000 ? "Above state average for household income." : "Near state median household income.",
-      source: "ACS 5-Year Estimates", sourceUrl: "https://data.census.gov/", updated: "2022", grain: "County",
+      implication: cd.medianIncome < MI_STATE_AVERAGES.medianIncome! * 0.9 ? "Below the state median; residents may qualify for income-based assistance." : cd.medianIncome > MI_STATE_AVERAGES.medianIncome! * 1.1 ? "Above the state median household income." : "Near the state median household income.",
+      source: "ACS 5-Year Estimates", sourceUrl: "https://data.census.gov/", updated: String(ACS_KEY_END_YEAR), grain: "County",
     });
   }
   if (cd.unemploymentRate !== null) {
@@ -354,14 +348,11 @@ export function buildFullIndicators(place: Place): PlaceIndicator[] {
   }
 
   // ── Energy Domain ──
-  const energyBurden = p.countyType === "rural" ? 4.2 : p.countyType === "suburban" ? 3.3 : 3.8;
   indicators.push({
     id: "energy-burden", domain: "energy", label: "Energy Burden",
-    value: `~${energyBurden}%`, numericValue: energyBurden, unit: "% of income",
-    stateAvg: 3.5, direction: "lower-is-better",
-    implication: energyBurden > 4 ? "Higher energy costs relative to income; LIHEAP may help." : energyBurden > 3.5 ? "Energy costs are slightly above the state average of 3.5%." : "Energy costs are at or below the state average.",
-    source: "DOE LEAD Tool (Estimated)", sourceUrl: "https://www.energy.gov/scep/slsc/lead-tool", updated: "2024",
-    grain: `Estimated from ${p.countyType} classification`,
+    value: "Not available", numericValue: 0, unit: "", stateAvg: 0, direction: "lower-is-better",
+    implication: "No confirmed source for a local energy burden figure. LIHEAP may help with energy costs.",
+    source: "Not available", sourceUrl: "", updated: "", grain: "Not available", withheld: true,
   });
 
   // ── Transportation Domain ──
@@ -371,7 +362,7 @@ export function buildFullIndicators(place: Place): PlaceIndicator[] {
       value: `${cd.vehicleAccess}%`, numericValue: cd.vehicleAccess, unit: "%",
       stateAvg: MI_STATE_AVERAGES.vehicleAccess!, direction: "higher-is-better",
       implication: cd.vehicleAccess < 90 ? "Lower vehicle access; transportation may be a barrier to services." : "Most households have vehicle access.",
-      source: "ACS 5-Year Estimates", sourceUrl: "https://data.census.gov/", updated: "2022", grain: "County",
+      source: "ACS 5-Year Estimates", sourceUrl: "https://data.census.gov/", updated: String(ACS_KEY_END_YEAR), grain: "County",
     });
   }
 
@@ -411,6 +402,17 @@ export function buildFullIndicators(place: Place): PlaceIndicator[] {
   return indicators;
 }
 
+/** A difference from the state figure, written in the unit's own terms. */
+export function formatDelta(diff: number, unit: string): string {
+  const sign = diff > 0 ? "+" : "-";
+  const size = Math.abs(diff);
+  if (unit === "$") return `${sign}$${Math.round(size).toLocaleString("en-US")}`;
+  if (unit === ":1") {
+    return `${Math.round(size).toLocaleString("en-US")} ${diff > 0 ? "more" : "fewer"} residents per provider`;
+  }
+  return `${sign}${size.toFixed(1)}${unit === "min" ? " min" : unit}`;
+}
+
 // ── "What Stands Out" Generator ──
 export function buildStandouts(indicators: PlaceIndicator[]): { label: string; delta: string; direction: "better" | "worse" | "neutral" }[] {
   const standouts: { label: string; delta: string; direction: "better" | "worse" | "neutral"; absDelta: number }[] = [];
@@ -427,9 +429,7 @@ export function buildStandouts(indicators: PlaceIndicator[]): { label: string; d
 
     standouts.push({
       label: ind.label,
-      delta: ind.direction === "lower-is-better"
-        ? `${diff > 0 ? "+" : ""}${diff.toFixed(1)}${ind.unit} vs state avg`
-        : `${diff > 0 ? "+" : ""}${diff.toFixed(1)}${ind.unit} vs state avg`,
+      delta: `${formatDelta(diff, ind.unit)} vs state avg`,
       direction: isBetter ? "better" : "worse",
       absDelta: pct,
     });

@@ -6,6 +6,7 @@
 
 import { zipToCounty } from "@/data/michigan-county-seats";
 import { getCountyCrossDomain, MI_STATE_AVERAGES } from "@/data/cross-domain-indicators";
+import { ACS_KEY_END_YEAR } from "@/data/acs-key-indicators.generated";
 import { getCountyProfile } from "@/data/michigan-county-profiles";
 
 // ── Core types ──────────────────────────────────────────────────────────────
@@ -76,7 +77,7 @@ const DEFINITIONS: MetricDefinition[] = [
     label: "Poverty rate",
     subtext: "Share of residents below the federal poverty level.",
     tooltip: "ACS 5-year estimate via county cross-domain indicators. Federal poverty thresholds vary by household size.",
-    unit: "%", asOfYear: 2022, sourceShort: "Census ACS",
+    unit: "%", asOfYear: ACS_KEY_END_YEAR, sourceShort: "Census ACS",
   },
   {
     id: "food_insecurity", groupId: "health_coverage",
@@ -92,21 +93,21 @@ const DEFINITIONS: MetricDefinition[] = [
     label: "Median household income",
     subtext: "Middle-point household earnings.",
     tooltip: "ACS 5-year estimate. Inflation-adjusted to survey year dollars.",
-    unit: "$", asOfYear: 2022, sourceShort: "Census ACS",
+    unit: "$", asOfYear: ACS_KEY_END_YEAR, sourceShort: "Census ACS",
   },
   {
     id: "median_rent", groupId: "income_housing",
     label: "Median gross rent",
     subtext: "Typical monthly rent including utilities.",
     tooltip: "ACS 5-year estimate. Includes contract rent plus utility costs.",
-    unit: "$", asOfYear: 2022, sourceShort: "Census ACS",
+    unit: "$", asOfYear: ACS_KEY_END_YEAR, sourceShort: "Census ACS",
   },
   {
     id: "rent_burden", groupId: "income_housing",
     label: "Rent-burdened households",
     subtext: "Share of renters paying ≥30% of income on housing.",
     tooltip: "ACS estimate. A standard HUD threshold for affordability stress.",
-    unit: "%", asOfYear: 2022, sourceShort: "Census ACS, HUD",
+    unit: "%", asOfYear: ACS_KEY_END_YEAR, sourceShort: "Census ACS, HUD",
   },
 
   // ── Utilities & Energy ──
@@ -114,8 +115,8 @@ const DEFINITIONS: MetricDefinition[] = [
     id: "unemployment", groupId: "utilities_energy",
     label: "Unemployment rate",
     subtext: "Share of labor force that is unemployed.",
-    tooltip: "BLS Local Area Unemployment Statistics 2024, mapped to ZIP via county.",
-    unit: "%", asOfYear: 2024, sourceShort: "BLS LAUS",
+    tooltip: "Not available: no figure that can be reproduced from the source is published.",
+    unit: "%", sourceShort: "BLS LAUS",
   },
 
   // ── Water & Environment ──
@@ -123,15 +124,15 @@ const DEFINITIONS: MetricDefinition[] = [
     id: "water_compliance", groupId: "water_environment",
     label: "Drinking water compliance",
     subtext: "Share of water system tests meeting standards.",
-    tooltip: "From EPA SDWIS database via county cross-domain indicators. Higher is better.",
-    unit: "%", asOfYear: 2024, sourceShort: "EPA SDWIS",
+    tooltip: "Not available: no figure that can be reproduced from the source is published.",
+    unit: "%", sourceShort: "EPA SDWIS",
   },
   {
     id: "violent_crime", groupId: "water_environment",
     label: "Violent crime rate",
     subtext: "Violent crimes per 100,000 residents.",
-    tooltip: "FBI UCR data via county cross-domain indicators. Some rural counties may have incomplete reporting.",
-    unit: "per 100k", asOfYear: 2022, sourceShort: "FBI UCR",
+    tooltip: "Not available: no figure that can be reproduced from the source is published.",
+    unit: "per 100k", sourceShort: "FBI UCR",
   },
 
   // ── Transportation & Safety ──
@@ -140,14 +141,14 @@ const DEFINITIONS: MetricDefinition[] = [
     label: "Households with vehicle access",
     subtext: "Share of households with at least one vehicle.",
     tooltip: "ACS 5-year estimate. Lower rates may indicate transit dependency.",
-    unit: "%", asOfYear: 2022, sourceShort: "Census ACS",
+    unit: "%", asOfYear: ACS_KEY_END_YEAR, sourceShort: "Census ACS",
   },
   {
     id: "commute_time", groupId: "transport_safety",
     label: "Average commute time",
     subtext: "Mean travel time to work in minutes.",
     tooltip: "ACS 5-year estimate. Includes all modes of transportation.",
-    unit: "min", asOfYear: 2022, sourceShort: "Census ACS",
+    unit: "min", asOfYear: ACS_KEY_END_YEAR, sourceShort: "Census ACS",
   },
 
   // ── Value & Performance ──
@@ -155,8 +156,8 @@ const DEFINITIONS: MetricDefinition[] = [
     id: "hs_grad_rate", groupId: "value_performance",
     label: "High school graduation rate",
     subtext: "Share of adults 25+ with at least a high school diploma.",
-    tooltip: "ACS / MI DOE data via county cross-domain indicators.",
-    unit: "%", asOfYear: 2023, sourceShort: "MI DOE, Census",
+    tooltip: "Not available: no figure that can be reproduced from the source is published.",
+    unit: "%", sourceShort: "MI DOE, Census",
   },
 ];
 

@@ -37,6 +37,7 @@ import {
   MI_STATE_AVERAGES,
   formatCrossDomainValue,
 } from "@/data/cross-domain-indicators";
+import { ACS_KEY_VINTAGE } from "@/data/acs-key-indicators.generated";
 import SnapshotCard, { type SnapshotMetric } from "@/components/shared/SnapshotCard";
 import { ProvenanceTag } from "@/components/shared/ProvenanceTag";
 
@@ -184,8 +185,8 @@ function CountyComparison({ domain, metrics }: { domain: IntelligenceDomain; met
 /**
  * Real, sourced indicators for every one of Michigan's 83 counties,
  * resolved from COUNTY_CROSS_DOMAIN. This section is what guarantees a
- * non-priority county never sees an empty dashboard: these are direct
- * federal/state tabulations (VERIFIED), shown as context for the domain.
+ * non-priority county never sees an empty dashboard: the published values are
+ * Census tabulations (VERIFIED), shown as context for the domain.
  */
 function CountyContextSection({ domain, countyName }: { domain: IntelligenceDomain; countyName: string }) {
   const contextData = COUNTY_CROSS_DOMAIN[countyName];
@@ -198,7 +199,7 @@ function CountyContextSection({ domain, countyName }: { domain: IntelligenceDoma
     return {
       id: key,
       label: meta.label,
-      value: formatted ?? "Not published",
+      value: formatted ?? "Not available",
       unit: formatted ? meta.unit : undefined,
       source: meta.source,
       vintage: meta.vintage,
@@ -219,11 +220,11 @@ function CountyContextSection({ domain, countyName }: { domain: IntelligenceDoma
       <div className="flex flex-wrap items-center gap-2">
         <ProvenanceTag
           label="VERIFIED"
-          source="Census ACS / BLS / NCES / FBI / EPA"
-          vintage="2022-2024"
+          source="U.S. Census Bureau ACS 5-year"
+          vintage={ACS_KEY_VINTAGE}
         />
         <p className="text-sm text-muted-foreground">
-          Direct federal and state tabulations, available for all 83 Michigan counties.
+          Census tabulations for all 83 Michigan counties. Measures marked not available are withheld.
         </p>
       </div>
       <SnapshotCard
