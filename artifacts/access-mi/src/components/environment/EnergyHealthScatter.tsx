@@ -1,3 +1,4 @@
+import { ACS_COUNTY_INDICATORS } from "@/data/acs-key-indicators.generated";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { AlertTriangle, ArrowRight, ExternalLink, Zap } from "lucide-react";
@@ -11,26 +12,26 @@ import {
 // County-level data: energy burden (%) × diabetes prevalence (%)
 // Source: DOE LEAD Tool (energy burden), CDC PLACES (diabetes), Census (population)
 const COUNTY_DATA = [
-  { county: "Wayne", energyBurden: 8.1, diabetes: 14.2, pop: 1793561, svi: 0.78 },
-  { county: "Oakland", energyBurden: 4.2, diabetes: 9.8, pop: 1274395, svi: 0.32 },
-  { county: "Macomb", energyBurden: 5.1, diabetes: 11.5, pop: 881217, svi: 0.45 },
-  { county: "Kent", energyBurden: 5.4, diabetes: 10.6, pop: 664564, svi: 0.41 },
-  { county: "Genesee", energyBurden: 7.8, diabetes: 13.8, pop: 406211, svi: 0.72 },
-  { county: "Washtenaw", energyBurden: 3.8, diabetes: 8.4, pop: 372258, svi: 0.25 },
-  { county: "Ingham", energyBurden: 5.9, diabetes: 11.2, pop: 284900, svi: 0.48 },
-  { county: "Kalamazoo", energyBurden: 5.6, diabetes: 10.9, pop: 265066, svi: 0.44 },
-  { county: "Saginaw", energyBurden: 7.5, diabetes: 13.4, pop: 190124, svi: 0.69 },
-  { county: "Muskegon", energyBurden: 6.8, diabetes: 12.7, pop: 175242, svi: 0.62 },
-  { county: "Ottawa", energyBurden: 3.9, diabetes: 8.2, pop: 299207, svi: 0.22 },
-  { county: "Berrien", energyBurden: 6.9, diabetes: 12.5, pop: 153401, svi: 0.58 },
-  { county: "Calhoun", energyBurden: 7.2, diabetes: 13.1, pop: 133017, svi: 0.65 },
-  { county: "Jackson", energyBurden: 6.5, diabetes: 12.0, pop: 158510, svi: 0.55 },
-  { county: "Livingston", energyBurden: 3.6, diabetes: 8.0, pop: 193866, svi: 0.18 },
-  { county: "Monroe", energyBurden: 5.3, diabetes: 11.0, pop: 152100, svi: 0.42 },
-  { county: "Bay", energyBurden: 6.7, diabetes: 12.4, pop: 103126, svi: 0.57 },
-  { county: "Midland", energyBurden: 4.5, diabetes: 9.5, pop: 83156, svi: 0.30 },
-  { county: "Isabella", energyBurden: 6.4, diabetes: 11.6, pop: 63812, svi: 0.52 },
-  { county: "Houghton", energyBurden: 8.5, diabetes: 10.2, pop: 35684, svi: 0.48 },
+  { county: "Wayne", energyBurden: 8.1, diabetes: 14.2, pop: ACS_COUNTY_INDICATORS["Wayne"].population!, svi: 0.78 },
+  { county: "Oakland", energyBurden: 4.2, diabetes: 9.8, pop: ACS_COUNTY_INDICATORS["Oakland"].population!, svi: 0.32 },
+  { county: "Macomb", energyBurden: 5.1, diabetes: 11.5, pop: ACS_COUNTY_INDICATORS["Macomb"].population!, svi: 0.45 },
+  { county: "Kent", energyBurden: 5.4, diabetes: 10.6, pop: ACS_COUNTY_INDICATORS["Kent"].population!, svi: 0.41 },
+  { county: "Genesee", energyBurden: 7.8, diabetes: 13.8, pop: ACS_COUNTY_INDICATORS["Genesee"].population!, svi: 0.72 },
+  { county: "Washtenaw", energyBurden: 3.8, diabetes: 8.4, pop: ACS_COUNTY_INDICATORS["Washtenaw"].population!, svi: 0.25 },
+  { county: "Ingham", energyBurden: 5.9, diabetes: 11.2, pop: ACS_COUNTY_INDICATORS["Ingham"].population!, svi: 0.48 },
+  { county: "Kalamazoo", energyBurden: 5.6, diabetes: 10.9, pop: ACS_COUNTY_INDICATORS["Kalamazoo"].population!, svi: 0.44 },
+  { county: "Saginaw", energyBurden: 7.5, diabetes: 13.4, pop: ACS_COUNTY_INDICATORS["Saginaw"].population!, svi: 0.69 },
+  { county: "Muskegon", energyBurden: 6.8, diabetes: 12.7, pop: ACS_COUNTY_INDICATORS["Muskegon"].population!, svi: 0.62 },
+  { county: "Ottawa", energyBurden: 3.9, diabetes: 8.2, pop: ACS_COUNTY_INDICATORS["Ottawa"].population!, svi: 0.22 },
+  { county: "Berrien", energyBurden: 6.9, diabetes: 12.5, pop: ACS_COUNTY_INDICATORS["Berrien"].population!, svi: 0.58 },
+  { county: "Calhoun", energyBurden: 7.2, diabetes: 13.1, pop: ACS_COUNTY_INDICATORS["Calhoun"].population!, svi: 0.65 },
+  { county: "Jackson", energyBurden: 6.5, diabetes: 12.0, pop: ACS_COUNTY_INDICATORS["Jackson"].population!, svi: 0.55 },
+  { county: "Livingston", energyBurden: 3.6, diabetes: 8.0, pop: ACS_COUNTY_INDICATORS["Livingston"].population!, svi: 0.18 },
+  { county: "Monroe", energyBurden: 5.3, diabetes: 11.0, pop: ACS_COUNTY_INDICATORS["Monroe"].population!, svi: 0.42 },
+  { county: "Bay", energyBurden: 6.7, diabetes: 12.4, pop: ACS_COUNTY_INDICATORS["Bay"].population!, svi: 0.57 },
+  { county: "Midland", energyBurden: 4.5, diabetes: 9.5, pop: ACS_COUNTY_INDICATORS["Midland"].population!, svi: 0.30 },
+  { county: "Isabella", energyBurden: 6.4, diabetes: 11.6, pop: ACS_COUNTY_INDICATORS["Isabella"].population!, svi: 0.52 },
+  { county: "Houghton", energyBurden: 8.5, diabetes: 10.2, pop: ACS_COUNTY_INDICATORS["Houghton"].population!, svi: 0.48 },
 ];
 
 function sviColor(svi: number): string {

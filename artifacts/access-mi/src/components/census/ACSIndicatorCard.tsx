@@ -81,7 +81,17 @@ export default function ACSIndicatorCard({
 
   const rawValue = getCensusValue(data, tableId, variableCode);
   const moe = getCensusMOE(data, tableId, variableCode);
-  const stateVal = stateAvgOverride ?? getCensusValue(stateData, tableId, variableCode);
+  // Compare like with like: a state percent for a county percent, a state median
+  // for a county median. A county count has no comparable state figure.
+  const stateRaw = getCensusValue(stateData, tableId, variableCode);
+  const stateDenom = denominatorCode ? getCensusValue(stateData, tableId, denominatorCode) : null;
+  const stateVal =
+    stateAvgOverride ??
+    (unit === "dollars"
+      ? stateRaw
+      : unit === "percent" && stateRaw !== null && stateDenom
+        ? (stateRaw / stateDenom) * 100
+        : null);
 
   let displayValue = "N/A";
   let numericVal: number | null = null;

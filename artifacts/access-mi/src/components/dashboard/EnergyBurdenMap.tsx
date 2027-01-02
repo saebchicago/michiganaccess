@@ -9,105 +9,107 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
+import { ACS_COUNTY_INDICATORS, ACS_KEY_VINTAGE } from "@/data/acs-key-indicators.generated";
 import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, ResponsiveContainer, Legend, Tooltip as RechartsTooltip } from "recharts";
 
-// Energy burden data per county (% of income spent on energy, avg monthly bill, outage risk)
-// Sources: ACEEE LEAD Tool, EIA SEDS, DTE Outage Center, Power Struggle Report
-const ENERGY_DATA: Record<string, { burden: number; avgBill: number; outageRisk: string; medianIncome: number; type: string }> = {
+// Average monthly bill and outage risk per county.
+// Sources as stated: ACEEE LEAD Tool, EIA SEDS, DTE Outage Center, Power Struggle Report.
+// Energy burden percentages are withheld: they tracked bill x 12 / a typed county
+// income that did not match the Census, and no county bill source could be confirmed.
+const ENERGY_DATA: Record<string, { avgBill: number; outageRisk: string; type: string }> = {
   // Southeast Michigan
-  "Wayne": { burden: 8.4, avgBill: 185, outageRisk: "high", medianIncome: 31578, type: "urban" },
-  "Oakland": { burden: 3.8, avgBill: 172, outageRisk: "medium", medianIncome: 62018, type: "urban" },
-  "Macomb": { burden: 4.5, avgBill: 168, outageRisk: "medium", medianIncome: 52016, type: "urban" },
-  "Washtenaw": { burden: 3.2, avgBill: 148, outageRisk: "low", medianIncome: 65030, type: "urban" },
-  "Livingston": { burden: 3.1, avgBill: 165, outageRisk: "low", medianIncome: 72580, type: "suburban" },
-  "Monroe": { burden: 4.8, avgBill: 160, outageRisk: "medium", medianIncome: 50120, type: "suburban" },
-  "Lenawee": { burden: 5.6, avgBill: 152, outageRisk: "medium", medianIncome: 43200, type: "rural" },
-  "Hillsdale": { burden: 6.4, avgBill: 148, outageRisk: "medium", medianIncome: 38750, type: "rural" },
-  "St. Clair": { burden: 5.5, avgBill: 157, outageRisk: "medium", medianIncome: 44350, type: "suburban" },
-  "Lapeer": { burden: 5.0, avgBill: 155, outageRisk: "medium", medianIncome: 48900, type: "suburban" },
-  "Sanilac": { burden: 6.5, avgBill: 150, outageRisk: "medium", medianIncome: 37800, type: "rural" },
-  "Huron": { burden: 6.3, avgBill: 148, outageRisk: "medium", medianIncome: 39100, type: "rural" },
-  "Tuscola": { burden: 6.2, avgBill: 150, outageRisk: "medium", medianIncome: 39500, type: "rural" },
+  "Wayne": { avgBill: 185, outageRisk: "high", type: "urban" },
+  "Oakland": { avgBill: 172, outageRisk: "medium", type: "urban" },
+  "Macomb": { avgBill: 168, outageRisk: "medium", type: "urban" },
+  "Washtenaw": { avgBill: 148, outageRisk: "low", type: "urban" },
+  "Livingston": { avgBill: 165, outageRisk: "low", type: "suburban" },
+  "Monroe": { avgBill: 160, outageRisk: "medium", type: "suburban" },
+  "Lenawee": { avgBill: 152, outageRisk: "medium", type: "rural" },
+  "Hillsdale": { avgBill: 148, outageRisk: "medium", type: "rural" },
+  "St. Clair": { avgBill: 157, outageRisk: "medium", type: "suburban" },
+  "Lapeer": { avgBill: 155, outageRisk: "medium", type: "suburban" },
+  "Sanilac": { avgBill: 150, outageRisk: "medium", type: "rural" },
+  "Huron": { avgBill: 148, outageRisk: "medium", type: "rural" },
+  "Tuscola": { avgBill: 150, outageRisk: "medium", type: "rural" },
   // West Michigan
-  "Kent": { burden: 4.2, avgBill: 155, outageRisk: "low", medianIncome: 55235, type: "urban" },
-  "Ottawa": { burden: 3.5, avgBill: 145, outageRisk: "low", medianIncome: 61042, type: "urban" },
-  "Muskegon": { burden: 6.8, avgBill: 162, outageRisk: "medium", medianIncome: 38520, type: "urban" },
-  "Allegan": { burden: 4.6, avgBill: 148, outageRisk: "low", medianIncome: 52400, type: "suburban" },
-  "Barry": { burden: 4.8, avgBill: 145, outageRisk: "low", medianIncome: 51200, type: "rural" },
-  "Ionia": { burden: 5.4, avgBill: 146, outageRisk: "medium", medianIncome: 44800, type: "rural" },
-  "Montcalm": { burden: 6.5, avgBill: 148, outageRisk: "medium", medianIncome: 37600, type: "rural" },
-  "Newaygo": { burden: 6.6, avgBill: 150, outageRisk: "medium", medianIncome: 37200, type: "rural" },
-  "Oceana": { burden: 7.0, avgBill: 148, outageRisk: "medium", medianIncome: 34800, type: "rural" },
-  "Mason": { burden: 6.2, avgBill: 152, outageRisk: "medium", medianIncome: 39800, type: "rural" },
-  "Lake": { burden: 9.2, avgBill: 165, outageRisk: "high", medianIncome: 26580, type: "rural" },
-  "Mecosta": { burden: 7.0, avgBill: 148, outageRisk: "medium", medianIncome: 33450, type: "rural" },
-  "Osceola": { burden: 7.2, avgBill: 148, outageRisk: "medium", medianIncome: 34500, type: "rural" },
+  "Kent": { avgBill: 155, outageRisk: "low", type: "urban" },
+  "Ottawa": { avgBill: 145, outageRisk: "low", type: "urban" },
+  "Muskegon": { avgBill: 162, outageRisk: "medium", type: "urban" },
+  "Allegan": { avgBill: 148, outageRisk: "low", type: "suburban" },
+  "Barry": { avgBill: 145, outageRisk: "low", type: "rural" },
+  "Ionia": { avgBill: 146, outageRisk: "medium", type: "rural" },
+  "Montcalm": { avgBill: 148, outageRisk: "medium", type: "rural" },
+  "Newaygo": { avgBill: 150, outageRisk: "medium", type: "rural" },
+  "Oceana": { avgBill: 148, outageRisk: "medium", type: "rural" },
+  "Mason": { avgBill: 152, outageRisk: "medium", type: "rural" },
+  "Lake": { avgBill: 165, outageRisk: "high", type: "rural" },
+  "Mecosta": { avgBill: 148, outageRisk: "medium", type: "rural" },
+  "Osceola": { avgBill: 148, outageRisk: "medium", type: "rural" },
   // Southwest Michigan
-  "Kalamazoo": { burden: 5.0, avgBill: 150, outageRisk: "medium", medianIncome: 47382, type: "urban" },
-  "Berrien": { burden: 6.5, avgBill: 158, outageRisk: "medium", medianIncome: 40215, type: "urban" },
-  "Calhoun": { burden: 6.3, avgBill: 160, outageRisk: "medium", medianIncome: 39780, type: "urban" },
-  "Van Buren": { burden: 6.2, avgBill: 152, outageRisk: "medium", medianIncome: 40100, type: "rural" },
-  "Cass": { burden: 5.8, avgBill: 150, outageRisk: "medium", medianIncome: 42800, type: "rural" },
-  "St. Joseph": { burden: 5.9, avgBill: 148, outageRisk: "medium", medianIncome: 42200, type: "rural" },
-  "Branch": { burden: 6.4, avgBill: 150, outageRisk: "medium", medianIncome: 38200, type: "rural" },
+  "Kalamazoo": { avgBill: 150, outageRisk: "medium", type: "urban" },
+  "Berrien": { avgBill: 158, outageRisk: "medium", type: "urban" },
+  "Calhoun": { avgBill: 160, outageRisk: "medium", type: "urban" },
+  "Van Buren": { avgBill: 152, outageRisk: "medium", type: "rural" },
+  "Cass": { avgBill: 150, outageRisk: "medium", type: "rural" },
+  "St. Joseph": { avgBill: 148, outageRisk: "medium", type: "rural" },
+  "Branch": { avgBill: 150, outageRisk: "medium", type: "rural" },
   // Mid-Michigan
-  "Ingham": { burden: 5.1, avgBill: 152, outageRisk: "medium", medianIncome: 46528, type: "urban" },
-  "Eaton": { burden: 4.2, avgBill: 148, outageRisk: "low", medianIncome: 55800, type: "suburban" },
-  "Clinton": { burden: 3.9, avgBill: 145, outageRisk: "low", medianIncome: 58200, type: "suburban" },
-  "Jackson": { burden: 5.8, avgBill: 155, outageRisk: "medium", medianIncome: 42580, type: "urban" },
-  "Shiawassee": { burden: 5.5, avgBill: 150, outageRisk: "medium", medianIncome: 43800, type: "rural" },
-  "Gratiot": { burden: 6.4, avgBill: 145, outageRisk: "medium", medianIncome: 37500, type: "rural" },
-  "Isabella": { burden: 6.1, avgBill: 142, outageRisk: "medium", medianIncome: 35620, type: "rural" },
+  "Ingham": { avgBill: 152, outageRisk: "medium", type: "urban" },
+  "Eaton": { avgBill: 148, outageRisk: "low", type: "suburban" },
+  "Clinton": { avgBill: 145, outageRisk: "low", type: "suburban" },
+  "Jackson": { avgBill: 155, outageRisk: "medium", type: "urban" },
+  "Shiawassee": { avgBill: 150, outageRisk: "medium", type: "rural" },
+  "Gratiot": { avgBill: 145, outageRisk: "medium", type: "rural" },
+  "Isabella": { avgBill: 142, outageRisk: "medium", type: "rural" },
   // Thumb / East Michigan
-  "Genesee": { burden: 7.8, avgBill: 178, outageRisk: "high", medianIncome: 34270, type: "urban" },
-  "Saginaw": { burden: 7.2, avgBill: 170, outageRisk: "high", medianIncome: 36250, type: "urban" },
-  "Bay": { burden: 5.9, avgBill: 155, outageRisk: "medium", medianIncome: 41850, type: "urban" },
-  "Midland": { burden: 4.0, avgBill: 148, outageRisk: "low", medianIncome: 56200, type: "urban" },
-  "Arenac": { burden: 7.2, avgBill: 152, outageRisk: "high", medianIncome: 33200, type: "rural" },
-  "Gladwin": { burden: 7.5, avgBill: 155, outageRisk: "high", medianIncome: 32500, type: "rural" },
-  "Clare": { burden: 8.5, avgBill: 152, outageRisk: "high", medianIncome: 28920, type: "rural" },
-  "Iosco": { burden: 7.8, avgBill: 158, outageRisk: "high", medianIncome: 31200, type: "rural" },
+  "Genesee": { avgBill: 178, outageRisk: "high", type: "urban" },
+  "Saginaw": { avgBill: 170, outageRisk: "high", type: "urban" },
+  "Bay": { avgBill: 155, outageRisk: "medium", type: "urban" },
+  "Midland": { avgBill: 148, outageRisk: "low", type: "urban" },
+  "Arenac": { avgBill: 152, outageRisk: "high", type: "rural" },
+  "Gladwin": { avgBill: 155, outageRisk: "high", type: "rural" },
+  "Clare": { avgBill: 152, outageRisk: "high", type: "rural" },
+  "Iosco": { avgBill: 158, outageRisk: "high", type: "rural" },
   // Northern Lower
-  "Grand Traverse": { burden: 4.5, avgBill: 152, outageRisk: "low", medianIncome: 52380, type: "rural" },
-  "Emmet": { burden: 5.2, avgBill: 160, outageRisk: "medium", medianIncome: 48250, type: "rural" },
-  "Charlevoix": { burden: 5.0, avgBill: 155, outageRisk: "medium", medianIncome: 49200, type: "rural" },
-  "Antrim": { burden: 5.8, avgBill: 152, outageRisk: "medium", medianIncome: 42800, type: "rural" },
-  "Leelanau": { burden: 4.2, avgBill: 148, outageRisk: "low", medianIncome: 55600, type: "rural" },
-  "Benzie": { burden: 5.5, avgBill: 150, outageRisk: "medium", medianIncome: 44500, type: "rural" },
-  "Manistee": { burden: 7.5, avgBill: 160, outageRisk: "high", medianIncome: 32100, type: "rural" },
-  "Wexford": { burden: 7.2, avgBill: 155, outageRisk: "high", medianIncome: 33850, type: "rural" },
-  "Missaukee": { burden: 6.8, avgBill: 145, outageRisk: "medium", medianIncome: 36200, type: "rural" },
-  "Kalkaska": { burden: 7.0, avgBill: 150, outageRisk: "high", medianIncome: 35200, type: "rural" },
-  "Otsego": { burden: 5.8, avgBill: 155, outageRisk: "medium", medianIncome: 42500, type: "rural" },
-  "Crawford": { burden: 7.8, avgBill: 150, outageRisk: "high", medianIncome: 32100, type: "rural" },
-  "Roscommon": { burden: 8.8, avgBill: 158, outageRisk: "high", medianIncome: 28250, type: "rural" },
-  "Ogemaw": { burden: 8.2, avgBill: 155, outageRisk: "high", medianIncome: 29850, type: "rural" },
-  "Oscoda": { burden: 9.0, avgBill: 158, outageRisk: "high", medianIncome: 27150, type: "rural" },
-  "Alcona": { burden: 8.6, avgBill: 162, outageRisk: "high", medianIncome: 28100, type: "rural" },
-  "Alpena": { burden: 6.5, avgBill: 155, outageRisk: "medium", medianIncome: 38500, type: "rural" },
-  "Montmorency": { burden: 8.5, avgBill: 155, outageRisk: "high", medianIncome: 28500, type: "rural" },
-  "Presque Isle": { burden: 8.0, avgBill: 160, outageRisk: "high", medianIncome: 30800, type: "rural" },
-  "Cheboygan": { burden: 6.8, avgBill: 158, outageRisk: "medium", medianIncome: 36500, type: "rural" },
+  "Grand Traverse": { avgBill: 152, outageRisk: "low", type: "rural" },
+  "Emmet": { avgBill: 160, outageRisk: "medium", type: "rural" },
+  "Charlevoix": { avgBill: 155, outageRisk: "medium", type: "rural" },
+  "Antrim": { avgBill: 152, outageRisk: "medium", type: "rural" },
+  "Leelanau": { avgBill: 148, outageRisk: "low", type: "rural" },
+  "Benzie": { avgBill: 150, outageRisk: "medium", type: "rural" },
+  "Manistee": { avgBill: 160, outageRisk: "high", type: "rural" },
+  "Wexford": { avgBill: 155, outageRisk: "high", type: "rural" },
+  "Missaukee": { avgBill: 145, outageRisk: "medium", type: "rural" },
+  "Kalkaska": { avgBill: 150, outageRisk: "high", type: "rural" },
+  "Otsego": { avgBill: 155, outageRisk: "medium", type: "rural" },
+  "Crawford": { avgBill: 150, outageRisk: "high", type: "rural" },
+  "Roscommon": { avgBill: 158, outageRisk: "high", type: "rural" },
+  "Ogemaw": { avgBill: 155, outageRisk: "high", type: "rural" },
+  "Oscoda": { avgBill: 158, outageRisk: "high", type: "rural" },
+  "Alcona": { avgBill: 162, outageRisk: "high", type: "rural" },
+  "Alpena": { avgBill: 155, outageRisk: "medium", type: "rural" },
+  "Montmorency": { avgBill: 155, outageRisk: "high", type: "rural" },
+  "Presque Isle": { avgBill: 160, outageRisk: "high", type: "rural" },
+  "Cheboygan": { avgBill: 158, outageRisk: "medium", type: "rural" },
   // Upper Peninsula
-  "Marquette": { burden: 5.8, avgBill: 165, outageRisk: "high", medianIncome: 42150, type: "rural" },
-  "Houghton": { burden: 6.8, avgBill: 172, outageRisk: "high", medianIncome: 34250, type: "rural" },
-  "Chippewa": { burden: 7.5, avgBill: 180, outageRisk: "high", medianIncome: 32150, type: "rural" },
-  "Delta": { burden: 6.2, avgBill: 168, outageRisk: "high", medianIncome: 38520, type: "rural" },
-  "Dickinson": { burden: 5.5, avgBill: 160, outageRisk: "medium", medianIncome: 44200, type: "rural" },
-  "Menominee": { burden: 6.5, avgBill: 162, outageRisk: "high", medianIncome: 37800, type: "rural" },
-  "Iron": { burden: 7.8, avgBill: 170, outageRisk: "high", medianIncome: 31200, type: "rural" },
-  "Gogebic": { burden: 8.0, avgBill: 172, outageRisk: "high", medianIncome: 30500, type: "rural" },
-  "Baraga": { burden: 8.2, avgBill: 168, outageRisk: "high", medianIncome: 30250, type: "rural" },
-  "Ontonagon": { burden: 9.8, avgBill: 180, outageRisk: "high", medianIncome: 24800, type: "rural" },
-  "Keweenaw": { burden: 9.1, avgBill: 175, outageRisk: "high", medianIncome: 26200, type: "rural" },
-  "Luce": { burden: 9.5, avgBill: 175, outageRisk: "high", medianIncome: 25800, type: "rural" },
-  "Schoolcraft": { burden: 8.8, avgBill: 170, outageRisk: "high", medianIncome: 27500, type: "rural" },
-  "Alger": { burden: 7.2, avgBill: 165, outageRisk: "high", medianIncome: 34500, type: "rural" },
-  "Mackinac": { burden: 7.5, avgBill: 168, outageRisk: "high", medianIncome: 33200, type: "rural" },
+  "Marquette": { avgBill: 165, outageRisk: "high", type: "rural" },
+  "Houghton": { avgBill: 172, outageRisk: "high", type: "rural" },
+  "Chippewa": { avgBill: 180, outageRisk: "high", type: "rural" },
+  "Delta": { avgBill: 168, outageRisk: "high", type: "rural" },
+  "Dickinson": { avgBill: 160, outageRisk: "medium", type: "rural" },
+  "Menominee": { avgBill: 162, outageRisk: "high", type: "rural" },
+  "Iron": { avgBill: 170, outageRisk: "high", type: "rural" },
+  "Gogebic": { avgBill: 172, outageRisk: "high", type: "rural" },
+  "Baraga": { avgBill: 168, outageRisk: "high", type: "rural" },
+  "Ontonagon": { avgBill: 180, outageRisk: "high", type: "rural" },
+  "Keweenaw": { avgBill: 175, outageRisk: "high", type: "rural" },
+  "Luce": { avgBill: 175, outageRisk: "high", type: "rural" },
+  "Schoolcraft": { avgBill: 170, outageRisk: "high", type: "rural" },
+  "Alger": { avgBill: 165, outageRisk: "high", type: "rural" },
+  "Mackinac": { avgBill: 168, outageRisk: "high", type: "rural" },
 };
 
 const METRICS = [
-  { id: "burden", label: "Energy Burden", unit: "% income", description: "Percentage of household income spent on energy costs" },
   { id: "avgBill", label: "Avg Monthly Bill", unit: "$", description: "Average monthly electricity + gas bill" },
   { id: "outageRisk", label: "Outage Risk", unit: "", description: "Relative risk of prolonged power outages" },
   { id: "electricBill", label: "Electric Only", unit: "$", description: "Average monthly electricity bill" },
@@ -153,14 +155,14 @@ function getElectricGas(name: string): { electric: number; gas: number } {
   return { electric: Math.round(d.avgBill * (1 - heatingRatio)), gas: Math.round(d.avgBill * heatingRatio) };
 }
 
-// Top disparity counties for comparison bar chart
+// Counties with the highest listed monthly bill
 function getDisparityData() {
   return Object.entries(ENERGY_DATA)
-    .sort((a, b) => b[1].burden - a[1].burden)
+    .sort((a, b) => b[1].avgBill - a[1].avgBill)
     .slice(0, 10)
     .map(([name, d]) => {
       const { electric, gas } = getElectricGas(name);
-      return { county: name, burden: d.burden, electric, gas, total: d.avgBill };
+      return { county: name, electric, gas, total: d.avgBill };
     });
 }
 
@@ -172,11 +174,11 @@ const BURDEN_COLORS = [
   "hsl(0, 70%, 50%)",   // > 8%
 ];
 
-function getBurdenColor(burden: number): string {
-  if (burden < 4) return BURDEN_COLORS[0];
-  if (burden < 5) return BURDEN_COLORS[1];
-  if (burden < 6) return BURDEN_COLORS[2];
-  if (burden < 8) return BURDEN_COLORS[3];
+function getScaleColor(level: number): string {
+  if (level < 4) return BURDEN_COLORS[0];
+  if (level < 5) return BURDEN_COLORS[1];
+  if (level < 6) return BURDEN_COLORS[2];
+  if (level < 8) return BURDEN_COLORS[3];
   return BURDEN_COLORS[4];
 }
 
@@ -191,14 +193,13 @@ interface EnergyBurdenMapProps {
 }
 
 export default function EnergyBurdenMap({ compact = false }: EnergyBurdenMapProps) {
-  const [metric, setMetric] = useState("burden");
+  const [metric, setMetric] = useState("avgBill");
   const [typeFilter, setTypeFilter] = useState("all");
 
   const entries = useMemo(() => {
     let data = Object.entries(ENERGY_DATA);
     if (typeFilter !== "all") data = data.filter(([, d]) => d.type === typeFilter);
-    if (metric === "burden") data.sort((a, b) => b[1].burden - a[1].burden);
-    else if (metric === "avgBill") data.sort((a, b) => b[1].avgBill - a[1].avgBill);
+    if (metric === "avgBill") data.sort((a, b) => b[1].avgBill - a[1].avgBill);
     else data.sort((a, b) => {
       const order = { high: 3, medium: 2, low: 1 };
       return (order[b[1].outageRisk as keyof typeof order] || 0) - (order[a[1].outageRisk as keyof typeof order] || 0);
@@ -206,27 +207,18 @@ export default function EnergyBurdenMap({ compact = false }: EnergyBurdenMapProp
     return data;
   }, [metric, typeFilter]);
 
-  const avgBurden = useMemo(() => {
-    const vals = entries.map(([, d]) => d.burden);
-    return (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1);
-  }, [entries]);
-
-  const highBurdenCount = useMemo(() => entries.filter(([, d]) => d.burden >= 6).length, [entries]);
-
   const getCellColor = (name: string) => {
     const d = ENERGY_DATA[name];
     if (!d) return "hsl(var(--muted))";
-    if (metric === "burden") return getBurdenColor(d.burden);
-    if (metric === "avgBill") return getBurdenColor(d.avgBill / 25);
-    if (metric === "electricBill") return getBurdenColor(getElectricGas(name).electric / 15);
-    if (metric === "gasBill") return getBurdenColor(getElectricGas(name).gas / 15);
+    if (metric === "avgBill") return getScaleColor(d.avgBill / 25);
+    if (metric === "electricBill") return getScaleColor(getElectricGas(name).electric / 15);
+    if (metric === "gasBill") return getScaleColor(getElectricGas(name).gas / 15);
     return getOutageColor(d.outageRisk);
   };
 
   const getCellValue = (name: string) => {
     const d = ENERGY_DATA[name];
     if (!d) return "";
-    if (metric === "burden") return `${d.burden}%`;
     if (metric === "avgBill") return `$${d.avgBill}`;
     if (metric === "electricBill") return `$${getElectricGas(name).electric}`;
     if (metric === "gasBill") return `$${getElectricGas(name).gas}`;
@@ -234,18 +226,18 @@ export default function EnergyBurdenMap({ compact = false }: EnergyBurdenMapProp
   };
 
   const downloadCSV = () => {
-    const header = "County,Energy Burden (%),Avg Monthly Bill ($),Electric ($),Gas/Heating ($),Outage Risk,Median Income ($),Type\n";
+    const header = `County,Avg Monthly Bill ($),Electric ($),Gas/Heating ($),Outage Risk,Median Household Income ($ ACS ${ACS_KEY_VINTAGE}),Type\n`;
     const rows = Object.entries(ENERGY_DATA)
-      .map(([county, d]) => { const eg = getElectricGas(county); return `${county},${d.burden},${d.avgBill},${eg.electric},${eg.gas},${d.outageRisk},${d.medianIncome},${d.type}`; })
+      .map(([county, d]) => { const eg = getElectricGas(county); return `${county},${d.avgBill},${eg.electric},${eg.gas},${d.outageRisk},${ACS_COUNTY_INDICATORS[county]?.medianIncome ?? ""},${d.type}`; })
       .join("\n");
     const blob = new Blob([header + rows], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "michigan-energy-burden-data.csv";
+    a.download = "michigan-energy-data.csv";
     a.click();
     URL.revokeObjectURL(url);
-    toast.success("Energy burden CSV downloaded");
+    toast.success("Energy CSV downloaded");
   };
 
   const selectedMetric = METRICS.find(m => m.id === metric)!;
@@ -266,30 +258,16 @@ export default function EnergyBurdenMap({ compact = false }: EnergyBurdenMapProp
       <CardContent className="space-y-4">
         <Tabs defaultValue="choropleth">
           <TabsList className="w-full justify-start flex-wrap h-auto gap-1">
-            <TabsTrigger value="choropleth" className="text-xs gap-1"><Zap className="h-3 w-3" />Burden Map</TabsTrigger>
+            <TabsTrigger value="choropleth" className="text-xs gap-1"><Zap className="h-3 w-3" />County Map</TabsTrigger>
             <TabsTrigger value="breakdown" className="text-xs gap-1"><Flame className="h-3 w-3" />Electric vs Gas</TabsTrigger>
             {!compact && <TabsTrigger value="trends" className="text-xs gap-1"><BarChart3 className="h-3 w-3" />EIA SEDS Trends</TabsTrigger>}
           </TabsList>
 
           {/* ── Tab 1: Choropleth Heatmap ── */}
           <TabsContent value="choropleth" className="space-y-4 mt-4">
-            {/* KPI strip */}
-            {!compact && (
-              <div className="grid grid-cols-3 gap-3">
-                <div className="rounded-lg bg-michigan-gold/10 p-3 text-center">
-                  <p className="text-lg font-bold text-foreground">{avgBurden}%</p>
-                  <p className="text-[10px] text-muted-foreground">Avg Energy Burden</p>
-                </div>
-                <div className="rounded-lg bg-michigan-coral/10 p-3 text-center">
-                  <p className="text-lg font-bold text-foreground">{highBurdenCount}</p>
-                  <p className="text-[10px] text-muted-foreground">Counties &gt;6% Burden</p>
-                </div>
-                <div className="rounded-lg bg-primary/10 p-3 text-center">
-                  <p className="text-lg font-bold text-foreground">$155</p>
-                  <p className="text-[10px] text-muted-foreground">State Avg Monthly Bill</p>
-                </div>
-              </div>
-            )}
+            <p className="text-xs text-muted-foreground">
+              Energy burden: not available. The percentages shown before followed from unsourced county incomes and bills.
+            </p>
 
             {/* Controls */}
             <div className="flex flex-wrap items-center gap-2">
@@ -342,11 +320,10 @@ export default function EnergyBurdenMap({ compact = false }: EnergyBurdenMapProp
                   </TooltipTrigger>
                   <TooltipContent side="top" className="text-xs max-w-[200px]">
                     <p className="font-semibold">{name} County</p>
-                    <p>Energy Burden: {ENERGY_DATA[name].burden}% of income</p>
                     <p>Avg Bill: ${ENERGY_DATA[name].avgBill}/mo</p>
                     <p>Electric: ${getElectricGas(name).electric}/mo · Gas: ${getElectricGas(name).gas}/mo</p>
                     <p>Outage Risk: {ENERGY_DATA[name].outageRisk}</p>
-                    <p>Median Income: ${ENERGY_DATA[name].medianIncome.toLocaleString()}</p>
+                    <p>Median Income (ACS {ACS_KEY_VINTAGE}): ${ACS_COUNTY_INDICATORS[name]?.medianIncome?.toLocaleString() ?? "Not available"}</p>
                   </TooltipContent>
                 </Tooltip>
               ))}
@@ -356,7 +333,7 @@ export default function EnergyBurdenMap({ compact = false }: EnergyBurdenMapProp
           {/* ── Tab 2: Electric vs Gas Breakdown ── */}
           <TabsContent value="breakdown" className="space-y-4 mt-4">
             <p className="text-xs text-muted-foreground">
-              Top 10 highest-burden counties - Stacked electric vs. gas/heating costs.
+              Top 10 counties by listed monthly bill - stacked electric vs. gas/heating costs.
               UP counties spend up to 60% on heating due to propane dependence and older housing stock.
             </p>
             <div className="h-[320px]">
@@ -379,7 +356,7 @@ export default function EnergyBurdenMap({ compact = false }: EnergyBurdenMapProp
             <div className="flex flex-wrap gap-2">
               {disparityData.slice(0, 5).map(d => (
                 <Badge key={d.county} variant="secondary" className="text-[10px]">
-                  {d.county}: {d.burden}% burden
+                  {d.county}: ${d.total}/mo
                 </Badge>
               ))}
             </div>
@@ -445,12 +422,10 @@ export default function EnergyBurdenMap({ compact = false }: EnergyBurdenMapProp
             <div className="flex items-start gap-2">
               <AlertTriangle className="h-4 w-4 text-michigan-coral-deep mt-0.5 flex-shrink-0" />
               <div>
-                <p className="text-sm font-semibold text-foreground">Energy Poverty Disparity</p>
+                <p className="text-sm font-semibold text-foreground">Help with energy costs</p>
                 <p className="text-xs text-muted-foreground">
-                  Low-income Michigan households spend up to 9.8% of income on energy - 3× the national affordable threshold of 3%.
-                  Rural Upper Peninsula counties face the highest burden due to older housing stock, propane dependence, and limited weatherization access.
+                  Assistance and weatherization programs are listed below.
                 </p>
-                <p className="text-[10px] text-muted-foreground mt-1">Source: ACEEE LEAD Tool, 2024 Power Struggle Report, EIA SEDS</p>
               </div>
             </div>
             <div className="flex gap-2">

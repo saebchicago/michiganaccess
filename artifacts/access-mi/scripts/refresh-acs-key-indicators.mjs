@@ -24,8 +24,9 @@ const OUT = path.join(root, "src/data/acs-key-indicators.generated.ts");
 
 const YEAR = 2024; // 2020-2024 5-Year release
 const VINTAGE = `${YEAR - 4}-${YEAR}`;
-/** ZCTAs used by the ZIP data story but not listed in zip-quickstats.ts. */
-const EXTRA_ZCTAS = ["48204", "48236"];
+/** ZCTAs used by the ZIP data story (48204, 48236) and geocare.ts (48104, 49853)
+ * but not listed in zip-quickstats.ts. */
+const EXTRA_ZCTAS = ["48104", "48204", "48236", "49853"];
 
 const v = (table, n) => `${table}_${String(n).padStart(3, "0")}E`;
 const range = (table, from, to) =>
@@ -46,7 +47,7 @@ const FIELDS = {
   homeownershipRate: { num: [v("B25003", 2)], den: [v("B25003", 1)] },
   unemploymentRate: { num: [v("B23025", 5)], den: [v("B23025", 3)] },
 };
-const COUNTY_FIELDS = ["medianIncome", "povertyRate", "medianRent", "rentBurden", "vehicleAccess", "commuteTime"];
+const COUNTY_FIELDS = ["population", "medianIncome", "povertyRate", "medianRent", "rentBurden", "vehicleAccess", "commuteTime"];
 const STATE_FIELDS = [...COUNTY_FIELDS, "bachelorRate", "homeownershipRate", "unemploymentRate"];
 const ZCTA_FIELDS = ["population", "medianIncome", "medianIncomeMoe", "medianRent", "medianRentMoe"];
 

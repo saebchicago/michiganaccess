@@ -111,7 +111,9 @@ Nothing below was regenerated in that pass.
 - [x] `cross-domain-indicators.ts`, `state-benchmarks.ts`, `zip-quickstats.ts`: ACS values regenerated 2027-01-02 from the 2020-2024 table-based Summary File by `scripts/refresh-acs-key-indicators.mjs` into `acs-key-indicators.generated.ts`. The old values did not match the 2018-2022 release they were labeled with.
 - [x] Live ACS 2020-2024 next to stored 2018-2022 benchmarks on ZIP and compare pages: resolved by the item above.
 - [ ] Withheld, no reproducible source: county high school graduation (NCES / MI DOE), unemployment (BLS LAUS 2024 annual), violent crime (FBI UCR), drinking water compliance (EPA SDWIS); ZIP property tax, city income tax, graduation rate. Restoring them needs an ingest script per source.
-- [ ] Not checked: `geocare.ts` HRSA GeoCare figures, and `SnapMichiganPage.tsx` county populations (labeled ACS 2018-2022, typed).
+- [ ] Not checked: `geocare.ts` HRSA GeoCare figures (typed; only counts larger than the ZCTA population are withheld).
+- [ ] County energy burden is withheld on the burden map and (all households) on the energy page; restoring it needs a DOE LEAD ingest. Low-income burden (`environmentalData.ts`), diabetes, SVI and energy burden in `EnergyHealthScatter.tsx`, and map bill and outage values are typed and unverified.
+- [ ] Typed figures still labeled Census: `SnapMichiganPage.tsx` county populations (ACS 2018-2022).
 - [ ] ZIP scorecard Economic and Composite scores stay withheld. A sourced Michigan median household income now exists (`state-benchmarks.ts`); restoring the scores needs review.
 - [x] Ambiguous labels source-checked 2026-11-20 against Census table-based summary files (www2.census.gov, keyless):
   - `CostOfLivingSnapshot.tsx`: rent/mortgage matched no single release (US rent = 2017-2021 5-year, US mortgage = 2021 1-year, MI values matched none). Replaced with ACS 1-year 2024 B25064/B25088. Follow-up 2026-11-20: gas, electricity, grocery and premium rows removed (no period, no primary source reachable; BLS CPI publishes no state price levels). Unused household-size toggle removed.

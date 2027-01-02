@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { ACS5_PERIOD } from "@/config/acsVintage";
 import { useParams, Link, Navigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
@@ -115,7 +116,7 @@ function PlaceHero({ place, countyName, profile }: { place: Place; countyName: s
           </p>
 
           <div className="flex items-center gap-2 mb-4">
-            <DataFreshnessBadge source="Census ACS 5-Year" vintage="2022" freshness="Updated annually. County Health Rankings refreshed March 2025." />
+            <DataFreshnessBadge source="Census ACS 5-Year" vintage={ACS5_PERIOD} freshness="Updated annually. County Health Rankings refreshed March 2025." />
             <WatchlistStar item={{ id: `county-${countyName}`, type: "county", label: `${place.name}`, href: `/place/${countyToSlug(countyName)}-county` }} />
           </div>
           <div className="flex flex-wrap gap-3">

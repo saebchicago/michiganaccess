@@ -11,6 +11,7 @@ import { useCensusACS, getCensusValue, formatDollars, formatCount, formatPercent
 import { getCountyFips } from "@/data/census-geographies";
 import type { Place } from "@/models/Place";
 import { ACS5_LABEL, ACS5_PERIOD } from "@/config/acsVintage";
+import { bachelorsOrHigher } from "@/lib/acsAttainment";
 
 const CHART_COLORS = [
   "hsl(var(--primary))",
@@ -129,7 +130,7 @@ export default function DemographicBreakdown({ place }: { place: Place }) {
         <Card>
           <CardContent className="py-4 text-center">
             <p className="text-2xl font-bold text-foreground">
-              {formatPercent(getCensusValue(data, "B15003", "B15003_022E"), getCensusValue(data, "B15003", "B15003_001E"))}
+              {formatPercent(bachelorsOrHigher(data), getCensusValue(data, "B15003", "B15003_001E"))}
             </p>
             <p className="text-xs text-muted-foreground">Bachelor's Degree+</p>
           </CardContent>

@@ -107,6 +107,8 @@ export default function ServiceAreaPage() {
     let totalEitcWeighted = 0;
     let eitcCount = 0;
     let totalUnserved = 0;
+    let unservedCount = 0;
+    let withheldCount = 0;
 
     zips.forEach((z) => {
       const qs = ZIP_QUICKSTATS[z];
@@ -121,12 +123,16 @@ export default function ServiceAreaPage() {
       }
       const gc = MICHIGAN_GEOCARE[z];
       if (gc && !gc.is_suppressed) {
-        totalUnserved += gc.unserved_low_income;
-        totalUninsuredWeighted += gc.hcp_penetration_rate * 100;
+        if (gc.unserved_low_income === null || gc.hcp_penetration_rate === null) {
+          withheldCount++;
+        } else {
+          unservedCount++;
+          totalUnserved += gc.unserved_low_income;
+          totalUninsuredWeighted += gc.hcp_penetration_rate * 100;
+        }
       }
     });
 
-    const gcCount = zips.filter((z) => MICHIGAN_GEOCARE[z] && !MICHIGAN_GEOCARE[z].is_suppressed).length;
     const counties = new Set(zips.map((z) => ZIP_TO_COUNTY[z]?.county).filter(Boolean));
 
     return {
@@ -135,8 +141,15 @@ export default function ServiceAreaPage() {
       counties: Array.from(counties).sort(),
       totalPopulation: totalPop,
       avgEitcRate: eitcCount > 0 ? totalEitcWeighted / eitcCount : null,
-      avgFqhcPenetration: gcCount > 0 ? totalUninsuredWeighted / gcCount : 0,
-      totalUnservedLowIncome: totalUnserved,
+      avgFqhcPenetration: unservedCount > 0 ? totalUninsuredWeighted / unservedCount : null,
+      totalUnservedLowIncome: withheldCount === 0 && unservedCount > 0 ? totalUnserved : null,
+      unservedNote: withheldCount > 0
+        ? "Withheld: a HRSA count here exceeds the ZIP's Census population"
+        : unservedCount === 0
+          ? "No HRSA figure for these ZIPs"
+          : unservedCount < zips.length
+            ? `Covers ${unservedCount} of ${zips.length} ZIPs`
+            : "",
     };
   }, [selectedZips]);
 
@@ -160,7 +173,7 @@ export default function ServiceAreaPage() {
         qs?.population ?? "",
         reliableMedianIncome(z) ?? "",
         irs?.eitcPct ?? "",
-        gc && !gc.is_suppressed ? Math.round(gc.hcp_penetration_rate * 100) : "",
+        gc && !gc.is_suppressed && gc.hcp_penetration_rate !== null ? Math.round(gc.hcp_penetration_rate * 100) : "",
       ].join(",");
     });
     const csv = [headers.join(","), ...rows].join("\n");
@@ -315,8 +328,11 @@ export default function ServiceAreaPage() {
                       <Stethoscope className="h-5 w-5 text-michigan-teal-deep" />
                     </div>
                     <div>
-                      <p className="text-lg font-bold">{stats.totalUnservedLowIncome.toLocaleString()}</p>
+                      <p className="text-lg font-bold">{stats.totalUnservedLowIncome?.toLocaleString() ?? "Not available"}</p>
                       <p className="text-[10px] text-muted-foreground">FQHC Unserved Low-Income</p>
+                      {stats.unservedNote && (
+                        <p className="text-[10px] text-muted-foreground">{stats.unservedNote}</p>
+                      )}
                     </div>
                   </div>
                 </div>

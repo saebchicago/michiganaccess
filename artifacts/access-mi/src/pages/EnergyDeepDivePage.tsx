@@ -16,16 +16,11 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { MICHIGAN_ENERGY_BURDEN } from "@/data/environmentalData";
+import { ACS_COUNTY_INDICATORS, ACS_KEY_VINTAGE } from "@/data/acs-key-indicators.generated";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 20 },
   visible: (i: number) => ({ opacity: 1, y: 0, transition: { delay: i * 0.08, duration: 0.5 } }),
-};
-
-// Approximate median incomes for scatter
-const COUNTY_INCOMES: Record<string, number> = {
-  Wayne: 34000, Genesee: 38000, Saginaw: 36000, Oakland: 78000,
-  Kent: 58000, Washtenaw: 68000, Ingham: 48000,
 };
 
 const PROGRAMS = [
@@ -45,21 +40,16 @@ export default function EnergyDeepDivePage() {
   const scatterData = useMemo(() =>
     MICHIGAN_ENERGY_BURDEN.map(e => ({
       county: e.county,
-      income: COUNTY_INCOMES[e.county] ?? 50000,
+      income: ACS_COUNTY_INDICATORS[e.county]?.medianIncome,
       burden: e.lowIncomeBurdenPct,
       liheap: e.liheapEligibleHouseholds,
-      avg: e.avgBurdenPct,
     })),
   []);
 
   const barData = useMemo(() =>
     [...MICHIGAN_ENERGY_BURDEN]
       .sort((a, b) => b.lowIncomeBurdenPct - a.lowIncomeBurdenPct)
-      .map(e => ({
-        county: e.county,
-        "All Households": e.avgBurdenPct,
-        "Low-Income": e.lowIncomeBurdenPct,
-      })),
+      .map(e => ({ county: e.county, "Low-Income": e.lowIncomeBurdenPct })),
   []);
 
   return (
@@ -88,8 +78,9 @@ export default function EnergyDeepDivePage() {
         {/* Burden Comparison */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Energy Burden: All Households vs. Low-Income</CardTitle>
+            <CardTitle className="text-base">Low-Income Energy Burden by County</CardTitle>
             <p className="text-xs text-muted-foreground">DOE target: energy costs below 6% of income. Source: ACEEE LEAD Tool 2023 / DOE</p>
+            <p className="text-xs text-muted-foreground">All-household burden: not available. The figures shown before followed from unsourced county incomes.</p>
           </CardHeader>
           <CardContent>
             <div className="h-[350px]">
@@ -101,7 +92,6 @@ export default function EnergyDeepDivePage() {
                   <Tooltip contentStyle={{ fontSize: 11, borderRadius: 8 }} formatter={(v: number) => `${v}%`} />
                   <Legend wrapperStyle={{ fontSize: 11 }} />
                   <ReferenceLine y={6} stroke="#ef4444" strokeDasharray="6 4" label={{ value: "DOE 6% target", position: "right", style: { fontSize: 10, fill: "#ef4444" } }} />
-                  <Bar dataKey="All Households" fill="#0A4C95" radius={[4, 4, 0, 0]} />
                   <Bar dataKey="Low-Income" fill="#ef4444" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
@@ -114,7 +104,7 @@ export default function EnergyDeepDivePage() {
         <Card>
           <CardHeader>
             <CardTitle className="text-base">Income vs. Energy Burden</CardTitle>
-            <p className="text-xs text-muted-foreground">Dot size = LIHEAP eligible households. Source: ACEEE LEAD Tool 2023 / Census ACS</p>
+            <p className="text-xs text-muted-foreground">Dot size = LIHEAP eligible households. Source: ACEEE LEAD Tool 2023 (burden) / Census ACS 5-year {ACS_KEY_VINTAGE} (income)</p>
           </CardHeader>
           <CardContent>
             <div className="h-[350px]">

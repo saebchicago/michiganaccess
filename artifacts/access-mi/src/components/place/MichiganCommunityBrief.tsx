@@ -201,7 +201,9 @@ function buildResidentTakeaways(place: Place, classified: ClassifiedSignal[]): R
 
     const parts = top.map(s => {
       const label = s.indicator.label.toLowerCase();
-      if (s.direction === "worse") return `${label} is higher than state average`;
+      if (s.direction === "worse") {
+        return `${label} is ${s.indicator.numericValue > s.indicator.stateAvg ? "higher" : "lower"} than state average`;
+      }
       if (s.direction === "better") return `${label} is a local strength`;
       return `${label} is near the state average`;
     });

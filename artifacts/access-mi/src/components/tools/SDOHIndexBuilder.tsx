@@ -9,48 +9,54 @@ import { COUNTY_PROFILES } from "@/data/michigan-county-profiles";
 import { COUNTY_CROSS_DOMAIN, MI_STATE_AVERAGES } from "@/data/cross-domain-indicators";
 import { ACS_KEY_VINTAGE } from "@/data/acs-key-indicators.generated";
 import { IntegrityBadge } from "@/components/chna/IntegrityBadge";
-import { METHODOLOGY_SCORES_HREF } from "@/config/modeledMethods";
+import { METHODOLOGY_SDOH_HREF } from "@/config/modeledMethods";
 
 interface SDOHDimension {
   key: string;
   label: string;
   description: string;
-  extract: (county: string) => number;
+  /** Null when an input is missing; `missing` says which. */
+  extract: (county: string) => number | null;
+  missing: string;
 }
 
 const DIMENSIONS: SDOHDimension[] = [
   {
     key: "healthcare",
+    missing: "no primary care ratio",
     label: "Healthcare Access",
     description: "Uninsured rate + PCP ratio (inverted)",
     extract: (c) => {
       const p = COUNTY_PROFILES[c];
       const cd = COUNTY_CROSS_DOMAIN[c];
-      if (!p || !cd) return 50;
-      const uninsured = parseFloat(p.healthHighlights[0]?.value || "6") ;
-      const pcpStr = p.healthHighlights[1]?.value || "1500:1";
-      const pcp = parseInt(pcpStr.replace(/[^0-9]/g, ""), 10) || 1500;
+      if (!p || !cd) return null;
+      const uninsured = parseFloat(p.healthHighlights[0]?.value ?? "");
+      const pcp = parseInt((p.healthHighlights[1]?.value ?? "").replace(/[^0-9]/g, ""), 10);
+      if (Number.isNaN(uninsured)) return null;
+      if (Number.isNaN(pcp)) return null;
       // Higher uninsured = worse; higher PCP ratio = worse
       return Math.min(100, (uninsured / 12) * 50 + (pcp / 8000) * 50);
     },
   },
   {
     key: "economic",
+    missing: "no poverty rate",
     label: "Economic Stress",
     description: "Poverty rate",
     extract: (c) => {
       const cd = COUNTY_CROSS_DOMAIN[c];
-      if (!cd) return 50;
+      if (!cd) return null;
       return Math.min(100, (cd.povertyRate! / 30) * 100);
     },
   },
   {
     key: "housing",
+    missing: "no rent or income figure",
     label: "Housing Instability",
     description: "Rent burden + affordability gap",
     extract: (c) => {
       const cd = COUNTY_CROSS_DOMAIN[c];
-      if (!cd) return 50;
+      if (!cd) return null;
       const rentBurden = cd.rentBurden!;
       const income = cd.medianIncome!;
       const rent = cd.medianRent!;
@@ -60,24 +66,27 @@ const DIMENSIONS: SDOHDimension[] = [
   },
   {
     key: "food",
+    missing: "no food insecurity rate",
     label: "Food Security",
     description: "Food insecurity rate + vehicle access",
     extract: (c) => {
       const p = COUNTY_PROFILES[c];
       const cd = COUNTY_CROSS_DOMAIN[c];
-      if (!p || !cd) return 50;
-      const food = parseFloat(p.healthHighlights[2]?.value || "13");
+      if (!p || !cd) return null;
+      const food = parseFloat(p.healthHighlights[2]?.value ?? "");
+      if (Number.isNaN(food)) return null;
       const vehicle = cd.vehicleAccess!;
       return Math.min(100, (food / 22) * 60 + ((100 - vehicle) / 20) * 40);
     },
   },
   {
     key: "transportation",
+    missing: "no commute or vehicle figure",
     label: "Transportation",
     description: "Commute time + vehicle access gap",
     extract: (c) => {
       const cd = COUNTY_CROSS_DOMAIN[c];
-      if (!cd) return 50;
+      if (!cd) return null;
       const commute = cd.commuteTime!;
       const vehicle = cd.vehicleAccess!;
       return Math.min(100, (commute / 40) * 50 + ((100 - vehicle) / 20) * 50);
@@ -116,15 +125,22 @@ export default function SDOHIndexBuilder() {
     [weights],
   );
 
-  const rankings = useMemo(() => {
-    const counties = Object.keys(COUNTY_PROFILES);
-    const scored = counties.map((county) => {
+  const { rankings, unranked } = useMemo(() => {
+    const ranked: { county: string; composite: number; scores: number[] }[] = [];
+    const left: { county: string; reason: string }[] = [];
+    for (const county of Object.keys(COUNTY_PROFILES)) {
       const scores = DIMENSIONS.map((d) => d.extract(county));
-      const composite = scores.reduce((sum, s, i) => sum + s * (normalizedWeights[i] / 100), 0);
-      return { county, composite: Math.round(composite * 10) / 10, scores };
-    });
-    scored.sort((a, b) => b.composite - a.composite);
-    return scored;
+      // A county missing an input that carries weight is left unranked.
+      const gap = DIMENSIONS.find((_, i) => scores[i] === null && normalizedWeights[i] > 0);
+      if (gap) {
+        left.push({ county, reason: gap.missing });
+        continue;
+      }
+      const composite = scores.reduce<number>((sum, s, i) => sum + (s ?? 0) * (normalizedWeights[i] / 100), 0);
+      ranked.push({ county, composite: Math.round(composite * 10) / 10, scores: scores.map((s) => s ?? 0) });
+    }
+    ranked.sort((a, b) => b.composite - a.composite);
+    return { rankings: ranked, unranked: left };
   }, [normalizedWeights]);
 
   const maxScore = rankings[0]?.composite || 100;
@@ -141,7 +157,8 @@ export default function SDOHIndexBuilder() {
   const exportCSV = () => {
     const header = ["Rank", "County", "Composite Score", ...DIMENSIONS.map((d) => d.label)].join(",");
     const rows = rankings.map((r, i) => [i + 1, r.county, r.composite, ...r.scores.map((s) => s.toFixed(1))].join(","));
-    const csv = [header, ...rows].join("\n");
+    const notRanked = unranked.map((u) => ["Not ranked", u.county, u.reason].join(","));
+    const csv = [header, ...rows, ...notRanked].join("\n");
     const blob = new Blob([csv], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -164,11 +181,11 @@ export default function SDOHIndexBuilder() {
                 source="AccessMI composite of Census ACS and County Health Rankings county figures"
                 vintage={ACS_KEY_VINTAGE}
                 method="An AccessMI index, not a measurement: each dimension rescales county figures to 0-100 against fixed caps AccessMI chose, then your slider weights combine them."
-                methodHref={METHODOLOGY_SCORES_HREF}
+                methodHref={METHODOLOGY_SDOH_HREF}
               />
             </CardTitle>
             <p className="text-xs text-muted-foreground mt-1">
-              Adjust dimension weights to build a custom vulnerability index for all 83 counties.
+              Adjust dimension weights to build a custom vulnerability index for Michigan counties.
             </p>
           </div>
           <div className="flex gap-2">
@@ -283,6 +300,12 @@ export default function SDOHIndexBuilder() {
             })}
           </div>
         </div>
+
+        {unranked.map((u) => (
+          <p key={u.county} className="text-xs text-muted-foreground">
+            {u.county}: not ranked, {u.reason}.
+          </p>
+        ))}
 
         <div className="flex items-start gap-2 p-3 rounded-lg bg-muted/30 border border-border/50">
           <Info className="h-4 w-4 text-muted-foreground shrink-0 mt-0.5" />

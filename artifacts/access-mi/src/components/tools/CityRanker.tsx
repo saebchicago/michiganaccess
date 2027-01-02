@@ -7,18 +7,20 @@ import { Badge } from "@/components/ui/badge";
 import { Link } from "react-router-dom";
 import { PROPERTY_TAX_RATES } from "@/data/michigan-taxes";
 import { COUNTY_PROFILES } from "@/data/michigan-county-profiles";
-import { METHODOLOGY_SCORES_HREF } from "@/config/modeledMethods";
+import { METHODOLOGY_CITY_RANKER_HREF } from "@/config/modeledMethods";
 import { IntegrityBadge } from "@/components/chna/IntegrityBadge";
 
 interface CityScore { city: string; county: string; score: number; bestFor: string[]; dimensions: Record<string, number>; }
 
-const WEIGHTS_DEFAULT = { affordability: 50, health: 50, schools: 50, safety: 50, environment: 50 };
+const WEIGHTS_DEFAULT = { affordability: 50, health: 50 };
+const TOP_N = 25;
 
-function getHealthScore(county: string): number {
+/** Null when a county input is missing; no default is substituted. */
+function getHealthScore(county: string): number | null {
   const p = COUNTY_PROFILES[county];
-  if (!p) return 50;
-  const u = parseFloat(p.healthHighlights[0]?.value || "6");
-  const food = parseFloat(p.healthHighlights[2]?.value || "12");
+  const u = parseFloat(p?.healthHighlights[0]?.value ?? "");
+  const food = parseFloat(p?.healthHighlights[2]?.value ?? "");
+  if (Number.isNaN(u) || Number.isNaN(food)) return null;
   return Math.max(0, Math.min(100, 100 - (u * 4 + food * 1.5)));
 }
 
@@ -26,9 +28,11 @@ function rankCities(weights: typeof WEIGHTS_DEFAULT): CityScore[] {
   const totalWeight = weights.affordability + weights.health;
   if (totalWeight === 0) return [];
 
-  return Object.entries(PROPERTY_TAX_RATES).map(([city, data]) => {
+  return Object.entries(PROPERTY_TAX_RATES).flatMap(([city, data]) => {
     const afford = Math.max(0, 100 - (data.millageRate / 70 * 100));
     const health = getHealthScore(data.county);
+    // A city with no county health figure is not ranked.
+    if (health === null) return [];
 
     const wSum = (
       afford * weights.affordability +
@@ -70,7 +74,7 @@ export default function CityRanker() {
           label="MODELED"
           source="AccessMI score from property tax millage and County Health Rankings 2025"
           method="An AccessMI score, not a measurement: affordability is 100 minus millage as a share of 70 mills; health is 100 minus four times the county uninsured rate and 1.5 times food insecurity. Your sliders set the weights."
-          methodHref={METHODOLOGY_SCORES_HREF}
+          methodHref={METHODOLOGY_CITY_RANKER_HREF}
         />
       </CardHeader>
       <CardContent className="space-y-4">
@@ -83,7 +87,7 @@ export default function CityRanker() {
         ))}
 
         <div className="space-y-1.5 mt-4">
-          {ranked.slice(0, 25).map((c, i) => (
+          {ranked.slice(0, TOP_N).map((c, i) => (
             <motion.div key={c.city} layout initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.02 }}>
               <Link to={`/county/${c.county.toLowerCase().replace(/\s+/g, "-")}`} className="flex items-center gap-2 rounded-lg border border-border p-2 min-h-[44px] hover:bg-muted/50 transition-colors">
                 <span className="text-xs font-bold text-muted-foreground w-5 text-right">#{i + 1}</span>
@@ -104,8 +108,9 @@ export default function CityRanker() {
 
         <p className="text-[9px] text-muted-foreground">
           Scores combine property tax millage rates and County Health Rankings health measures
-          across 25 Michigan cities. Schools, safety and environment are not available: their
-          county figures could not be reproduced from a source.
+          across {Object.keys(PROPERTY_TAX_RATES).length} Michigan cities; top {TOP_N} shown. Schools,
+          safety and environment are not available: their county figures could not be reproduced
+          from a source.
         </p>
       </CardContent>
     </Card>

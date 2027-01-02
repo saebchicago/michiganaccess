@@ -7,21 +7,23 @@
  * https://geocare.hrsa.gov/
  */
 
+import { ACS_ZCTA_INDICATORS } from "./acs-key-indicators.generated";
+
 export interface GeocareRecord {
   zcta: string;
-  low_income_population: number;
+  low_income_population: number | null;
   /** Number of Health Center Program patients from this ZCTA */
-  hcp_patients: number;
+  hcp_patients: number | null;
   /** HCP patients / low-income population */
-  hcp_penetration_rate: number;
+  hcp_penetration_rate: number | null;
   /** Low-income residents NOT served by an HCP grantee */
-  unserved_low_income: number;
+  unserved_low_income: number | null;
   /** Whether data is suppressed due to small cell sizes */
   is_suppressed: boolean;
   data_year: number;
 }
 
-export const MICHIGAN_GEOCARE: Record<string, GeocareRecord> = {
+const TYPED_GEOCARE: Record<string, GeocareRecord> = {
   // Detroit - moderate penetration (large FQHC presence but large need)
   "48201": { zcta: "48201", low_income_population: 5250, hcp_patients: 1680, hcp_penetration_rate: 0.32, unserved_low_income: 3570, is_suppressed: false, data_year: 2023 },
   // Dearborn - moderate
@@ -47,5 +49,27 @@ export const MICHIGAN_GEOCARE: Record<string, GeocareRecord> = {
   // Traverse City - low-moderate
   "49684": { zcta: "49684", low_income_population: 3139, hcp_patients: 340, hcp_penetration_rate: 0.11, unserved_low_income: 2799, is_suppressed: false, data_year: 2023 },
 };
+
+/**
+ * These rows were typed in and have not been reproduced from HRSA. A count
+ * larger than the ZCTA's Census population cannot be right, so it is withheld
+ * (null), along with the rate computed from it.
+ */
+function withholdImpossible(r: GeocareRecord): GeocareRecord {
+  const population = ACS_ZCTA_INDICATORS[r.zcta]?.population ?? null;
+  const fits = (n: number | null) => (n !== null && population !== null && n <= population ? n : null);
+  const lowIncome = fits(r.low_income_population);
+  return {
+    ...r,
+    low_income_population: lowIncome,
+    hcp_patients: fits(r.hcp_patients),
+    hcp_penetration_rate: lowIncome === null ? null : r.hcp_penetration_rate,
+    unserved_low_income: lowIncome === null ? null : fits(r.unserved_low_income),
+  };
+}
+
+export const MICHIGAN_GEOCARE: Record<string, GeocareRecord> = Object.fromEntries(
+  Object.entries(TYPED_GEOCARE).map(([zcta, r]) => [zcta, withholdImpossible(r)]),
+);
 
 export const HRSA_GEOCARE_SOURCE = "HRSA GeoCare Navigator 2023";

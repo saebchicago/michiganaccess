@@ -72,7 +72,7 @@ const METRICS: MetricDef[] = [
     unit: "%",
     getter: (zip) => {
       const g = MICHIGAN_GEOCARE[zip];
-      if (!g || g.is_suppressed) return null;
+      if (!g || g.is_suppressed || g.hcp_penetration_rate === null) return null;
       return Math.round(g.hcp_penetration_rate * 100);
     },
     source: "HRSA GeoCare 2023",

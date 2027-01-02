@@ -32,6 +32,8 @@ export const BRFSS_CHECK_YEAR = checks["Diabetes"]?.year;
 export const METHODOLOGY_PLACES_HREF = "/methodology#michigan-places-figures";
 export const METHODOLOGY_IRS_HREF = "/methodology#michigan-irs-figures";
 export const METHODOLOGY_SCORES_HREF = "/methodology#limitations";
+export const METHODOLOGY_CITY_RANKER_HREF = "/methodology#city-ranker-score";
+export const METHODOLOGY_SDOH_HREF = "/methodology#sdoh-index";
 
 export const MI_BASELINE_METHOD =
   "The Michigan figure for a CDC PLACES measure. It is modeled, not verified, " +

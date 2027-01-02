@@ -117,14 +117,14 @@ function hasAcsData(data: any): boolean {
  *  missing so the gauge can render a clear "unavailable" state rather
  *  than collapsing to a default score that is identical across every
  *  county. */
-function computeCivicScore(data: any): number | null {
+export function computeCivicScore(data: any): number | null {
   if (!hasAcsData(data)) return null;
   const income = getCensusValue(data, "B19013", "B19013_001E") ?? 0;
   const povBelowRaw = getCensusValue(data, "B17001", "B17001_002E");
   const povTotal = getCensusValue(data, "B17001", "B17001_001E");
   if (!povBelowRaw || !povTotal) return null;
   const povRate = (povBelowRaw / povTotal) * 100;
-  const bachRaw = getCensusValue(data, "B15003", "B15003_022E");
+  const bachRaw = bachelorsOrHigher(data);
   const bachTotal = getCensusValue(data, "B15003", "B15003_001E");
   if (!bachRaw || !bachTotal) return null;
   const bachRate = (bachRaw / bachTotal) * 100;
