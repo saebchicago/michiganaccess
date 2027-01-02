@@ -167,7 +167,11 @@ export default function CountyPage() {
   );
   const { data: resources, isLoading: loadingResources } =
     useCommunityResources(undefined, county);
-  const { data: events, isLoading: loadingEvents } = useCommunityEvents(
+  const {
+    data: events,
+    isLoading: loadingEvents,
+    isError: eventsError,
+  } = useCommunityEvents(
     undefined,
     county,
   );
@@ -366,7 +370,7 @@ export default function CountyPage() {
               },
               {
                 label: "Upcoming Events",
-                value: safeE.length,
+                value: eventsError ? "Not available" : safeE.length,
                 icon: Calendar,
                 color: "text-michigan-gold-deep",
               },

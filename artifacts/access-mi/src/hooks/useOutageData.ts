@@ -27,7 +27,9 @@ export function useOutageData(enabled = true) {
   return useQuery({
     queryKey: ["outage-data"],
     queryFn: async (): Promise<OutageResponse | null> => {
-      const res = await fetch("/.netlify/functions/outage-proxy");
+      const res = await fetch("/.netlify/functions/outage-proxy", {
+        signal: AbortSignal.timeout(10_000),
+      });
       if (!res.ok) throw new Error(`outage-proxy ${res.status}`);
       const response = (await res.json()) as OutageResponse | null;
       return response?.meta?.source === "live" &&
@@ -36,6 +38,7 @@ export function useOutageData(enabled = true) {
         : null;
     },
     enabled,
+    retry: false,
     refetchInterval: 15 * 60 * 1000, // 15 minutes
     staleTime: 10 * 60 * 1000,
   });

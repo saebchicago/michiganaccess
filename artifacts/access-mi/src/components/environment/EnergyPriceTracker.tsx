@@ -20,7 +20,7 @@ function formatMonth(period: string) {
 }
 
 export default function EnergyPriceTracker() {
-  const { data, isLoading } = useEnergyData();
+  const { data, isLoading, isError } = useEnergyData();
 
   if (isLoading) {
     return (
@@ -33,12 +33,29 @@ export default function EnergyPriceTracker() {
     );
   }
 
-  if (!data) return null;
+  if (isError || !data) {
+    return (
+      <Card>
+        <CardContent className="py-6 sm:pt-6">
+          <p role="status" className="text-sm text-muted-foreground">
+            Electricity prices not available right now.{" "}
+            <a
+              href="https://www.eia.gov/electricity/monthly/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary underline"
+            >
+              Check EIA Electric Power Monthly
+            </a>
+          </p>
+        </CardContent>
+      </Card>
+    );
+  }
 
-  const diff = data.latestMI !== null && data.latestUS !== null
-    ? (data.latestMI - data.latestUS).toFixed(1)
-    : null;
-  const isAbove = diff !== null && parseFloat(diff) > 0;
+  const diff = (data.latestMI - data.latestUS).toFixed(1);
+  const isAbove = parseFloat(diff) > 0;
+  const range = `${formatMonth(data.michigan[0].period)} to ${formatMonth(data.michigan[data.michigan.length - 1].period)}`;
 
   // Merge MI and US data for chart
   const chartData = data.michigan.map((mi, i) => ({
@@ -52,10 +69,10 @@ export default function EnergyPriceTracker() {
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
           <Zap className="h-5 w-5 text-michigan-gold-deep" />
-          Live Electricity Prices - Michigan vs. National
+          Electricity Prices - Michigan vs. National
         </CardTitle>
         <CardDescription>
-          Residential retail price (¢/kWh) · Last 12 months
+          Residential retail price (¢/kWh) · {range}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -63,13 +80,13 @@ export default function EnergyPriceTracker() {
         <div className="grid gap-3 sm:grid-cols-3">
           <div className="rounded-lg border border-border p-3 text-center">
             <p className="text-2xl font-bold text-primary">
-              {data.latestMI?.toFixed(1)}¢
+              {data.latestMI.toFixed(1)}¢
             </p>
             <p className="text-xs text-muted-foreground">Michigan</p>
           </div>
           <div className="rounded-lg border border-border p-3 text-center">
             <p className="text-2xl font-bold text-muted-foreground">
-              {data.latestUS?.toFixed(1)}¢
+              {data.latestUS.toFixed(1)}¢
             </p>
             <p className="text-xs text-muted-foreground">National Avg</p>
           </div>
@@ -93,7 +110,7 @@ export default function EnergyPriceTracker() {
         )}
 
         {/* Chart */}
-        <div role="img" aria-label="Line chart showing Michigan vs national residential electricity prices over the last 12 months">
+        <div role="img" aria-label="Line chart showing Michigan vs national residential electricity prices by month">
         <ResponsiveContainer width="100%" height={280}>
           <LineChart data={chartData} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="hsl(214, 20%, 90%)" />

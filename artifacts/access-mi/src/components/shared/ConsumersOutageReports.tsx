@@ -10,9 +10,13 @@ export default function ConsumersOutageReports() {
   const { data, isError, isPending } = useQuery({
     queryKey: ["consumers-outage-reports"],
     queryFn: async (): Promise<ConsumersOutages> => {
-      const response = await fetch("/.netlify/functions/consumers-outages");
+      const response = await fetch("/.netlify/functions/consumers-outages", {
+        signal: AbortSignal.timeout(10_000),
+      });
       if (!response.ok) throw new Error("Outage feed unavailable");
-      return response.json();
+      const body = await response.json();
+      if (!Array.isArray(body?.counties)) throw new Error("Outage feed unavailable");
+      return body;
     },
     retry: false,
     refetchInterval: 5 * 60 * 1000,

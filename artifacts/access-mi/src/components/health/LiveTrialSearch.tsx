@@ -19,17 +19,21 @@ export default function LiveTrialSearch() {
   const [query, setQuery] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
 
-  const { data: trials, isLoading, isFetched } = useQuery({
+  const { data, isLoading, isError, isFetched, refetch } = useQuery({
     queryKey: ["clinical-trials", searchTerm],
     queryFn: () => searchMichiganTrials(searchTerm || undefined),
     staleTime: 60 * 60 * 1000,
     enabled: searchTerm.length > 0,
+    retry: false,
   });
+  const trials = isError ? undefined : data?.trials;
 
   const handleSearch = (term?: string) => {
     const t = term || query;
     if (t.trim()) {
       setQuery(t);
+      // The same search again is a retry.
+      if (t.trim() === searchTerm) refetch();
       setSearchTerm(t.trim());
     }
   };
@@ -80,7 +84,9 @@ export default function LiveTrialSearch() {
 
         {isFetched && trials && trials.length > 0 && (
           <div className="space-y-2" aria-live="polite">
-            <p className="text-xs text-muted-foreground">{trials.length} recruiting trials in Michigan</p>
+            <p className="text-xs text-muted-foreground">
+              Showing {Math.min(8, trials.length)} of {(data?.total ?? trials.length).toLocaleString()} recruiting studies with a Michigan location.
+            </p>
             {trials.slice(0, 8).map((trial) => (
               <a
                 key={trial.nctId}
@@ -109,6 +115,20 @@ export default function LiveTrialSearch() {
               </a>
             ))}
           </div>
+        )}
+
+        {isError && (
+          <p role="status" className="text-sm text-muted-foreground text-center py-6">
+            Trial search not available right now.{" "}
+            <a
+              href="https://clinicaltrials.gov/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary underline"
+            >
+              Search ClinicalTrials.gov
+            </a>
+          </p>
         )}
 
         {isFetched && trials && trials.length === 0 && searchTerm && (

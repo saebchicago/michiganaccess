@@ -169,7 +169,7 @@ export default function CommunityEventsPage() {
   const effectiveCounty = county || globalCounty || undefined;
 
   const { data: allEvents } = useCommunityEvents({});
-  const { data: events, isLoading } = useCommunityEvents({
+  const { data: events, isLoading, isError } = useCommunityEvents({
     eventType: eventType || undefined,
     county: effectiveCounty || undefined,
     search: search || undefined,
@@ -274,7 +274,13 @@ export default function CommunityEventsPage() {
               <Card key={i} className="h-64 animate-pulse bg-muted/40" />
             ))}
           </div>
-        ) : events && events.length > 0 ? (
+        ) : isError || !events ? (
+          <div className="py-16 text-center" role="status">
+            <CalendarIcon className="mx-auto h-12 w-12 text-muted-foreground/40" />
+            <h3 className="mt-4 text-lg font-medium">Events not available right now</h3>
+            <p className="text-muted-foreground">We could not load the events list. Try again later.</p>
+          </div>
+        ) : events.length > 0 ? (
           <>
             <p className="mb-4 text-sm text-muted-foreground">
               Showing {events.length} upcoming event{events.length !== 1 && "s"}
