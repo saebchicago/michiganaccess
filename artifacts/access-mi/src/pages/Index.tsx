@@ -188,8 +188,8 @@ function EditorialHero({
         style={{ borderColor: `${C.emerald}33` }}
       >
         <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
+          initial={{ y: 10 }}
+          animate={{ y: 0 }}
           transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
           className="grid gap-10 lg:grid-cols-12 lg:gap-12 items-start"
         >
@@ -389,8 +389,8 @@ function IntentCardsSection({ mode }: { mode: PersonaView }) {
         {ordered.map((card, i) => (
           <motion.article
             key={card.id}
-            initial={{ opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={{ y: 12 }}
+            whileInView={{ y: 0 }}
             viewport={{ once: true, margin: "-40px" }}
             transition={{ duration: 0.4, delay: i * 0.05 }}
             className="flex h-full flex-col border-l pl-5 py-3"
