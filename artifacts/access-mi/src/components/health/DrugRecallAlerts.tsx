@@ -5,7 +5,7 @@ import { useDrugRecalls } from "@/hooks/useDrugRecalls";
 
 const CLASS_COLORS: Record<string, string> = {
   "Class I": "bg-red-600 text-white",
-  "Class II": "bg-orange-500 text-white",
+  "Class II": "bg-orange-500 text-black",
   "Class III": "bg-yellow-400 text-black",
 };
 
@@ -15,7 +15,7 @@ function formatDate(raw: string) {
 }
 
 export default function DrugRecallAlerts() {
-  const { data, isLoading } = useDrugRecalls();
+  const { data, isLoading, isError } = useDrugRecalls();
 
   if (isLoading) {
     return (
@@ -28,7 +28,27 @@ export default function DrugRecallAlerts() {
     );
   }
 
-  const hasRecalls = data && data.length > 0;
+  if (isError || !data) {
+    return (
+      <Card>
+        <CardContent className="py-6 sm:pt-6">
+          <p role="status" className="text-sm text-muted-foreground">
+            Drug recalls not available right now.{" "}
+            <a
+              href="https://www.fda.gov/safety/recalls-market-withdrawals-safety-alerts"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary underline"
+            >
+              Check FDA recalls
+            </a>
+          </p>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  const hasRecalls = data.length > 0;
 
   return (
     <Card className={hasRecalls ? "border-red-600/20" : "border-michigan-forest/20"}>
@@ -39,17 +59,17 @@ export default function DrugRecallAlerts() {
           ) : (
             <CheckCircle2 className="h-5 w-5 text-michigan-forest-deep" />
           )}
-          {hasRecalls ? `${data!.length} Active Class I Drug Recall${data!.length > 1 ? "s" : ""}` : "No active Class I drug recalls. Class I = risk of death or serious injury."}
+          {hasRecalls ? `${data.length} Active Class I Drug Recall${data.length > 1 ? "s" : ""}` : "No active Class I drug recalls. Class I = risk of death or serious injury."}
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
         {hasRecalls && (
           <div className="space-y-2">
-            {data!.map((recall) => (
+            {data.map((recall) => (
               <div key={recall.recallNumber} className="rounded-lg border border-border p-3 space-y-1.5">
                 <div className="flex items-start justify-between gap-2">
                   <p className="text-sm text-foreground leading-snug">{recall.productDescription}</p>
-                  <Badge className={`text-[9px] shrink-0 ${CLASS_COLORS[recall.classification] || "bg-gray-400 text-white"}`}>
+                  <Badge className={`text-[9px] shrink-0 ${CLASS_COLORS[recall.classification] || "bg-gray-400 text-black"}`}>
                     {recall.classification}
                   </Badge>
                 </div>

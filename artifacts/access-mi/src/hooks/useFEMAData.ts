@@ -20,37 +20,39 @@ export interface FEMADisasterDeclaration {
 export async function fetchFEMADeclarations(
   county: string
 ): Promise<FEMADisasterDeclaration[]> {
-  try {
-    const countyParam = encodeURIComponent(`${county.toUpperCase()} (County)`);
-    const url = `https://www.fema.gov/api/open/v2/` +
-      `DisasterDeclarationsSummaries` +
-      `?$filter=state eq 'Michigan' and ` +
-      `designatedArea eq '${countyParam}'` +
-      `&$orderby=declarationDate desc&$top=50`;
-    const res = await fetch(url);
-    if (!res.ok) return [];
-    const data = await res.json();
-    return (data.DisasterDeclarationsSummaries || [])
-      .map((d: Record<string, unknown>) => ({
-        disasterNumber: d.disasterNumber as number,
-        declarationDate: d.declarationDate as string,
-        disasterType: d.disasterType as string,
-        incidentType: d.incidentType as string,
-        title: (d.declarationTitle as string) || "",
-        state: "MI",
-        county,
-        programsActivated: [
-          ...(d.ihProgramDeclared ? ["Individual Assistance"] : []),
-          ...(d.iaProgramDeclared ? ["IA"] : []),
-          ...(d.paProgramDeclared ? ["Public Assistance"] : []),
-          ...(d.hmProgramDeclared ? ["Hazard Mitigation"] : []),
-        ],
-        closeoutDate: d.closeoutDate as string | undefined,
-        source: "FEMA Disaster Declarations API",
-      }));
-  } catch {
-    return [];
+  // Failures throw: an empty list must only ever mean FEMA answered with none.
+  // State is the postal code and designatedArea reads "Wayne (County)",
+  // as noted in lib/fema-client.ts.
+  const countyParam = encodeURIComponent(`${county} (County)`);
+  const url = `https://www.fema.gov/api/open/v2/` +
+    `DisasterDeclarationsSummaries` +
+    `?$filter=state eq 'MI' and ` +
+    `designatedArea eq '${countyParam}'` +
+    `&$orderby=declarationDate desc&$top=50`;
+  const res = await fetch(url, { signal: AbortSignal.timeout(10_000) });
+  if (!res.ok) throw new Error(`FEMA request failed: ${res.status}`);
+  const data = await res.json();
+  if (!Array.isArray(data?.DisasterDeclarationsSummaries)) {
+    throw new Error("FEMA response had no declaration list");
   }
+  return data.DisasterDeclarationsSummaries
+    .map((d: Record<string, unknown>) => ({
+      disasterNumber: d.disasterNumber as number,
+      declarationDate: d.declarationDate as string,
+      disasterType: d.disasterType as string,
+      incidentType: d.incidentType as string,
+      title: (d.declarationTitle as string) || "",
+      state: "MI",
+      county,
+      programsActivated: [
+        ...(d.ihProgramDeclared ? ["Individual Assistance"] : []),
+        ...(d.iaProgramDeclared ? ["IA"] : []),
+        ...(d.paProgramDeclared ? ["Public Assistance"] : []),
+        ...(d.hmProgramDeclared ? ["Hazard Mitigation"] : []),
+      ],
+      closeoutDate: d.closeoutDate as string | undefined,
+      source: "FEMA Disaster Declarations API",
+    }));
 }
 
 export function useFEMADeclarations(county: string | null) {

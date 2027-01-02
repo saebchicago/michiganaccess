@@ -29,7 +29,7 @@ function PeriodCard({ period }: { period: ForecastPeriod }) {
 export default function MichiganForecast() {
   const [cityIdx, setCityIdx] = useState(0);
   const city = MI_CITIES[cityIdx];
-  const { data, isLoading } = useForecast(city.lat, city.lng);
+  const { data, isLoading, isError } = useForecast(city.lat, city.lng);
 
   return (
     <Card>
@@ -74,7 +74,16 @@ export default function MichiganForecast() {
           </div>
         )}
 
-        {!isLoading && data && (
+        {!isLoading && isError && (
+          <p role="status" className="text-sm text-muted-foreground">
+            Forecast not available right now.{" "}
+            <a href="https://www.weather.gov/dtx/" target="_blank" rel="noopener noreferrer" className="text-primary underline">
+              Check weather.gov
+            </a>
+          </p>
+        )}
+
+        {!isLoading && !isError && data && (
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             {data.slice(0, 8).map((period, i) => (
               <PeriodCard key={`${period.name}-${i}`} period={period} />

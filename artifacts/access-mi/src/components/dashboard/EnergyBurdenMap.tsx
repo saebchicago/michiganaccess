@@ -15,11 +15,11 @@ import { COUNTY_PROFILES } from "@/data/michigan-county-profiles";
 
 /** Lowest income first, so the counties under most pressure lead the grid. */
 const BANDS = [
-  { under: 50_000, label: "Under $50k", color: "hsl(0, 70%, 50%)" },
-  { under: 60_000, label: "$50k-60k", color: "hsl(27, 80%, 55%)" },
-  { under: 70_000, label: "$60k-70k", color: "hsl(45, 80%, 55%)" },
-  { under: 80_000, label: "$70k-80k", color: "hsl(80, 45%, 50%)" },
-  { under: Infinity, label: "$80k or more", color: "hsl(145, 50%, 40%)" },
+  { under: 50_000, label: "Under $50k", color: "hsl(0, 70%, 78%)" },
+  { under: 60_000, label: "$50k-60k", color: "hsl(27, 80%, 72%)" },
+  { under: 70_000, label: "$60k-70k", color: "hsl(45, 80%, 66%)" },
+  { under: 80_000, label: "$70k-80k", color: "hsl(80, 45%, 66%)" },
+  { under: Infinity, label: "$80k or more", color: "hsl(145, 40%, 68%)" },
 ];
 
 const getColor = (income: number | null) =>
@@ -112,11 +112,11 @@ export default function EnergyBurdenMap({ compact = false }: EnergyBurdenMapProp
               <TooltipTrigger asChild>
                 <Link
                   to={`/${name.toLowerCase().replace(/[\s.]+/g, "-")}`}
-                  className="rounded-md px-1.5 py-2 text-center text-white transition-transform hover:scale-105 hover:ring-2 hover:ring-primary/40 focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="rounded-md px-1.5 py-2 text-center text-gray-950 transition-transform hover:scale-105 hover:ring-2 hover:ring-primary/40 focus:outline-none focus:ring-2 focus:ring-primary"
                   style={{ background: getColor(income), fontSize: compact ? "8px" : "10px" }}
                 >
                   <span className="block truncate font-medium leading-tight">{name}</span>
-                  <span className="block text-[9px] opacity-90">
+                  <span className="block text-[9px]">
                     {income === null ? "n/a" : `$${Math.round(income / 1000)}k`}
                   </span>
                 </Link>
@@ -140,7 +140,7 @@ export default function EnergyBurdenMap({ compact = false }: EnergyBurdenMapProp
                 </p>
               </div>
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <Button asChild size="sm" variant="default" className="gap-1.5 text-xs">
                 <Link to="/environment">
                   <Home className="h-3 w-3" /> Energy Programs & Rebates

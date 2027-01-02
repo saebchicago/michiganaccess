@@ -76,8 +76,11 @@ const STATUS_STYLES: Record<string, string> = {
 function WaterChecker() {
   const [county, setCounty] = useState<string>("");
   const [searchCounty, setSearchCounty] = useState<string | null>(null);
-  const { data: violations, isLoading } =
-    useDrinkingWaterViolations(searchCounty);
+  const {
+    data: violations,
+    isLoading,
+    isError,
+  } = useDrinkingWaterViolations(searchCounty);
   const pfasCount = searchCounty
     ? (MICHIGAN_PFAS_BY_COUNTY[searchCounty] ?? 0)
     : 0;
@@ -87,11 +90,13 @@ function WaterChecker() {
     ? "idle"
     : isLoading
       ? "loading"
-      : healthBased.length > 0
-        ? "red"
-        : (violations?.length ?? 0) > 0 || pfasCount > 0
-          ? "amber"
-          : "green";
+      : isError
+        ? "unavailable"
+        : healthBased.length > 0
+          ? "red"
+          : (violations?.length ?? 0) > 0 || pfasCount > 0
+            ? "amber"
+            : "green";
 
   return (
     <Card className="border-primary/20">
@@ -136,6 +141,22 @@ function WaterChecker() {
           <div className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">
             <Loader2 className="h-4 w-4 animate-spin" /> Checking EPA records...
           </div>
+        )}
+
+        {status === "unavailable" && (
+          <p role="status" className="mt-4 text-sm text-muted-foreground">
+            {searchCounty} County: violation records not available right now.
+            {pfasCount > 0 &&
+              ` ${pfasCount} PFAS investigation site(s) in county (EGLE MPART).`}{" "}
+            <a
+              href="https://www.epa.gov/ground-water-and-drinking-water/safe-drinking-water-information-system-sdwis-federal-reporting"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary underline"
+            >
+              Check EPA drinking water records
+            </a>
+          </p>
         )}
 
         {status === "green" && (

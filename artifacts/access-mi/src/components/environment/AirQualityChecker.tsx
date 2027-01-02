@@ -54,15 +54,16 @@ function AQIDisplay({ obs }: { obs: AirQualityObservation }) {
 export default function AirQualityChecker() {
   const [zip, setZip] = useState("48201");
   const [activeZip, setActiveZip] = useState("48201");
-  const { data, isLoading, isFetching } = useAirQualityByZip(activeZip);
+  const { data, isLoading, isFetching, isError } = useAirQualityByZip(activeZip);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (zip.length === 5) setActiveZip(zip);
   };
 
-  const primary = data?.find((d) => d.ParameterName === "PM2.5") || data?.[0];
-  const others = data?.filter((d) => d !== primary) || [];
+  const readings = isError ? undefined : data;
+  const primary = readings?.find((d) => d.ParameterName === "PM2.5") || readings?.[0];
+  const others = readings?.filter((d) => d !== primary) || [];
 
   return (
     <Card className="border-michigan-sky/20">
@@ -107,6 +108,21 @@ export default function AirQualityChecker() {
               Fetching air quality data...
             </span>
           </div>
+        )}
+
+        {!isLoading && isError && (
+          <p className="text-sm text-muted-foreground">
+            Air quality readings not available right now.{" "}
+            <a href="https://www.airnow.gov/" target="_blank" rel="noopener noreferrer" className="text-primary underline">
+              Check AirNow.gov
+            </a>
+          </p>
+        )}
+
+        {readings?.length === 0 && (
+          <p className="text-sm text-muted-foreground">
+            AirNow returned no current reading for ZIP {activeZip}.
+          </p>
         )}
 
         {!isLoading && primary && <AQIDisplay obs={primary} />}

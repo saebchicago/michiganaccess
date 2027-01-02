@@ -317,10 +317,10 @@ export const ROUTE_META: RouteMeta[] = [
     path: "/energy-burden",
     title: "Energy Burden Dashboard | Access Michigan",
     description:
-      "County-level energy affordability data across Michigan, showing energy burden percentages and DOE threshold analysis.",
+      "County energy burden is not available: no confirmed source. See county household income from the Census ACS and links to energy assistance programs.",
     h1: "Energy Burden Dashboard",
     summary:
-      "Energy affordability and DOE burden thresholds by Michigan county.",
+      "County energy burden is not available. County household income and assistance program links.",
   },
   {
     path: "/detection-gap",

@@ -11,13 +11,6 @@ export interface ForecastPeriod {
   isDaytime: boolean;
 }
 
-const FALLBACK: ForecastPeriod[] = [
-  { name: "Today", temperature: 45, temperatureUnit: "F", windSpeed: "10 mph", windDirection: "W", shortForecast: "Partly Cloudy", detailedForecast: "Forecast unavailable - check weather.gov", isDaytime: true },
-  { name: "Tonight", temperature: 32, temperatureUnit: "F", windSpeed: "5 mph", windDirection: "NW", shortForecast: "Mostly Clear", detailedForecast: "Forecast unavailable - check weather.gov", isDaytime: false },
-  { name: "Tomorrow", temperature: 48, temperatureUnit: "F", windSpeed: "8 mph", windDirection: "SW", shortForecast: "Sunny", detailedForecast: "Forecast unavailable - check weather.gov", isDaytime: true },
-  { name: "Tomorrow Night", temperature: 34, temperatureUnit: "F", windSpeed: "5 mph", windDirection: "W", shortForecast: "Clear", detailedForecast: "Forecast unavailable - check weather.gov", isDaytime: false },
-];
-
 export const MI_CITIES: { name: string; lat: number; lng: number }[] = [
   { name: "Detroit", lat: 42.3314, lng: -83.0458 },
   { name: "Grand Rapids", lat: 42.9634, lng: -85.6681 },
@@ -32,34 +25,33 @@ export const MI_CITIES: { name: string; lat: number; lng: number }[] = [
 export function useForecast(lat: number, lng: number) {
   return useQuery<ForecastPeriod[]>({
     queryKey: ["nws-forecast", lat, lng],
+    // Failures throw: there is no stand-in forecast to show.
     queryFn: async () => {
-      try {
-        const headers = { "User-Agent": "(accessmi.org, civic-platform)" };
+      const init = () => ({
+        headers: { "User-Agent": "(accessmi.org, civic-platform)" },
+        signal: AbortSignal.timeout(10_000),
+      });
 
-        const pointRes = await fetch(`https://api.weather.gov/points/${lat.toFixed(4)},${lng.toFixed(4)}`, { headers });
-        if (!pointRes.ok) return FALLBACK;
-        const pointData = await pointRes.json();
-        const forecastUrl = pointData?.properties?.forecast;
-        if (!forecastUrl) return FALLBACK;
+      const pointRes = await fetch(`https://api.weather.gov/points/${lat.toFixed(4)},${lng.toFixed(4)}`, init());
+      if (!pointRes.ok) throw new Error(`NWS points request failed: ${pointRes.status}`);
+      const forecastUrl = (await pointRes.json())?.properties?.forecast;
+      if (!forecastUrl) throw new Error("NWS points response had no forecast URL");
 
-        const forecastRes = await fetch(forecastUrl, { headers });
-        if (!forecastRes.ok) return FALLBACK;
-        const forecastData = await forecastRes.json();
-        const periods = forecastData?.properties?.periods || [];
+      const forecastRes = await fetch(forecastUrl, init());
+      if (!forecastRes.ok) throw new Error(`NWS forecast request failed: ${forecastRes.status}`);
+      const periods = (await forecastRes.json())?.properties?.periods;
+      if (!Array.isArray(periods) || periods.length === 0) throw new Error("NWS forecast had no periods");
 
-        return periods.slice(0, 8).map((p: any) => ({
-          name: p.name || "",
-          temperature: p.temperature || 0,
-          temperatureUnit: p.temperatureUnit || "F",
-          windSpeed: p.windSpeed || "",
-          windDirection: p.windDirection || "",
-          shortForecast: p.shortForecast || "",
-          detailedForecast: p.detailedForecast || "",
-          isDaytime: p.isDaytime ?? true,
-        }));
-      } catch {
-        return FALLBACK;
-      }
+      return periods.slice(0, 8).map((p: any) => ({
+        name: p.name || "",
+        temperature: p.temperature ?? 0,
+        temperatureUnit: p.temperatureUnit || "F",
+        windSpeed: p.windSpeed || "",
+        windDirection: p.windDirection || "",
+        shortForecast: p.shortForecast || "",
+        detailedForecast: p.detailedForecast || "",
+        isDaytime: p.isDaytime ?? true,
+      }));
     },
     staleTime: 60 * 60 * 1000,
     retry: 1,
