@@ -1,3 +1,4 @@
+import { parseProviderRatio } from "@/lib/parseRatio";
 import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -56,10 +57,7 @@ const METRICS: MetricDef[] = [
     unit: ":1",
     higherIsBetter: false,
     extract: (c) => {
-      const raw = COUNTY_PROFILES[c]?.healthHighlights[1]?.value;
-      if (!raw) return null;
-      const n = parseInt(raw.replace(/[^0-9]/g, ""), 10);
-      return Number.isFinite(n) && n > 0 ? n : null;
+      return parseProviderRatio(COUNTY_PROFILES[c]?.healthHighlights[1]?.value);
     },
   },
   {

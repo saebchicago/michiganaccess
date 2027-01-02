@@ -604,9 +604,9 @@ export const ROUTE_META: RouteMeta[] = [
     path: "/environment/energy",
     title: "Energy Burden Intelligence - Access Michigan",
     description:
-      "Michigan county energy burden analysis. Low-income households spend up to 12% of income on energy. LIHEAP, MiHER, solar potential data.",
+      "Michigan energy assistance and weatherization programs: LIHEAP, MiHER, Michigan Saves and WAP.",
     h1: "Michigan Energy Burden",
-    summary: "Energy burden against DOE thresholds, with LIHEAP and MiHER pointers.",
+    summary: "LIHEAP, MiHER and weatherization pointers. County energy burden is not available.",
   },
   {
     path: "/environment/disaster",

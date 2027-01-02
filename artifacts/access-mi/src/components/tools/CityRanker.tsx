@@ -75,6 +75,7 @@ export default function CityRanker() {
           source="AccessMI score from property tax millage and County Health Rankings 2025"
           method="An AccessMI score, not a measurement: affordability is 100 minus millage as a share of 70 mills; health is 100 minus four times the county uninsured rate and 1.5 times food insecurity. Your sliders set the weights."
           methodHref={METHODOLOGY_CITY_RANKER_HREF}
+                hoverOpen
         />
       </CardHeader>
       <CardContent className="space-y-4">

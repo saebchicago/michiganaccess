@@ -68,14 +68,14 @@ const METRICS: MetricDef[] = [
   },
   {
     key: "fqhc_penetration",
-    label: "FQHC Penetration",
+    label: "FQHC Penetration (unverified)",
     unit: "%",
     getter: (zip) => {
       const g = MICHIGAN_GEOCARE[zip];
       if (!g || g.is_suppressed || g.hcp_penetration_rate === null) return null;
       return Math.round(g.hcp_penetration_rate * 100);
     },
-    source: "HRSA GeoCare 2023",
+    source: "HRSA GeoCare 2023 (typed, unverified)",
   },
   {
     key: "grad_rate",
@@ -409,7 +409,7 @@ export default function ZipFinderPage() {
         <Separator />
 
         <DataProvenance
-          source={`IRS SOI 2021, ${ZIP_QUICKSTATS_SOURCE}, EPA EJSCREEN v2.3, HUD SAFMR FY2024, HRSA GeoCare 2023`}
+          source={`IRS SOI 2021, ${ZIP_QUICKSTATS_SOURCE}, EPA EJSCREEN v2.3, HUD SAFMR FY2024, HRSA GeoCare 2023 (typed, unverified; withheld where it exceeds Census counts)`}
           updated="2025"
           methodologyHref="/methodology"
         />

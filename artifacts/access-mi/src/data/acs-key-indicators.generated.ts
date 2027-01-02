@@ -3,13 +3,14 @@
  * U.S. Census Bureau American Community Survey 5-Year estimates, 2020-2024.
  * Files: https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-<table>.dat
  * Retrieved: 2027-01-02
- * Tables: B01003, B08013, B08201, B08303, B15003, B17001, B19013, B23025, B25003, B25064, B25070
+ * Tables: B01003, B08013, B08201, B08303, B15003, B17001, B19013, B23025, B25003, B25064, B25070, C17002
  * Rows: Michigan 0400000US26, counties 0500000US26xxx, ZCTAs 860Z200USxxxxx.
  * Cells (API names; file column B19013_E001 is B19013_001E):
  *   population         B01003_001E
  *   medianIncome       B19013_001E
  *   medianRent         B25064_001E
  *   *Moe               the matching _001M cell, 90% margin of error (ZCTAs)
+ *   under200Poverty    C17002_002E..007E, residents under 200% of poverty (ZCTAs)
  *   povertyRate        B17001_002E / B17001_001E
  *   rentBurden         (B25070_007E..010E) / (B25070_001E - B25070_011E), 30% or more
  *   vehicleAccess      (B08201_001E - B08201_002E) / B08201_001E
@@ -47,6 +48,7 @@ export interface AcsZctaIndicators {
   medianIncomeMoe: number | null;
   medianRent: number | null;
   medianRentMoe: number | null;
+  under200Poverty: number | null;
 }
 
 export const ACS_STATE_INDICATORS: AcsStateIndicators = { population: 10077761, medianIncome: 72875, povertyRate: 13.2, medianRent: 1129, rentBurden: 50.4, vehicleAccess: 93, commuteTime: 24.2, bachelorRate: 32.4, homeownershipRate: 73.2, unemploymentRate: 5.7 };
@@ -138,38 +140,38 @@ export const ACS_COUNTY_INDICATORS: Record<string, AcsCountyIndicators> = {
 };
 
 export const ACS_ZCTA_INDICATORS: Record<string, AcsZctaIndicators> = {
-  "48009": { population: 21772, medianIncome: 153401, medianIncomeMoe: 14135, medianRent: 1902, medianRentMoe: 156 },
-  "48060": { population: 39342, medianIncome: 53018, medianIncomeMoe: 2729, medianRent: 1019, medianRentMoe: 33 },
-  "48067": { population: 24868, medianIncome: 112840, medianIncomeMoe: 6614, medianRent: 1489, medianRentMoe: 101 },
-  "48075": { population: 22841, medianIncome: 65384, medianIncomeMoe: 7602, medianRent: 1316, medianRentMoe: 53 },
-  "48084": { population: 15960, medianIncome: 107098, medianIncomeMoe: 10245, medianRent: 1671, medianRentMoe: 57 },
-  "48103": { population: 55054, medianIncome: 116194, medianIncomeMoe: 5175, medianRent: 1810, medianRentMoe: 66 },
-  "48104": { population: 43979, medianIncome: 64231, medianIncomeMoe: 6689, medianRent: 1639, medianRentMoe: 64 },
-  "48126": { population: 51997, medianIncome: 42140, medianIncomeMoe: 3518, medianRent: 1315, medianRentMoe: 97 },
-  "48154": { population: 37045, medianIncome: 104867, medianIncomeMoe: 4084, medianRent: 1213, medianRentMoe: 129 },
-  "48162": { population: 28156, medianIncome: 67876, medianIncomeMoe: 5936, medianRent: 925, medianRentMoe: 41 },
-  "48197": { population: 66525, medianIncome: 73737, medianIncomeMoe: 3247, medianRent: 1245, medianRentMoe: 36 },
-  "48201": { population: 15091, medianIncome: 24749, medianIncomeMoe: 5496, medianRent: 914, medianRentMoe: 72 },
-  "48203": { population: 20049, medianIncome: 38404, medianIncomeMoe: 5348, medianRent: 801, medianRentMoe: 124 },
-  "48204": { population: 20696, medianIncome: 34468, medianIncomeMoe: 3632, medianRent: 1052, medianRentMoe: 95 },
-  "48236": { population: 31435, medianIncome: 128242, medianIncomeMoe: 10518, medianRent: 1624, medianRentMoe: 226 },
-  "48310": { population: 43354, medianIncome: 78058, medianIncomeMoe: 6845, medianRent: 1398, medianRentMoe: 50 },
-  "48340": { population: 25669, medianIncome: 47891, medianIncomeMoe: 6011, medianRent: 1135, medianRentMoe: 51 },
-  "48375": { population: 24029, medianIncome: 112545, medianIncomeMoe: 15897, medianRent: 1847, medianRentMoe: 91 },
-  "48502": { population: 1420, medianIncome: 50000, medianIncomeMoe: 27234, medianRent: 1003, medianRentMoe: 167 },
-  "48601": { population: 31601, medianIncome: 38900, medianIncomeMoe: 2698, medianRent: 856, medianRentMoe: 120 },
-  "48640": { population: 32492, medianIncome: 80574, medianIncomeMoe: 5598, medianRent: 954, medianRentMoe: 36 },
-  "48706": { population: 38974, medianIncome: 62747, medianIncomeMoe: 5316, medianRent: 922, medianRentMoe: 45 },
-  "48823": { population: 50034, medianIncome: 52018, medianIncomeMoe: 2802, medianRent: 1176, medianRentMoe: 32 },
-  "48912": { population: 17674, medianIncome: 54429, medianIncomeMoe: 5198, medianRent: 1055, medianRentMoe: 97 },
-  "49001": { population: 20946, medianIncome: 56432, medianIncomeMoe: 4174, medianRent: 1152, medianRentMoe: 86 },
-  "49017": { population: 21295, medianIncome: 60885, medianIncomeMoe: 4510, medianRent: 983, medianRentMoe: 68 },
-  "49201": { population: 49107, medianIncome: 74484, medianIncomeMoe: 3772, medianRent: 976, medianRentMoe: 39 },
-  "49423": { population: 47060, medianIncome: 81858, medianIncomeMoe: 4549, medianRent: 1197, medianRentMoe: 35 },
-  "49441": { population: 36779, medianIncome: 67427, medianIncomeMoe: 3079, medianRent: 1158, medianRentMoe: 56 },
-  "49503": { population: 39489, medianIncome: 64661, medianIncomeMoe: 2422, medianRent: 1301, medianRentMoe: 50 },
-  "49508": { population: 42720, medianIncome: 70120, medianIncomeMoe: 5170, medianRent: 1264, medianRentMoe: 71 },
-  "49684": { population: 21585, medianIncome: 80788, medianIncomeMoe: 6613, medianRent: 1306, medianRentMoe: 87 },
-  "49853": { population: 1335, medianIncome: 54563, medianIncomeMoe: 3501, medianRent: 744, medianRentMoe: 327 },
-  "49855": { population: 33876, medianIncome: 62083, medianIncomeMoe: 3766, medianRent: 1037, medianRentMoe: 46 },
+  "48009": { population: 21772, medianIncome: 153401, medianIncomeMoe: 14135, medianRent: 1902, medianRentMoe: 156, under200Poverty: 2376 },
+  "48060": { population: 39342, medianIncome: 53018, medianIncomeMoe: 2729, medianRent: 1019, medianRentMoe: 33, under200Poverty: 16878 },
+  "48067": { population: 24868, medianIncome: 112840, medianIncomeMoe: 6614, medianRent: 1489, medianRentMoe: 101, under200Poverty: 3731 },
+  "48075": { population: 22841, medianIncome: 65384, medianIncomeMoe: 7602, medianRent: 1316, medianRentMoe: 53, under200Poverty: 6108 },
+  "48084": { population: 15960, medianIncome: 107098, medianIncomeMoe: 10245, medianRent: 1671, medianRentMoe: 57, under200Poverty: 2007 },
+  "48103": { population: 55054, medianIncome: 116194, medianIncomeMoe: 5175, medianRent: 1810, medianRentMoe: 66, under200Poverty: 8913 },
+  "48104": { population: 43979, medianIncome: 64231, medianIncomeMoe: 6689, medianRent: 1639, medianRentMoe: 64, under200Poverty: 19621 },
+  "48126": { population: 51997, medianIncome: 42140, medianIncomeMoe: 3518, medianRent: 1315, medianRentMoe: 97, under200Poverty: 33821 },
+  "48154": { population: 37045, medianIncome: 104867, medianIncomeMoe: 4084, medianRent: 1213, medianRentMoe: 129, under200Poverty: 3710 },
+  "48162": { population: 28156, medianIncome: 67876, medianIncomeMoe: 5936, medianRent: 925, medianRentMoe: 41, under200Poverty: 8598 },
+  "48197": { population: 66525, medianIncome: 73737, medianIncomeMoe: 3247, medianRent: 1245, medianRentMoe: 36, under200Poverty: 17281 },
+  "48201": { population: 15091, medianIncome: 24749, medianIncomeMoe: 5496, medianRent: 914, medianRentMoe: 72, under200Poverty: 8594 },
+  "48203": { population: 20049, medianIncome: 38404, medianIncomeMoe: 5348, medianRent: 801, medianRentMoe: 124, under200Poverty: 11063 },
+  "48204": { population: 20696, medianIncome: 34468, medianIncomeMoe: 3632, medianRent: 1052, medianRentMoe: 95, under200Poverty: 12722 },
+  "48236": { population: 31435, medianIncome: 128242, medianIncomeMoe: 10518, medianRent: 1624, medianRentMoe: 226, under200Poverty: 3504 },
+  "48310": { population: 43354, medianIncome: 78058, medianIncomeMoe: 6845, medianRent: 1398, medianRentMoe: 50, under200Poverty: 13773 },
+  "48340": { population: 25669, medianIncome: 47891, medianIncomeMoe: 6011, medianRent: 1135, medianRentMoe: 51, under200Poverty: 11016 },
+  "48375": { population: 24029, medianIncome: 112545, medianIncomeMoe: 15897, medianRent: 1847, medianRentMoe: 91, under200Poverty: 2179 },
+  "48502": { population: 1420, medianIncome: 50000, medianIncomeMoe: 27234, medianRent: 1003, medianRentMoe: 167, under200Poverty: 184 },
+  "48601": { population: 31601, medianIncome: 38900, medianIncomeMoe: 2698, medianRent: 856, medianRentMoe: 120, under200Poverty: 18941 },
+  "48640": { population: 32492, medianIncome: 80574, medianIncomeMoe: 5598, medianRent: 954, medianRentMoe: 36, under200Poverty: 8632 },
+  "48706": { population: 38974, medianIncome: 62747, medianIncomeMoe: 5316, medianRent: 922, medianRentMoe: 45, under200Poverty: 11867 },
+  "48823": { population: 50034, medianIncome: 52018, medianIncomeMoe: 2802, medianRent: 1176, medianRentMoe: 32, under200Poverty: 22517 },
+  "48912": { population: 17674, medianIncome: 54429, medianIncomeMoe: 5198, medianRent: 1055, medianRentMoe: 97, under200Poverty: 7128 },
+  "49001": { population: 20946, medianIncome: 56432, medianIncomeMoe: 4174, medianRent: 1152, medianRentMoe: 86, under200Poverty: 8557 },
+  "49017": { population: 21295, medianIncome: 60885, medianIncomeMoe: 4510, medianRent: 983, medianRentMoe: 68, under200Poverty: 7597 },
+  "49201": { population: 49107, medianIncome: 74484, medianIncomeMoe: 3772, medianRent: 976, medianRentMoe: 39, under200Poverty: 10649 },
+  "49423": { population: 47060, medianIncome: 81858, medianIncomeMoe: 4549, medianRent: 1197, medianRentMoe: 35, under200Poverty: 9736 },
+  "49441": { population: 36779, medianIncome: 67427, medianIncomeMoe: 3079, medianRent: 1158, medianRentMoe: 56, under200Poverty: 10754 },
+  "49503": { population: 39489, medianIncome: 64661, medianIncomeMoe: 2422, medianRent: 1301, medianRentMoe: 50, under200Poverty: 14449 },
+  "49508": { population: 42720, medianIncome: 70120, medianIncomeMoe: 5170, medianRent: 1264, medianRentMoe: 71, under200Poverty: 13770 },
+  "49684": { population: 21585, medianIncome: 80788, medianIncomeMoe: 6613, medianRent: 1306, medianRentMoe: 87, under200Poverty: 4566 },
+  "49853": { population: 1335, medianIncome: 54563, medianIncomeMoe: 3501, medianRent: 744, medianRentMoe: 327, under200Poverty: 572 },
+  "49855": { population: 33876, medianIncome: 62083, medianIncomeMoe: 3766, medianRent: 1037, medianRentMoe: 46, under200Poverty: 9967 },
 };

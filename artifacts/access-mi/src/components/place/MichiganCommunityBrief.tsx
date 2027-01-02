@@ -278,7 +278,7 @@ const CATEGORY_STYLES: Record<SignalCategory, { label: string; color: string; ic
 // ── Exported helpers for SEO ──
 
 export function buildBriefMetaDescription(place: Place): string {
-  const indicators = buildFullIndicators(place);
+  const indicators = buildFullIndicators(place).filter((i) => !i.withheld);
   const classified = classifyAll(indicators);
   const top = classified.slice(0, 2);
   if (top.length === 0) return `Community brief for ${place.name}, Michigan - explore local health data and civic resources.`;
@@ -292,7 +292,7 @@ export function buildBriefMetaDescription(place: Place): string {
 // ── Component ──
 
 export default function MichiganCommunityBrief({ place }: { place: Place }) {
-  const indicators = useMemo(() => buildFullIndicators(place), [place]);
+  const indicators = useMemo(() => buildFullIndicators(place).filter((i) => !i.withheld), [place]);
   const classified = useMemo(() => classifyAll(indicators), [indicators]);
   const overview = useMemo(() => buildOverview(place, classified), [place, classified]);
   const insights = useMemo(() => buildNarrativeInsights(place, classified), [place, classified]);

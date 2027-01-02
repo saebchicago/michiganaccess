@@ -1,3 +1,4 @@
+import { parseHealthValue, parseProviderRatio } from "@/lib/parseRatio";
 import { useParams, Link, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import { usePageMeta } from "@/hooks/usePageMeta";
@@ -413,15 +414,15 @@ export default function CountyPage() {
             {profile.healthHighlights.map((h) => {
               const bench = BENCHMARKS[h.label];
               const isRatio = h.label === "Primary care ratio";
-              const numericVal = parseFloat(h.value.replace(/[^0-9.]/g, ""));
+              const numericVal = parseHealthValue(h.value) ?? NaN;
               const hasNumericVal = Number.isFinite(numericVal);
               const stateVal = bench
-                ? parseFloat(bench.state.replace(/[^0-9.]/g, ""))
+                ? (parseHealthValue(bench.state) ?? NaN)
                 : undefined;
               const isBetterState =
                 stateVal !== undefined ? numericVal < stateVal : undefined;
               const usVal = bench
-                ? parseFloat(bench.us.replace(/[^0-9.]/g, ""))
+                ? (parseHealthValue(bench.us) ?? NaN)
                 : undefined;
               const isBetterUS =
                 usVal !== undefined ? numericVal < usVal : undefined;
@@ -447,10 +448,7 @@ export default function CountyPage() {
 
               let ratioSeverity: "good" | "moderate" | "high" | undefined;
               if (isRatio) {
-                const ratioNum = parseInt(
-                  h.value.split(":")[0].replace(/[^0-9]/g, ""),
-                  10,
-                );
+                const ratioNum = parseProviderRatio(h.value) ?? NaN;
                 if (Number.isFinite(ratioNum) && ratioNum > 0) {
                   ratioSeverity =
                     ratioNum > 3000

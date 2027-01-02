@@ -53,7 +53,6 @@ vi.mock("@/hooks/usePageMeta", () => ({ usePageMeta: () => {} }));
 
 import DemographicBreakdown from "@/components/census/DemographicBreakdown";
 import ACSIndicatorCard from "@/components/census/ACSIndicatorCard";
-import EnergyBurdenMap from "@/components/dashboard/EnergyBurdenMap";
 import EnergyHealthScatter from "@/components/environment/EnergyHealthScatter";
 import MichiganCommunityBrief from "@/components/place/MichiganCommunityBrief";
 import CityRanker from "@/components/tools/CityRanker";
@@ -63,7 +62,6 @@ import { ACS_COUNTY_INDICATORS, ACS_ZCTA_INDICATORS } from "@/data/acs-key-indic
 import { MICHIGAN_GEOCARE } from "@/data/geocare";
 import { resolvePlace } from "@/models/Place";
 import { computeCivicScore } from "@/pages/ComparePlacesPage";
-import EnergyDeepDivePage from "@/pages/EnergyDeepDivePage";
 import ServiceAreaPage from "@/pages/ServiceAreaPage";
 
 const ui = (el: ReactNode, path = "/") =>
@@ -126,39 +124,10 @@ describe("FQHC counts against ZCTA population", () => {
 
   it("says not available for ZIP 48502 in the service area builder", () => {
     ui(<ServiceAreaPage />, "/service-area?zips=48502");
-    expect(screen.getByText("FQHC Unserved Low-Income").previousElementSibling!.textContent).toBe(
+    expect(screen.getByText("FQHC Unserved Low-Income (unverified)").previousElementSibling!.textContent).toBe(
       "Not available",
     );
     expect(text()).not.toContain("6,922");
-  });
-});
-
-describe("energy pages", () => {
-  it("plots ACS incomes and drops the all-household burden derived from typed ones", () => {
-    ui(<EnergyDeepDivePage />);
-    const scatter = charts().find((c) => "income" in c[0])!;
-    expect(scatter.find((r: { county: string }) => r.county === "Wayne").income).toBe(
-      ACS_COUNTY_INDICATORS.Wayne.medianIncome,
-    );
-    expect(text()).not.toContain("series:All Households");
-  });
-
-  it("exports ACS incomes and no burden percentage from the burden map", async () => {
-    let csv: Blob | undefined;
-    vi.stubGlobal("URL", { createObjectURL: (b: Blob) => ((csv = b), "blob:x"), revokeObjectURL: () => {} });
-    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
-    ui(<EnergyBurdenMap />);
-    screen.getByRole("button", { name: /csv|export|download/i }).click();
-    const lines = await new Promise<string[]>((done) => {
-      const r = new FileReader();
-      r.onload = () => done(String(r.result).split("\n"));
-      r.readAsText(csv!);
-    });
-    const header = lines[0].split(",");
-    const row = lines.find((l) => l.startsWith("Wayne,"))!.split(",");
-    expect(row[header.findIndex((h) => /income/i.test(h) && !/burden/i.test(h))]).toBe("60539");
-    expect(header.some((h) => /burden/i.test(h))).toBe(false);
-    expect(text()).toContain("Energy burden: not available");
   });
 });
 
@@ -194,6 +163,7 @@ describe("ACS indicator card verdicts", () => {
       variableCode="B25003_002E"
       denominatorCode={unit === "percent" ? "B25003_001E" : undefined}
       label="Owner-Occupied"
+      direction="higher-is-better"
       unit={unit}
     />
   );

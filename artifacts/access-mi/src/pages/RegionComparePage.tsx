@@ -1,3 +1,4 @@
+import { parseHealthValue } from "@/lib/parseRatio";
 import { useState, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -57,7 +58,7 @@ function getRegionStats(
     p.healthHighlights.forEach((h) => {
       let num: number;
       if (h.label.includes("ratio")) {
-        num = parseInt(h.value.split(":")[0].replace(/,/g, ""), 10);
+        num = parseHealthValue(h.value) ?? NaN;
       } else {
         num = parseFloat(h.value.replace(/%/g, ""));
       }
@@ -177,7 +178,7 @@ function exportCSV(
     allMetricLabels.forEach((label) => {
       const bench = benchmarks[label];
       if (!bench) return;
-      const benchVal = parseFloat(bench.state.replace(/[^0-9.]/g, ""));
+      const benchVal = (parseHealthValue(bench.state) ?? NaN);
       rows.push([
         `${label} vs MI Avg (pts)`,
         ...compareData.map((d) => {
@@ -430,9 +431,7 @@ export default function RegionComparePage() {
                                   (x) => x.label === label,
                                 );
                                 const benchVal = bench
-                                  ? parseFloat(
-                                      bench.state.replace(/[^0-9.]/g, ""),
-                                    )
+                                  ? (parseHealthValue(bench.state) ?? NaN)
                                   : null;
                                 const worse =
                                   m && benchVal
@@ -534,9 +533,7 @@ export default function RegionComparePage() {
                           {allMetricLabels.map((label) => {
                             const bench = BENCHMARKS[label];
                             if (!bench) return null;
-                            const benchVal = parseFloat(
-                              bench.state.replace(/[^0-9.]/g, ""),
-                            );
+                            const benchVal = (parseHealthValue(bench.state) ?? NaN);
                             return (
                               <tr
                                 key={label}

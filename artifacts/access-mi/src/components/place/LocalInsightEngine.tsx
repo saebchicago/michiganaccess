@@ -172,25 +172,27 @@ export default function LocalInsightEngine({ place }: { place: Place }) {
                       <CardContent className="py-4 space-y-2">
                         <div className="flex items-center justify-between">
                           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{ind.label}</p>
-                          <DeltaChip value={ind.numericValue} stateAvg={ind.stateAvg} direction={ind.direction} />
+                          {!ind.withheld && <DeltaChip value={ind.numericValue} stateAvg={ind.stateAvg} direction={ind.direction} />}
                         </div>
                         <p className="text-2xl font-bold text-foreground">{ind.value}</p>
                         <p className="text-xs text-muted-foreground leading-relaxed">{ind.implication}</p>
-                        <div className="flex items-center justify-between pt-1 border-t border-border/50">
-                          <Tooltip>
-                            <TooltipTrigger asChild>
-                              <span className="text-[10px] text-muted-foreground cursor-help underline decoration-dotted">
-                                {ind.source}
-                              </span>
-                            </TooltipTrigger>
-                            <TooltipContent side="bottom" className="max-w-xs">
-                              <p className="text-xs"><strong>Source:</strong> {ind.source}</p>
-                              <p className="text-xs"><strong>Updated:</strong> {ind.updated}</p>
-                              <p className="text-xs"><strong>Grain:</strong> {ind.grain}</p>
-                            </TooltipContent>
-                          </Tooltip>
-                          <Badge variant="outline" className="text-[9px] h-4 px-1.5">{ind.grain.split(" ")[0]}</Badge>
-                        </div>
+                        {!ind.withheld && (
+                          <div className="flex items-center justify-between pt-1 border-t border-border/50">
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <span className="text-[10px] text-muted-foreground cursor-help underline decoration-dotted">
+                                  {ind.source}
+                                </span>
+                              </TooltipTrigger>
+                              <TooltipContent side="bottom" className="max-w-xs">
+                                <p className="text-xs"><strong>Source:</strong> {ind.source}</p>
+                                <p className="text-xs"><strong>Updated:</strong> {ind.updated}</p>
+                                <p className="text-xs"><strong>Grain:</strong> {ind.grain}</p>
+                              </TooltipContent>
+                            </Tooltip>
+                            <Badge variant="outline" className="text-[9px] h-4 px-1.5">{ind.grain.split(" ")[0]}</Badge>
+                          </div>
+                        )}
                       </CardContent>
                     </Card>
                   </motion.div>
@@ -203,7 +205,7 @@ export default function LocalInsightEngine({ place }: { place: Place }) {
       </TooltipProvider>
 
       {/* Sources Table */}
-      <SourcesTable indicators={indicators} />
+      <SourcesTable indicators={indicators.filter((i) => !i.withheld)} />
     </div>
   );
 }

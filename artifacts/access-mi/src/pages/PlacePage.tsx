@@ -228,7 +228,7 @@ export default function PlacePage() {
                 <ACSIndicatorCard countyName={countyName} tableId="B19013" variableCode="B19013_001E" label="Median Household Income" unit="dollars" direction="higher-is-better" />
                 <ACSIndicatorCard countyName={countyName} tableId="B17001" variableCode="B17001_002E" label="Below Poverty Level" unit="percent" direction="lower-is-better" denominatorCode="B17001_001E" />
                 <ACSIndicatorCard countyName={countyName} tableId="B23025" variableCode="B23025_005E" label="Unemployed" unit="percent" direction="lower-is-better" denominatorCode="B23025_003E" />
-                <ACSIndicatorCard countyName={countyName} tableId="B23025" variableCode="B23025_002E" label="In Labor Force" unit="count" direction="higher-is-better" />
+                <ACSIndicatorCard countyName={countyName} tableId="B23025" variableCode="B23025_002E" label="In Labor Force" unit="count" />
               </div>
             </SectionErrorBoundary>
           </TabsContent>
@@ -236,9 +236,9 @@ export default function PlacePage() {
           <TabsContent value="housing" className="mt-6">
             <SectionErrorBoundary title="Housing data couldn't load.">
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                <ACSIndicatorCard countyName={countyName} tableId="B25064" variableCode="B25064_001E" label="Median Gross Rent" unit="dollars" direction="lower-is-better" />
+                <ACSIndicatorCard countyName={countyName} tableId="B25064" variableCode="B25064_001E" label="Median Gross Rent" unit="dollars" />
                 <ACSIndicatorCard countyName={countyName} tableId="B25001" variableCode="B25001_001E" label="Total Housing Units" unit="count" />
-                <ACSIndicatorCard countyName={countyName} tableId="B25003" variableCode="B25003_002E" label="Owner-Occupied" unit="percent" direction="higher-is-better" denominatorCode="B25003_001E" />
+                <ACSIndicatorCard countyName={countyName} tableId="B25003" variableCode="B25003_002E" label="Owner-Occupied" unit="percent" denominatorCode="B25003_001E" />
                 <ACSIndicatorCard countyName={countyName} tableId="B25003" variableCode="B25003_003E" label="Renter-Occupied" unit="percent" denominatorCode="B25003_001E" />
               </div>
             </SectionErrorBoundary>
@@ -247,8 +247,8 @@ export default function PlacePage() {
           <TabsContent value="education" className="mt-6">
             <SectionErrorBoundary title="Education data couldn't load.">
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                <ACSIndicatorCard countyName={countyName} tableId="B15003" variableCode="B15003_022E" label="Bachelor's Degree" unit="percent" direction="higher-is-better" denominatorCode="B15003_001E" />
-                <ACSIndicatorCard countyName={countyName} tableId="B15003" variableCode="B15003_023E" label="Master's Degree" unit="percent" direction="higher-is-better" denominatorCode="B15003_001E" />
+                <ACSIndicatorCard countyName={countyName} tableId="B15003" variableCode="B15003_022E" label="Bachelor's Degree" unit="percent" denominatorCode="B15003_001E" />
+                <ACSIndicatorCard countyName={countyName} tableId="B15003" variableCode="B15003_023E" label="Master's Degree" unit="percent" denominatorCode="B15003_001E" />
                 <ACSIndicatorCard countyName={countyName} tableId="B15003" variableCode="B15003_017E" label="High School Diploma" unit="percent" denominatorCode="B15003_001E" />
               </div>
             </SectionErrorBoundary>

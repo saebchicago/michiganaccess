@@ -78,10 +78,10 @@ function generateCSV(place: Place, indicators: PlaceIndicator[]): string {
       `"${ind.label}"`,
       `"${localValue}"`,
       ind.unit,
-      ind.stateAvg.toString(),
+      ind.withheld ? "Not available" : ind.stateAvg.toString(),
       deviation,
-      signal,
-      dirLabel,
+      ind.withheld ? "Not available" : signal,
+      ind.withheld ? "Not available" : dirLabel,
       `"${ind.implication.replace(/"/g, '""')}"`,
       `"${ind.source}"`,
       ind.sourceUrl,
@@ -105,7 +105,7 @@ function generateCSV(place: Place, indicators: PlaceIndicator[]): string {
 
 /* ── SVG Bar Chart for Executive Brief ── */
 function generateBarChartSVG(indicators: PlaceIndicator[]): string {
-  const top = indicators.slice(0, 6);
+  const top = indicators.filter((i) => !i.withheld).slice(0, 6);
   const barH = 28, gap = 8, labelW = 140, chartW = 400, maxBarW = 240;
   const totalH = top.length * (barH + gap) + 20;
   const maxVal = Math.max(...top.map(i => Math.max(i.numericValue, i.stateAvg)), 1);
@@ -139,7 +139,7 @@ function generateExecutiveBrief(place: Place, indicators: PlaceIndicator[]): str
   const today = new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
   const chartSVG = generateBarChartSVG(indicators);
 
-  const scorecard = indicators.slice(0, 8).map(ind => {
+  const scorecard = indicators.filter((i) => !i.withheld).slice(0, 8).map(ind => {
     const signal = classifySignal(ind);
     const dev = sanitizeDeviation(ind.numericValue, ind.stateAvg);
     const val = sanitizeValue(ind.value, ind.numericValue);
@@ -253,7 +253,6 @@ ${standouts.length > 0 ? `<div class="section">
     <tr><td style="padding:6px 10px;font-size:12px;">County Health Rankings</td><td style="padding:6px 10px;font-size:12px;">Health outcomes & behaviors</td><td style="padding:6px 10px;font-size:12px;">2025</td></tr>
     <tr><td style="padding:6px 10px;font-size:12px;">U.S. Census ACS 5-Year</td><td style="padding:6px 10px;font-size:12px;">Demographics, economics, housing</td><td style="padding:6px 10px;font-size:12px;">${ACS_KEY_VINTAGE}</td></tr>
     <tr><td style="padding:6px 10px;font-size:12px;">MDHHS / BLS LAUS</td><td style="padding:6px 10px;font-size:12px;">Employment, workforce</td><td style="padding:6px 10px;font-size:12px;">2024</td></tr>
-    <tr><td style="padding:6px 10px;font-size:12px;">DOE LEAD Tool</td><td style="padding:6px 10px;font-size:12px;">Energy burden estimates</td><td style="padding:6px 10px;font-size:12px;">2024</td></tr>
   </tbody></table>
 </div>
 

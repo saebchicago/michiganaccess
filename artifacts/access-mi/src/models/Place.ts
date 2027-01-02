@@ -3,6 +3,7 @@
  * Normalizes all geographic routes into a consistent Place type with fallback chains.
  */
 
+import { parseProviderRatio } from "@/lib/parseRatio";
 import { COUNTY_PROFILES, getCountyProfile, type CountyProfile } from "@/data/michigan-county-profiles";
 import { MICHIGAN_CITIES, zipToCounty } from "@/data/michigan-county-seats";
 import { getRegionForCounty, type MichiganRegion } from "@/data/michigan-regions";
@@ -42,6 +43,8 @@ export interface PlaceIndicator {
   sourceUrl: string;
   updated: string;
   grain: string;
+  /** No confirmed figure: show "Not available" and compare nothing. */
+  withheld?: boolean;
 }
 
 import { getCountyCrossDomain, MI_STATE_AVERAGES } from "@/data/cross-domain-indicators";
@@ -54,7 +57,6 @@ export const STATE_AVERAGES: Record<string, { value: number; label: string; unit
   uninsured: { value: 5, label: "Uninsured Rate", unit: "%" },
   pcRatio: { value: 1240, label: "Primary Care Ratio", unit: ":1" },
   foodInsecurity: { value: 13.3, label: "Food Insecurity", unit: "%" },
-  energyBurden: { value: 3.5, label: "Energy Burden", unit: "%" },
   broadband: { value: 87, label: "Broadband Access", unit: "%" },
   medianIncome: { value: MI_STATE_AVERAGES.medianIncome!, label: "Median Household Income", unit: "$" },
   povertyRate: { value: MI_STATE_AVERAGES.povertyRate!, label: "Poverty Rate", unit: "%" },
@@ -67,11 +69,6 @@ export const STATE_AVERAGES: Record<string, { value: number; label: string; unit
 function parseRate(val: string): number {
   const m = val.match(/([\d.]+)/);
   return m ? parseFloat(m[1]) : 0;
-}
-
-function parseRatio(val: string): number {
-  const m = val.match(/([\d,]+)/);
-  return m ? parseFloat(m[1].replace(",", "")) : 0;
 }
 
 // ── Resolver ──
@@ -291,7 +288,7 @@ export function buildFullIndicators(place: Place): PlaceIndicator[] {
     source: "County Health Rankings", sourceUrl: "https://www.countyhealthrankings.org/", updated: "2025", grain,
   });
 
-  const pcRatio = parseRatio(hh[1]?.value || "1,240:1");
+  const pcRatio = parseProviderRatio(hh[1]?.value || "1,240:1") ?? 0;
   indicators.push({
     id: "pc-ratio", domain: "health", label: "Primary Care Ratio",
     value: hh[1]?.value || "1,240:1", numericValue: pcRatio, unit: ":1",
@@ -351,14 +348,11 @@ export function buildFullIndicators(place: Place): PlaceIndicator[] {
   }
 
   // ── Energy Domain ──
-  const energyBurden = p.countyType === "rural" ? 4.2 : p.countyType === "suburban" ? 3.3 : 3.8;
   indicators.push({
     id: "energy-burden", domain: "energy", label: "Energy Burden",
-    value: `~${energyBurden}%`, numericValue: energyBurden, unit: "% of income",
-    stateAvg: 3.5, direction: "lower-is-better",
-    implication: energyBurden > 4 ? "Higher energy costs relative to income; LIHEAP may help." : energyBurden > 3.5 ? "Energy costs are slightly above the state average of 3.5%." : "Energy costs are at or below the state average.",
-    source: "DOE LEAD Tool (Estimated)", sourceUrl: "https://www.energy.gov/scep/slsc/lead-tool", updated: "2024",
-    grain: `Estimated from ${p.countyType} classification`,
+    value: "Not available", numericValue: 0, unit: "", stateAvg: 0, direction: "lower-is-better",
+    implication: "No confirmed source for a local energy burden figure. LIHEAP may help with energy costs.",
+    source: "Not available", sourceUrl: "", updated: "", grain: "Not available", withheld: true,
   });
 
   // ── Transportation Domain ──

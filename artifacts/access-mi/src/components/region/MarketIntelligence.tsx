@@ -1,3 +1,4 @@
+import { parseProviderRatio } from "@/lib/parseRatio";
 import { useMemo, useCallback } from "react";
 import { motion } from "framer-motion";
 import { TrendingUp, MapPin, AlertTriangle, Building2, FileDown } from "lucide-react";
@@ -30,7 +31,7 @@ function computeAccessGap(county: string) {
       else if (v > 12) sviScore += 1;
     }
     if (h.label === "Primary care ratio") {
-      const v = parseInt(h.value.split(":")[0].replace(/,/g, ""), 10);
+      const v = parseProviderRatio(h.value) ?? NaN;
       if (v > 2000) sviScore += 2;
       else if (v > 1400) sviScore += 1;
     }

@@ -1,3 +1,4 @@
+import { parseProviderRatio } from "@/lib/parseRatio";
 import type { SnapshotMetric } from "@/components/shared/SnapshotCard";
 import {
   getCountyProfile,
@@ -29,7 +30,7 @@ function parseRate(val: string): number {
 }
 
 function parseRatio(val: string): number {
-  return parseInt(val.split(":")[0].replace(/[^0-9]/g, ""), 10) || 0;
+  return parseProviderRatio(val) ?? 0;
 }
 
 // True when the source string carries a real numeric reading. A literal

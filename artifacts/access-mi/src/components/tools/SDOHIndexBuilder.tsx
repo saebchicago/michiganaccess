@@ -1,3 +1,4 @@
+import { parseProviderRatio } from "@/lib/parseRatio";
 import { useState, useMemo, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { RotateCcw, Download, ChevronDown, ChevronUp, Info } from "lucide-react";
@@ -31,9 +32,9 @@ const DIMENSIONS: SDOHDimension[] = [
       const cd = COUNTY_CROSS_DOMAIN[c];
       if (!p || !cd) return null;
       const uninsured = parseFloat(p.healthHighlights[0]?.value ?? "");
-      const pcp = parseInt((p.healthHighlights[1]?.value ?? "").replace(/[^0-9]/g, ""), 10);
+      const pcp = parseProviderRatio(p.healthHighlights[1]?.value);
       if (Number.isNaN(uninsured)) return null;
-      if (Number.isNaN(pcp)) return null;
+      if (pcp === null) return null;
       // Higher uninsured = worse; higher PCP ratio = worse
       return Math.min(100, (uninsured / 12) * 50 + (pcp / 8000) * 50);
     },
@@ -182,6 +183,7 @@ export default function SDOHIndexBuilder() {
                 vintage={ACS_KEY_VINTAGE}
                 method="An AccessMI index, not a measurement: each dimension rescales county figures to 0-100 against fixed caps AccessMI chose, then your slider weights combine them."
                 methodHref={METHODOLOGY_SDOH_HREF}
+                hoverOpen
               />
             </CardTitle>
             <p className="text-xs text-muted-foreground mt-1">

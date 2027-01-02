@@ -1,22 +1,14 @@
-import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   Zap, ArrowLeft, ExternalLink, Sun, Info, DollarSign,
 } from "lucide-react";
-import {
-  ScatterChart, Scatter, XAxis, YAxis, ZAxis, CartesianGrid,
-  Tooltip, ResponsiveContainer, Cell, ReferenceLine,
-  BarChart, Bar, Legend,
-} from "recharts";
 import Layout from "@/components/layout/Layout";
 import Breadcrumbs from "@/components/layout/Breadcrumbs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { usePageMeta } from "@/hooks/usePageMeta";
-import { MICHIGAN_ENERGY_BURDEN } from "@/data/environmentalData";
-import { ACS_COUNTY_INDICATORS, ACS_KEY_VINTAGE } from "@/data/acs-key-indicators.generated";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 20 },
@@ -33,24 +25,9 @@ const PROGRAMS = [
 export default function EnergyDeepDivePage() {
   usePageMeta({
     title: "Energy Burden Intelligence - Access Michigan",
-    description: "Michigan county energy burden analysis. Low-income households spend up to 12% of income on energy. LIHEAP, MiHER, solar potential data.",
+    description: "Michigan energy assistance and weatherization programs: LIHEAP, MiHER, Michigan Saves and WAP.",
     path: "/environment/energy",
   });
-
-  const scatterData = useMemo(() =>
-    MICHIGAN_ENERGY_BURDEN.map(e => ({
-      county: e.county,
-      income: ACS_COUNTY_INDICATORS[e.county]?.medianIncome,
-      burden: e.lowIncomeBurdenPct,
-      liheap: e.liheapEligibleHouseholds,
-    })),
-  []);
-
-  const barData = useMemo(() =>
-    [...MICHIGAN_ENERGY_BURDEN]
-      .sort((a, b) => b.lowIncomeBurdenPct - a.lowIncomeBurdenPct)
-      .map(e => ({ county: e.county, "Low-Income": e.lowIncomeBurdenPct })),
-  []);
 
   return (
     <Layout>
@@ -67,66 +44,19 @@ export default function EnergyDeepDivePage() {
               Michigan Energy Burden
             </motion.h1>
             <motion.p variants={fadeUp} custom={2} className="text-lg text-muted-foreground">
-              Low-income Michigan households spend up to 12% of their income on energy - 3x the national affordability target. Over 250,000 households are eligible for assistance.
+              Energy assistance and weatherization programs for Michigan households.
             </motion.p>
-            <motion.p variants={fadeUp} custom={3} className="text-xs text-muted-foreground/70 mt-2">ACEEE LEAD Tool 2023 · DOE · LIHEAP</motion.p>
           </motion.div>
         </div>
       </section>
 
       <div className="container py-10 space-y-10">
-        {/* Burden Comparison */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Low-Income Energy Burden by County</CardTitle>
-            <p className="text-xs text-muted-foreground">DOE target: energy costs below 6% of income. Source: ACEEE LEAD Tool 2023 / DOE</p>
-            <p className="text-xs text-muted-foreground">All-household burden: not available. The figures shown before followed from unsourced county incomes.</p>
+            <CardTitle className="text-base">Energy Burden by County</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="h-[350px]">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={barData} margin={{ left: 20 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                  <XAxis dataKey="county" tick={{ fontSize: 11 }} />
-                  <YAxis tick={{ fontSize: 11 }} unit="%" domain={[0, 15]} />
-                  <Tooltip contentStyle={{ fontSize: 11, borderRadius: 8 }} formatter={(v: number) => `${v}%`} />
-                  <Legend wrapperStyle={{ fontSize: 11 }} />
-                  <ReferenceLine y={6} stroke="#ef4444" strokeDasharray="6 4" label={{ value: "DOE 6% target", position: "right", style: { fontSize: 10, fill: "#ef4444" } }} />
-                  <Bar dataKey="Low-Income" fill="#ef4444" radius={[4, 4, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-            <p className="text-[9px] text-muted-foreground/60 mt-2">Illustrative - based on ACEEE LEAD Tool county-level estimates</p>
-          </CardContent>
-        </Card>
-
-        {/* Scatter: Income vs Burden */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Income vs. Energy Burden</CardTitle>
-            <p className="text-xs text-muted-foreground">Dot size = LIHEAP eligible households. Source: ACEEE LEAD Tool 2023 (burden) / Census ACS 5-year {ACS_KEY_VINTAGE} (income)</p>
-          </CardHeader>
-          <CardContent>
-            <div className="h-[350px]">
-              <ResponsiveContainer width="100%" height="100%">
-                <ScatterChart margin={{ top: 20, right: 30, bottom: 40, left: 20 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                  <XAxis type="number" dataKey="income" name="Median Income" tick={{ fontSize: 11 }}
-                    tickFormatter={v => `$${(v / 1000).toFixed(0)}k`}
-                    label={{ value: "Median Household Income", position: "bottom", offset: 20, style: { fontSize: 11 } }} />
-                  <YAxis type="number" dataKey="burden" name="Low-Income Burden" tick={{ fontSize: 11 }} unit="%"
-                    label={{ value: "Low-Income Energy Burden %", angle: -90, position: "insideLeft", offset: -5, style: { fontSize: 11 } }} />
-                  <ZAxis type="number" dataKey="liheap" range={[60, 300]} name="LIHEAP Eligible" />
-                  <ReferenceLine y={6} stroke="#ef4444" strokeDasharray="6 4" />
-                  <Tooltip contentStyle={{ fontSize: 11, borderRadius: 8 }}
-                    formatter={(val: number, name: string) => name === "LIHEAP Eligible" ? val.toLocaleString() : name === "Median Income" ? `$${val.toLocaleString()}` : `${val}%`}
-                    labelFormatter={(_, p) => p?.[0]?.payload?.county ? `${p[0].payload.county} County` : ""} />
-                  <Scatter data={scatterData}>
-                    {scatterData.map(e => <Cell key={e.county} fill={e.burden > 10 ? "#ef4444" : e.burden > 7 ? "#f59e0b" : "#22c55e"} />)}
-                  </Scatter>
-                </ScatterChart>
-              </ResponsiveContainer>
-            </div>
+            <p className="text-sm text-muted-foreground">Not available: no confirmed county-level source.</p>
           </CardContent>
         </Card>
 

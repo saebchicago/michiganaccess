@@ -14,7 +14,7 @@ import { ZIP_QUICKSTATS, ZIP_QUICKSTATS_SOURCE, reliableMedianIncome } from "@/d
 import { IRS_ZIP_DATA, IRS_SOI_VINTAGE } from "@/data/irs-zip-income";
 import { IrsLabel } from "@/components/zip/IrsNotes";
 import { SERVICE_AREA_EITC_METHOD } from "@/config/modeledMethods";
-import { MICHIGAN_GEOCARE } from "@/data/geocare";
+import { MICHIGAN_GEOCARE, GEOCARE_WITHHELD_REASON } from "@/data/geocare";
 import { ZIP_TO_COUNTY } from "@/data/michiganZips";
 import { toast } from "sonner";
 
@@ -144,7 +144,7 @@ export default function ServiceAreaPage() {
       avgFqhcPenetration: unservedCount > 0 ? totalUninsuredWeighted / unservedCount : null,
       totalUnservedLowIncome: withheldCount === 0 && unservedCount > 0 ? totalUnserved : null,
       unservedNote: withheldCount > 0
-        ? "Withheld: a HRSA count here exceeds the ZIP's Census population"
+        ? GEOCARE_WITHHELD_REASON
         : unservedCount === 0
           ? "No HRSA figure for these ZIPs"
           : unservedCount < zips.length
@@ -329,7 +329,7 @@ export default function ServiceAreaPage() {
                     </div>
                     <div>
                       <p className="text-lg font-bold">{stats.totalUnservedLowIncome?.toLocaleString() ?? "Not available"}</p>
-                      <p className="text-[10px] text-muted-foreground">FQHC Unserved Low-Income</p>
+                      <p className="text-[10px] text-muted-foreground">FQHC Unserved Low-Income (unverified)</p>
                       {stats.unservedNote && (
                         <p className="text-[10px] text-muted-foreground">{stats.unservedNote}</p>
                       )}
@@ -393,7 +393,7 @@ export default function ServiceAreaPage() {
         <Separator />
 
         <DataProvenance
-          source={`${ZIP_QUICKSTATS_SOURCE}, IRS SOI 2021, HRSA GeoCare 2023`}
+          source={`${ZIP_QUICKSTATS_SOURCE}, IRS SOI 2021, HRSA GeoCare 2023 (typed, unverified)`}
           updated="2025"
           methodologyHref="/methodology"
         />

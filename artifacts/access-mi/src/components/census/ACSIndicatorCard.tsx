@@ -55,7 +55,7 @@ function getSoWhat(label: string, numericVal: number | null, stateVal: number | 
 
 export default function ACSIndicatorCard({
   countyName, tableId, variableCode, label, unit,
-  stateAvgOverride, direction = "higher-is-better", denominatorCode,
+  stateAvgOverride, direction, denominatorCode,
 }: Props) {
   const fips = getCountyFips(countyName);
 
@@ -112,7 +112,8 @@ export default function ACSIndicatorCard({
     }
   }
 
-  const diff = numericVal !== null && stateVal !== null ? numericVal - stateVal : null;
+  // A verdict only where the caller says which way is better.
+  const diff = direction && numericVal !== null && stateVal !== null ? numericVal - stateVal : null;
   const isBetter = diff !== null ? (direction === "lower-is-better" ? diff < 0 : diff > 0) : null;
   const isNeutral = diff !== null ? Math.abs(diff / (stateVal || 1)) < 0.05 : true;
   const soWhat = getSoWhat(label, numericVal, stateVal, unit);
@@ -140,7 +141,8 @@ export default function ACSIndicatorCard({
         ) : (
           <div className="flex items-baseline gap-2">
             <span className="text-xl font-bold text-foreground">{displayValue}</span>
-            {moe !== null && moe > 0 && (
+            {/* Census margins are counts or dollars, so none is shown beside a percent. */}
+            {moe !== null && moe > 0 && unit !== "percent" && (
               <span className="text-[10px] text-muted-foreground">±{moe.toLocaleString()}</span>
             )}
             {reliability.status === "unavailable" && <MoeUnavailableNote />}

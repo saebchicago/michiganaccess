@@ -1,3 +1,4 @@
+import { parseProviderRatio } from "@/lib/parseRatio";
 import { MICHIGAN_COUNTIES } from "@/contexts/CountyContext";
 import { MI_COUNTY_FIPS } from "@/data/census-geographies";
 import { COUNTY_CROSS_DOMAIN } from "@/data/cross-domain-indicators";
@@ -65,7 +66,7 @@ function createPlaceholderDomainMetrics() {
 function buildPriorityDomainMetrics(county: keyof typeof PRIORITY_COUNTY_ZIPS) {
   const profile = COUNTY_PROFILES[county];
   const crossDomain = COUNTY_CROSS_DOMAIN[county];
-  const primaryCareRatio = Number.parseInt(profile.healthHighlights[1]?.value.replace(/[^0-9]/g, ""), 10) || null;
+  const primaryCareRatio = parseProviderRatio(profile.healthHighlights[1]?.value);
   const foodInsecurity = Number.parseFloat(profile.healthHighlights[2]?.value.replace(/[^0-9.]/g, "")) || null;
   const uninsuredRate = Number.parseFloat(profile.healthHighlights[0]?.value.replace(/[^0-9.]/g, "")) || null;
 

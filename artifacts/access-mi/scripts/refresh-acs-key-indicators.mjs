@@ -32,13 +32,14 @@ const v = (table, n) => `${table}_${String(n).padStart(3, "0")}E`;
 const range = (table, from, to) =>
   Array.from({ length: to - from + 1 }, (_, i) => v(table, from + i));
 
-/** field -> how it is computed. `pct` is 100 * sum(num) / (sum(den) - sum(less)). */
+/** field -> how it is computed. `total` is a plain sum of counts. `pct` is 100 * sum(num) / (sum(den) - sum(less)). */
 const FIELDS = {
   population: { cell: v("B01003", 1) },
   medianIncome: { cell: v("B19013", 1) },
   medianRent: { cell: v("B25064", 1) },
   medianIncomeMoe: { cell: "B19013_001M" },
   medianRentMoe: { cell: "B25064_001M" },
+  under200Poverty: { total: range("C17002", 2, 7) },
   povertyRate: { num: [v("B17001", 2)], den: [v("B17001", 1)] },
   rentBurden: { num: range("B25070", 7, 10), den: [v("B25070", 1)], less: [v("B25070", 11)] },
   vehicleAccess: { num: [v("B08201", 1)], minus: [v("B08201", 2)], den: [v("B08201", 1)] },
@@ -49,9 +50,9 @@ const FIELDS = {
 };
 const COUNTY_FIELDS = ["population", "medianIncome", "povertyRate", "medianRent", "rentBurden", "vehicleAccess", "commuteTime"];
 const STATE_FIELDS = [...COUNTY_FIELDS, "bachelorRate", "homeownershipRate", "unemploymentRate"];
-const ZCTA_FIELDS = ["population", "medianIncome", "medianIncomeMoe", "medianRent", "medianRentMoe"];
+const ZCTA_FIELDS = ["population", "medianIncome", "medianIncomeMoe", "medianRent", "medianRentMoe", "under200Poverty"];
 
-const varsOf = (f) => [f.cell, f.mean, f.over, ...(f.num ?? []), ...(f.minus ?? []), ...(f.den ?? []), ...(f.less ?? [])].filter(Boolean);
+const varsOf = (f) => [f.cell, f.mean, f.over, ...(f.total ?? []), ...(f.num ?? []), ...(f.minus ?? []), ...(f.den ?? []), ...(f.less ?? [])].filter(Boolean);
 const ALL_VARS = [...new Set(Object.values(FIELDS).flatMap(varsOf))];
 const TABLES = [...new Set(ALL_VARS.map((x) => x.split("_")[0]))].sort();
 
@@ -61,6 +62,7 @@ function compute(id, cells) {
   const sum = (names = []) =>
     names.reduce((s, n) => (s === null || get(n) === null ? null : s + get(n)), 0);
   if (f.cell) return get(f.cell);
+  if (f.total) return sum(f.total);
   if (f.mean) {
     const total = get(f.mean);
     const workers = get(f.over);
@@ -146,6 +148,7 @@ await writeFile(
  *   medianIncome       B19013_001E
  *   medianRent         B25064_001E
  *   *Moe               the matching _001M cell, 90% margin of error (ZCTAs)
+ *   under200Poverty    C17002_002E..007E, residents under 200% of poverty (ZCTAs)
  *   povertyRate        B17001_002E / B17001_001E
  *   rentBurden         (B25070_007E..010E) / (B25070_001E - B25070_011E), 30% or more
  *   vehicleAccess      (B08201_001E - B08201_002E) / B08201_001E
