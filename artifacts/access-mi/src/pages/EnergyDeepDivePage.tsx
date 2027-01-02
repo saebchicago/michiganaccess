@@ -15,11 +15,15 @@ const fadeUp = {
   visible: (i: number) => ({ opacity: 1, y: 0, transition: { delay: i * 0.08, duration: 0.5 } }),
 };
 
+// An amount or income limit is shown only where the linked agency page states it
+// (michigan.gov pages read 2027-01-02). The others are withheld.
+const NOT_CONFIRMED = "Amount not available: no confirmed source";
+
 const PROGRAMS = [
-  { name: "LIHEAP Michigan", amount: "$183.3M", desc: "Federal Low-Income Home Energy Assistance", eligibility: "Up to 150% FPL", url: "https://www.michigan.gov/mdhhs/assistance-programs/energy", source: "Verified anchor" },
-  { name: "MiHER", amount: "$211M", desc: "Michigan Healthy Environment & Resilience - up to $34K/household", eligibility: "Income-eligible households", url: "https://www.michigan.gov/egle/about/featured/miher", source: "Verified anchor" },
-  { name: "Michigan Saves", amount: "$96.6M financed", desc: "Green lending for energy efficiency upgrades", eligibility: "All Michigan residents", url: "https://michigansaves.org", source: "Verified anchor" },
-  { name: "Weatherization (WAP)", amount: "Varies", desc: "Free home weatherization for low-income households", eligibility: "Up to 200% FPL", url: "https://www.michigan.gov/mdhhs/assistance-programs/weatherization", source: "DOE WAP" },
+  { name: "LIHEAP Michigan", amount: NOT_CONFIRMED, desc: "Federal Low-Income Home Energy Assistance", eligibility: "See MDHHS emergency relief", url: "https://www.michigan.gov/mdhhs/assistance-programs/emergency-relief", source: "MDHHS" },
+  { name: "MiHER", amount: "$211M federal funding", desc: "Michigan Home Energy Rebates: $105.7M for HOMES and $105.3M for HEAR", eligibility: "Generally open to homeowners; some rebates depend on income", url: "https://www.michigan.gov/egle/about/organization/materials-management/energy/rfps-loans/home-energy-rebate-programs", source: "EGLE" },
+  { name: "Michigan Saves", amount: NOT_CONFIRMED, desc: "Green lending for energy efficiency upgrades", eligibility: "See Michigan Saves", url: "https://michigansaves.org", source: "Michigan Saves" },
+  { name: "Weatherization (WAP)", amount: "Free", desc: "Home weatherization for low-income households", eligibility: "Income at or below 200% of the federal poverty guidelines", url: "https://www.michigan.gov/mdhhs/assistance-programs/emergency-relief/energyweatherization", source: "MDHHS" },
 ];
 
 export default function EnergyDeepDivePage() {
@@ -67,9 +71,9 @@ export default function EnergyDeepDivePage() {
             {PROGRAMS.map(p => (
               <Card key={p.name} className="h-full">
                 <CardContent className="py-4">
-                  <div className="flex items-start justify-between mb-2">
+                  <div className="flex flex-wrap items-start justify-between gap-2 mb-2">
                     <h3 className="text-sm font-bold text-foreground">{p.name}</h3>
-                    <Badge variant="outline" className="text-[10px] font-bold tabular-nums">{p.amount}</Badge>
+                    <Badge variant="outline" className="text-[10px] font-bold tabular-nums whitespace-normal">{p.amount}</Badge>
                   </div>
                   <p className="text-xs text-muted-foreground mb-2">{p.desc}</p>
                   <p className="text-[10px] text-muted-foreground">Eligibility: {p.eligibility}</p>
@@ -94,11 +98,9 @@ export default function EnergyDeepDivePage() {
                 <h3 className="text-sm font-bold text-foreground mb-1">Solar Potential</h3>
                 <p className="text-xs text-muted-foreground leading-relaxed">
                   Despite its northern latitude, Michigan has significant solar potential - especially in southern counties.
-                  The MiHER program ($211M)
-                  and Michigan Saves ($96.6M financed in 2024) make solar more accessible than ever.
+                  The MiHER rebates and Michigan Saves loans can help pay for home energy upgrades.
                 </p>
-                <p className="text-[9px] text-muted-foreground/60 mt-1">Program figures: EGLE (MiHER) and Michigan Saves</p>
-              </div>
+                              </div>
             </div>
           </CardContent>
         </Card>
