@@ -433,8 +433,8 @@ export default function DataAndInsightsPage() {
                         Dual-Eligible Exposure
                       </h4>
                       <p className="text-xs text-muted-foreground">
-                        County-level view of Michiganders enrolled in both
-                        Medicare and Medicaid. Dual-eligibles are exempt from
+                        Modeled county-level view of Michiganders enrolled in
+                        both Medicare and Medicaid. Dual-eligibles are exempt from
                         P.L. 119-21 work requirements.
                       </p>
                       <span className="text-xs text-primary font-medium flex items-center gap-1">

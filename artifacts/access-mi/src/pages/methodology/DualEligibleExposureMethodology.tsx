@@ -1,12 +1,21 @@
 import { Link } from "react-router-dom";
 import Layout from "@/components/layout/Layout";
 import Breadcrumbs from "@/components/layout/Breadcrumbs";
+import { IntegrityBadge } from "@/components/chna/IntegrityBadge";
 import { usePageMeta } from "@/hooks/usePageMeta";
 
 // Change log - every methodology update must be recorded here
 // IMPORTANT: each entry must have a unique `id` field (not just `date`)
 // to prevent React duplicate-key warnings when multiple entries share a date.
 const CHANGE_LOG = [
+  {
+    id: "2027-01-02-labels",
+    date: "2027-01-02",
+    description:
+      "Labels only, no figure changed. The county ACS column is now named as survey-reported Medicare plus Medicaid or other means-tested " +
+      "coverage for ages 35 and older, the county allocations are marked modeled, the age and institution exclusions are stated, " +
+      "and a comparison with 2025 CMS county enrollment is added.",
+  },
   {
     id: "2026-04-09-initial",
     date: "2026-04-09",
@@ -31,7 +40,7 @@ export default function DualEligibleExposureMethodology() {
         "How county-level Medicare + Medicaid dual-eligible population distribution is computed using ACS B27010 county shares and MACPAC/KFF statewide figures. Includes §71119 exemption explanation and MSP §71101 provision context.",
       "url": "https://accessmi.org/methodology/dual-eligible-exposure",
       "datePublished": "2026-04-09",
-      "dateModified": "2026-04-09",
+      "dateModified": "2027-01-02",
       "author": { "@type": "Organization", "name": "accessmi.org", "url": "https://accessmi.org" },
       "about": "Dual-eligible (Medicare + Medicaid) population distribution in Michigan under P.L. 119-21 context",
     },
@@ -342,6 +351,39 @@ export default function DualEligibleExposureMethodology() {
         <section className="space-y-3">
           <h2 className="text-xl font-semibold">What this does not do</h2>
           <ul className="list-disc list-inside space-y-2 text-sm text-muted-foreground leading-relaxed">
+            <li>
+              Does not report county enrollment. The county survey figure is an
+              ACS estimate of people ages 35 and older in the civilian
+              noninstitutionalized population who report Medicare plus Medicaid
+              or other means-tested coverage. The page does not include people
+              under 35: Census table B27010 (5-year 2019-2023, cells 013 and 029)
+              reports 18,783 statewide under 35, against 216,635 for 35 and older.
+              People living in institutions such as nursing homes are not
+              surveyed in this table. The allocated low and high figures are
+              modeled.
+            </li>
+            <li>
+              County figures can differ from enrollment records. Compared with
+              the 2025 county monthly averages in CMS{" "}
+              <a
+                href="https://data.cms.gov/summary-statistics-on-beneficiary-enrollment/medicare-and-medicaid-reports/medicare-monthly-enrollment"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline hover:text-primary"
+              >
+                Medicare Monthly Enrollment
+              </a>
+              {" "}(data.cms.gov, retrieved January 2, 2027), the modeled low-to-high range contains the CMS dual-eligible
+              count in 34 of 83 counties. In 10 counties the nearer end of the
+              range differs from the CMS count by 20% or more (at most 39%).{" "}
+              <IntegrityBadge
+                label="MODELED"
+                source="AccessMI comparison of its county ranges with CMS Medicare Monthly Enrollment"
+                vintage="CMS 2025; ACS 2019-2023"
+                method="Why modeled: AccessMI calculated these counts; CMS does not publish them. For each county, the CMS 2025 monthly average of dual-eligible beneficiaries (DUAL_TOT_BENES) is checked against the modeled low-to-high range, and any gap to the nearer end is divided by the CMS count."
+                hoverOpen
+              />
+            </li>
             <li>
               Does not model §71101 (MSP streamlining rule delay) county-level impact.
               No Michigan-specific published source quantifies this by county; the ~34,000

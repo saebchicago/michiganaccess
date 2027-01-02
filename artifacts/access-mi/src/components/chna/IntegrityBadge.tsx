@@ -14,6 +14,12 @@ interface IntegrityBadgeProps {
   className?: string;
   /** Legend entry - explains the label, asserts nothing. See ProvenanceTag. */
   legend?: boolean;
+  /** Also open on hover and keyboard focus. See ProvenanceTag. */
+  hoverOpen?: boolean;
+  /** With hoverOpen: show the note in the page below the chip. */
+  inline?: boolean;
+  /** Short note without the label explainer and source paragraph. */
+  compact?: boolean;
 }
 
 /**
@@ -31,6 +37,9 @@ export function IntegrityBadge({
   methodHref,
   className,
   legend,
+  hoverOpen,
+  inline,
+  compact,
 }: IntegrityBadgeProps) {
   return (
     <ProvenanceTag
@@ -41,6 +50,9 @@ export function IntegrityBadge({
       methodHref={methodHref}
       className={className}
       legend={legend}
+      hoverOpen={hoverOpen}
+      inline={inline}
+      compact={compact}
     />
   );
 }
