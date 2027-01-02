@@ -193,11 +193,12 @@ const PLACE_STATE = `\\b(?:${PLACE_STATES})${NOT_A_MICHIGAN_PLACE}`;
 const PLAIN_CODES = "AK|AZ|AR|CO|CT|FL|GA|IA|IL|KS|KY|MN|MO|MS|NC|ND|NH|NJ|NM|NV|NY|OH|RI|SC|SD|TN|TX|UT|VT|WA|WI|WV|WY";
 const WORD_CODES = "HI|ID|IN|ME|OK|OR";
 const OTHER_CODES = "AL|CA|DE|LA|MA|MD|MT|NE|PA|VA";
-const CODE_ENDS = /^(?=\s*(?:$|[.?!,;)/])|\s+(?:and|or|vs|versus)\b|\s+\d{5}\b)/;
+const CODE_ENDS = /^(?=\s*(?:$|[.?!,;)\]/])|\s+(?:and|or|vs|versus)\b|\s+\d{5}\b)/;
 const IS_PLAIN_CODE = new RegExp(`^(?:${PLAIN_CODES})$`);
 const STATE_MENTIONS: { pattern: RegExp; kind: "name" | "place" | "code" | "word" }[] = [
   { pattern: new RegExp(OTHER_STATE, "gi"), kind: "name" },
   { pattern: new RegExp(PLACE_STATE, "gi"), kind: "place" },
+  { pattern: /\b(?:Del|Ind|Ont)\./g, kind: "name" },
   { pattern: new RegExp(`\\b(?:${PLAIN_CODES}|${OTHER_CODES})\\b`, "g"), kind: "code" },
   { pattern: new RegExp(`\\b(?:${WORD_CODES})\\b`, "g"), kind: "word" },
 ];
@@ -209,9 +210,22 @@ function readsAsCode(code: string, after: string, afterCounty: boolean): boolean
   if (code === "IN" && /^\s+\d{4}\b/.test(after)) return false; // "IN 2024"
   return afterCounty || IS_PLAIN_CODE.test(code) || CODE_ENDS.test(after);
 }
-// What may stand between a place and its state.
-const BEFORE_STATE =
-  /(?:\s*[,/(]\s*(?:(?:in|of)\s+)?(?:the state of\s+)?|\s+-\s+|\s+(?:(?:in|of)\s+)?(?:the state of\s+)?)$/i;
+// What may stand between a place and its state: punctuation, "in", or a clause that says where
+// the place is ("both in", "which is in", "located in", "over in", "both Ohio counties").
+const WHERE = "(?:(?:which (?:is|are)|both|all|located|over)\\s+)+";
+const BEFORE_STATE = new RegExp(
+  "(?:" +
+    "\\s*[,;/(\\[]\\s*(?:(?:in|of)\\s+)?(?:the state of\\s+)?" +
+    "|\\s+-\\s+" +
+    `|(?:\\s*,)?\\s+${WHERE}(?:in\\s+(?:the state of\\s+)?)?` +
+    // "poverty (in Ohio)"
+    "|(?:\\s+(?:poverty|unemployment|income|rent)(?: rate)?)?\\s*\\(\\s*(?:in\\s+)?" +
+    "|\\s+(?:(?:in|of)\\s+)?(?:the state of\\s+)?" +
+    ")$",
+  "i",
+);
+// "Wayne and Lake counties, just across in Indiana". After one county it is a neighbor.
+const ACROSS_FROM_LIST = /\bcounties(?:\s*,)?\s+just (?:across|over) in\s+$/i;
 const PLACE_BEFORE =
   /(?<![\w'-])(?:(?:st\.? ?|saint |grand[ -])?[\w'-]+)(?:\s+(?:county|counties|co\.?))?$/i;
 const LIST_BEFORE = /(?:\s*,\s*(?:(?:and|or)\s+)?|\s+(?:and|or|&)\s+)$/i;
@@ -228,9 +242,19 @@ const LIST_AFTER = new RegExp(
 // possessive, "near Ohio Monroe County" is about Monroe County.
 const OWNS = "(?:['’]s|(?<!\\b(?:near|to|with|than) \\w+))";
 const NEXT_NAME = "(?:\\s*,\\s*(?:and |or )?| and | or | ?& ?)";
+// Words that mean the state owns something else, not the county that comes later.
+const NOT_BETWEEN =
+  "(?:is|are|was|were|has|have|beats?|than|vs|versus|compare\\w*|against|and|or|to|in|for|of|with|" +
+  "rates?|income|median|unemployment|poverty|average|data|numbers|figures|stats|neighbou?r\\w*|border\\w*|" +
+  "worse|better|higher|lower|more|less|poorer|richer|below|above|like|unlike|behind|ahead|rank\\w*|near|from|by|" +
+  "residents?|families|helps?|affects?|law|policy|program|plan)";
+const DESCRIBED = `(?:(?!${NOT_BETWEEN}\\b)[\\w-]+,? ){1,4}?`;
+const OWNED_TAIL =
+  `(?:(?:${NEXT_NAME}[\\w'-]+)* counties\\b|(?:${NEXT_NAME}(?:${ANY_COUNTY})\\b)*(?: county\\b)?)`;
 const OWNED_COUNTY = new RegExp(
-  `\\b(?:${OTHER_STATES})(?:${OWNS} (?:${ANY_COUNTY})\\b` +
-    `(?:(?:${NEXT_NAME}[\\w'-]+)* counties\\b|(?:${NEXT_NAME}(?:${ANY_COUNTY})\\b)*(?: county\\b)?)` +
+  `\\b(?:${OTHER_STATES})(?:${OWNS} (?:${ANY_COUNTY})\\b${OWNED_TAIL}` +
+    // "Ohio's rural Wayne County", "Ohio's largest county, Wayne".
+    `|['\u2019]s ${DESCRIBED}(?:(?<=county,? )(?:${ANY_COUNTY})\\b|(?:${ANY_COUNTY})(?= count(?:y|ies)\\b))${OWNED_TAIL}` +
     `| county of [\\w.'-]+)`,
   "gi",
 );
@@ -242,7 +266,9 @@ const OWNED_BARE = new RegExp(
 const LEADING_STATE = new RegExp(
   `^\\W*(?:(?:\\w+ )?(?:in|for) (?:the state of )?${OTHER_STATE}\\s*[,:]` +
     `|in (?:the state of )?${OTHER_STATE}(?= (?:what|how|is|are|show|which|where|tell|give|does|do)\\b)` +
-    `|${OTHER_STATE}(?: (?:county|counties|poverty|data|rates?))*\\s*:)`,
+    `|${OTHER_STATE}(?: (?:county|counties|poverty|data|rates?))*\\s*:` +
+    // "Ohio - Wayne County poverty", "Ohio, Wayne County".
+    `|${OTHER_STATE}(?:\\s+-\\s+|\\s*,\\s*)(?:${ANY_COUNTY}) count(?:y|ies)\\b)`,
   "i",
 );
 const BARE_OTHER_STATE = new RegExp(OTHER_STATE, "i");
@@ -268,13 +294,21 @@ function outsideSpans(text: string): [number, number][] {
     for (const mention of text.matchAll(pattern)) {
       // "Wayne County - Ohio's neighbor": the state owns what follows.
       if (/^['’]s\b/i.test(text.slice(mention.index + mention[0].length))) continue;
-      const joint = BEFORE_STATE.exec(text.slice(0, mention.index));
+      const before = text.slice(0, mention.index);
+      const across = ACROSS_FROM_LIST.exec(before);
+      const joint = across
+        ? { 0: across[0], index: across.index + "counties".length }
+        : BEFORE_STATE.exec(before);
       if (!joint) continue;
-      const tight = !/[,/(-]|the state of/i.test(joint[0]);
+      const tight = !/[,;/([-]|the state of/i.test(joint[0]);
       if (tight && kind === "word") continue;
       const place = placeEndingAt(text, joint.index);
-      if (!place || (kind === "place" && (tight || !place.county))) continue;
+      if (!place) continue;
       const after = text.slice(mention.index + mention[0].length);
+      // Wyoming and Texas are also Michigan places. "Kent County Wyoming" is the city;
+      // "Kent County in Wyoming" is the state.
+      const saysIn = /^\s+in\s+$/i.test(joint[0]) && !/^\s+(?:city|heights)\b/i.test(after);
+      if (kind === "place" && (!place.county || (tight && !saysIn))) continue;
       if ((kind === "code" || kind === "word") && !readsAsCode(mention[0], after, place.county)) {
         continue;
       }
