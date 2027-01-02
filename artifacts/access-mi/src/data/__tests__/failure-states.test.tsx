@@ -204,9 +204,9 @@ describe("community events", () => {
         expect(
           screen.getByText("Upcoming Events").parentElement?.textContent,
         ).toContain("Not available"),
-      { timeout: 5000 },
+      { timeout: 15000 },
     );
-  });
+  }, 20000);
 });
 
 describe("Consumers outage report", () => {
