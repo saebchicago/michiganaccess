@@ -14,6 +14,8 @@ interface IntegrityBadgeProps {
   className?: string;
   /** Legend entry - explains the label, asserts nothing. See ProvenanceTag. */
   legend?: boolean;
+  /** Also open on hover and keyboard focus. See ProvenanceTag. */
+  hoverOpen?: boolean;
 }
 
 /**
@@ -31,6 +33,7 @@ export function IntegrityBadge({
   methodHref,
   className,
   legend,
+  hoverOpen,
 }: IntegrityBadgeProps) {
   return (
     <ProvenanceTag
@@ -41,6 +44,7 @@ export function IntegrityBadge({
       methodHref={methodHref}
       className={className}
       legend={legend}
+      hoverOpen={hoverOpen}
     />
   );
 }

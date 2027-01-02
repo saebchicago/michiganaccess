@@ -1,3 +1,4 @@
+import { useRef, useState } from "react";
 import {
   CheckCircle2,
   Calculator,
@@ -32,6 +33,11 @@ interface ProvenanceTagProps {
    * that names no source; check-page-provenance fails the build on those.
    */
   legend?: boolean;
+  /**
+   * Also open on mouse hover and keyboard focus, not only on click or tap.
+   * Enter or Space then moves focus into the note so its links are reachable.
+   */
+  hoverOpen?: boolean;
 }
 
 const STYLES: Record<
@@ -83,6 +89,7 @@ export function ProvenanceTag({
   methodHref,
   className,
   legend = false,
+  hoverOpen = false,
 }: ProvenanceTagProps) {
   const { classes, Icon, description } = STYLES[label];
   const provenance = [source, vintage].filter(Boolean).join(" - ");
@@ -93,17 +100,86 @@ export function ProvenanceTag({
     ? `${explainer} ${provenance}. Click to open source.`
     : `${explainer} Click for source ledger.`;
 
+  const [open, setOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const closeTimer = useRef<number | undefined>(undefined);
+  const press = useRef({ type: "", wasOpen: false });
+  const restoringFocus = useRef(false);
+
+  const show = () => {
+    window.clearTimeout(closeTimer.current);
+    setOpen(true);
+  };
+  // A short delay lets the pointer travel from the chip into the note.
+  const hideSoon = (e: React.PointerEvent) => {
+    if (e.pointerType !== "mouse") return;
+    window.clearTimeout(closeTimer.current);
+    closeTimer.current = window.setTimeout(() => {
+      const active = document.activeElement;
+      if (active === triggerRef.current || contentRef.current?.contains(active)) return;
+      setOpen(false);
+    }, 150);
+  };
+  const showOnHover = (e: React.PointerEvent) => {
+    if (e.pointerType === "mouse") show();
+  };
+
+  const hoverTriggerProps = hoverOpen
+    ? {
+        onPointerEnter: showOnHover,
+        onPointerLeave: hideSoon,
+        onPointerDown: (e: React.PointerEvent) => {
+          press.current = { type: e.pointerType, wasOpen: open };
+        },
+        onFocus: () => {
+          if (!restoringFocus.current) show();
+        },
+        onClick: (e: React.MouseEvent) => {
+          e.preventDefault(); // replaces the default open/close toggle
+          const fromKeyboard = e.detail === 0;
+          const secondTap =
+            !fromKeyboard && press.current.type === "touch" && press.current.wasOpen;
+          if (secondTap) {
+            setOpen(false);
+            return;
+          }
+          show();
+          if (fromKeyboard) {
+            window.setTimeout(() => contentRef.current?.querySelector("a")?.focus(), 0);
+          }
+        },
+      }
+    : {};
+
+  const hoverContentProps = hoverOpen
+    ? {
+        onPointerEnter: showOnHover,
+        onPointerLeave: hideSoon,
+        onOpenAutoFocus: (e: Event) => e.preventDefault(),
+        onCloseAutoFocus: (e: Event) => e.preventDefault(),
+        onEscapeKeyDown: () => {
+          if (!contentRef.current?.contains(document.activeElement)) return;
+          restoringFocus.current = true;
+          triggerRef.current?.focus();
+          restoringFocus.current = false;
+        },
+      }
+    : {};
+
   return (
-    <Popover>
+    <Popover {...(hoverOpen ? { open, onOpenChange: setOpen } : {})}>
       <PopoverTrigger asChild>
         <button
           type="button"
+          ref={triggerRef}
+          {...hoverTriggerProps}
           className={cn(
             "inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
             classes,
             className,
           )}
-          title={title}
+          title={hoverOpen ? undefined : title}
           aria-label={`Provenance: ${label}${source ? `. Source: ${source}` : ""}. ${method ? "Click for how this is calculated." : "Click for source ledger."}`}
         >
           <Icon className="h-2.5 w-2.5" aria-hidden="true" />
@@ -111,6 +187,8 @@ export function ProvenanceTag({
         </button>
       </PopoverTrigger>
       <PopoverContent
+        ref={contentRef}
+        {...hoverContentProps}
         className="max-h-[var(--radix-popover-content-available-height)] w-72 overflow-y-auto text-left text-xs normal-case tracking-normal"
         align="start"
         // Keep clear of the sticky header and the fixed bottom bars on phones.

@@ -19,7 +19,11 @@ import { DataProvenance } from "@/components/shared/DataProvenance";
 import { useDualEligibleExposure } from "@/hooks/useDualEligibleExposure";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { exportDualEligibleExposureCsv } from "@/lib/csv-export";
-import type { DualEligibleCountyEntry } from "@/data/dualEligibleExposureFallback";
+import {
+  DUAL_ELIGIBLE_ACS_VINTAGE,
+  type DualEligibleCountyEntry,
+} from "@/data/dualEligibleExposureFallback";
+import { DualAllocationBadge } from "@/components/shared/DualAllocationBadge";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -116,13 +120,13 @@ export default function DualEligibleExposurePage() {
   usePageMeta({
     title: "Dual-Eligible Exposure in Michigan | accessmi.org",
     description:
-      "County-level view of Michiganders enrolled in both Medicare and Medicaid. Dual-eligibles are exempt from P.L. 119-21 work requirements. This map shows where they live.",
+      "Modeled county-level view of Michiganders enrolled in both Medicare and Medicaid. Dual-eligibles are exempt from P.L. 119-21 work requirements. This map shows where they live.",
     path: "/data/dual-eligible-exposure",
     jsonLd: {
       "@type": "Dataset",
       name: "Michigan Dual-Eligible Exposure Map - Medicare + Medicaid County Distribution",
       description:
-        "County-level view of Michigan residents enrolled in both Medicare and Medicaid simultaneously. ACS B27010 county shares applied to MACPAC 2022 / KFF 2024–2025 statewide range (335,000–405,000). Dual-eligible residents are exempt from P.L. 119-21 work requirements.",
+        "Modeled county-level view of Michigan residents enrolled in both Medicare and Medicaid simultaneously. ACS B27010 county shares applied to MACPAC 2022 / KFF 2024–2025 statewide range (335,000–405,000). Dual-eligible residents are exempt from P.L. 119-21 work requirements.",
       url: "https://accessmi.org/data/dual-eligible-exposure",
       creator: {
         "@type": "Organization",
@@ -130,7 +134,7 @@ export default function DualEligibleExposurePage() {
         url: "https://accessmi.org",
       },
       datePublished: "2026-04-09",
-      dateModified: "2026-04-09",
+      dateModified: "2027-01-02",
       spatialCoverage: "Michigan",
       temporalCoverage: "2023",
       keywords: [
@@ -205,8 +209,8 @@ export default function DualEligibleExposurePage() {
                 Dual-Eligible Exposure in Michigan
               </h1>
               <p className="text-muted-foreground mt-1">
-                County-level view of Michiganders enrolled in both Medicare and
-                Medicaid. Dual-eligible residents are exempt from P.L. 119-21
+                Modeled county-level view of Michiganders enrolled in both
+                Medicare and Medicaid. Dual-eligible residents are exempt from P.L. 119-21
                 work requirements. This map shows where they live.
               </p>
             </div>
@@ -272,7 +276,7 @@ export default function DualEligibleExposurePage() {
               testId="dual-stat-counties"
               icon={<MapPin className="h-5 w-5" />}
               value={isLoading ? "…" : String(COUNTIES_COVERED)}
-              label="Michigan counties with dual-eligible data (ACS B27010 5-year 2019-2023)"
+              label={`Michigan counties with survey data on Medicare and Medicaid coverage (ACS B27010 5-year ${DUAL_ELIGIBLE_ACS_VINTAGE})`}
               scope="Complete statewide coverage"
               provenance={
                 <DataProvenance
@@ -289,7 +293,7 @@ export default function DualEligibleExposurePage() {
               testId="dual-stat-median"
               icon={<Activity className="h-5 w-5" />}
               value={isLoading ? "…" : `~${fmtN(medianAcsDualEstimate)}`}
-              label="Median Michigan county dual-eligible population (ACS)"
+              label={`Median county: people 35 and older reporting both Medicare and Medicaid coverage (ACS survey, ${DUAL_ELIGIBLE_ACS_VINTAGE})`}
               scope="Half of Michigan counties have more, half have fewer"
               provenance={
                 <DataProvenance
@@ -342,7 +346,7 @@ export default function DualEligibleExposurePage() {
                   <th className="text-right px-4 py-3" aria-sort={sortKey === "acsDualEstimate" ? (sortDir === "asc" ? "ascending" : "descending") : undefined}>
                     <SortButton
                       col="acsDualEstimate"
-                      label="ACS dual-eligible count"
+                      label={`ACS survey: Medicare and Medicaid coverage, ages 35+ (${DUAL_ELIGIBLE_ACS_VINTAGE})`}
                       sortKey={sortKey}
                       sortDir={sortDir}
                       onSort={handleSort}
@@ -352,7 +356,7 @@ export default function DualEligibleExposurePage() {
                     <div className="flex flex-col items-end gap-0.5">
                       <SortButton
                         col="allocatedLow"
-                        label="Allocated low"
+                        label="Allocated low (modeled)"
                         sortKey={sortKey}
                         sortDir={sortDir}
                         onSort={handleSort}
@@ -360,13 +364,14 @@ export default function DualEligibleExposurePage() {
                       <span className="text-[9px] text-muted-foreground/70 font-normal">
                         Proportional allocation from state range
                       </span>
+                      <DualAllocationBadge />
                     </div>
                   </th>
                   <th className="text-right px-4 py-3 text-muted-foreground text-xs font-medium" aria-sort={sortKey === "allocatedHigh" ? (sortDir === "asc" ? "ascending" : "descending") : undefined}>
                     <div className="flex flex-col items-end gap-0.5">
                       <SortButton
                         col="allocatedHigh"
-                        label="Allocated high"
+                        label="Allocated high (modeled)"
                         sortKey={sortKey}
                         sortDir={sortDir}
                         onSort={handleSort}
@@ -374,6 +379,7 @@ export default function DualEligibleExposurePage() {
                       <span className="text-[9px] text-muted-foreground/70 font-normal">
                         Proportional allocation from state range
                       </span>
+                      <DualAllocationBadge />
                     </div>
                   </th>
                 </tr>
@@ -420,17 +426,23 @@ export default function DualEligibleExposurePage() {
                 <tr>
                   <td colSpan={4} className="px-4 py-3">
                     <DataProvenance
-                      sourceName="ACS B27010 5-year 2019-2023 × MACPAC/KFF statewide range (335,000–405,000)"
+                      sourceName={`ACS B27010 5-year ${DUAL_ELIGIBLE_ACS_VINTAGE} × MACPAC/KFF statewide range (335,000–405,000)`}
                       sourceUrl="https://data.census.gov/table/ACSDT5Y2023.B27010"
                       asOfDate="2023"
                       cadence="Updated when MACPAC or KFF publish revised Michigan figures"
-                      dataKind="measured"
+                      dataKind="modeled"
                       methodologyUrl={METHODOLOGY_URL}
                       compact
                     />
+                    <div className="mt-1">
+                      <DualAllocationBadge />
+                    </div>
                     <p className="text-[10px] text-muted-foreground mt-1">
-                      ACS dual-eligible count: B27010_046E (ages 35–64) +
-                      B27010_062E (ages 65+) per county. Allocated low/high:
+                      ACS survey column: people reporting both Medicare and
+                      Medicaid or other means-tested coverage, B27010_046E
+                      (ages 35–64) + B27010_062E (ages 65+) per county. It is a
+                      survey estimate that leaves out people under 35, not an
+                      enrollment count. Allocated low/high (modeled):
                       county ACS share × statewide range endpoints (335,000 /
                       405,000). ACS statewide total used as denominator:
                       216,635.{" "}

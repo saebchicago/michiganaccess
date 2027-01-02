@@ -788,7 +788,7 @@ export const ROUTE_META: RouteMeta[] = [
     path: "/data/dual-eligible-exposure",
     title: "Dual-Eligible Exposure in Michigan | accessmi.org",
     description:
-      "County-level view of Michiganders enrolled in both Medicare and Medicaid. Dual-eligibles are exempt from P.L. 119-21 work requirements. This map shows where they live.",
+      "Modeled county-level view of Michiganders enrolled in both Medicare and Medicaid. Dual-eligibles are exempt from P.L. 119-21 work requirements. This map shows where they live.",
     h1: "Dual-Eligible Exposure in Michigan",
     summary: "Where Michiganders enrolled in both Medicare and Medicaid live.",
   },

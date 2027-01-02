@@ -1,6 +1,8 @@
 // Client-side CSV export utility for coverage-at-risk data tables.
 // Each export includes metadata header rows so the file is self-documenting.
 
+import { DUAL_ELIGIBLE_ACS_VINTAGE } from "@/data/dualEligibleExposureFallback";
+
 type CellValue = string | number | null | undefined;
 
 interface CsvRow {
@@ -91,13 +93,15 @@ export function exportDualEligibleExposureCsv(
   }>,
 ): void {
   const date = new Date().toISOString().slice(0, 10);
+  const surveyColumn = `acs_survey_medicare_and_medicaid_ages_35_plus_${DUAL_ELIGIBLE_ACS_VINTAGE.replace("-", "_")}`;
   const meta = [
     `accessmi.org - Michigan Dual-Eligible Exposure Map`,
     `Generated: ${date}`,
     `Framing: "Two programs, shared geography" - descriptive intersection, not a coverage-loss claim`,
     `Dual-eligible residents are exempt from P.L. 119-21 work requirements (§71119 applies to expansion enrollees only)`,
     `State range: ~335,000–405,000 Michigan dual-eligible residents (MACPAC CY2022 / KFF 2024–2025)`,
-    `County allocation: ACS B27010 5-year 2019-2023 county shares × statewide range endpoints`,
+    `County allocation (MODELED, not enrollment records): ACS B27010 5-year ${DUAL_ELIGIBLE_ACS_VINTAGE} county shares × statewide range endpoints (335,000 KFF 2025; 405,000 MACPAC CY2022)`,
+    `ACS survey column: people ages 35+ reporting both Medicare and Medicaid or other means-tested coverage. A survey estimate, not an enrollment count`,
     `ACS denominator: 216,635 (sum of B27010_046E + B27010_062E for all 83 Michigan counties)`,
     `Methodology: https://accessmi.org/methodology/dual-eligible-exposure`,
     `IMPORTANT: ACS values are survey estimates with margins of error. Small-county figures have high relative MoE.`,
@@ -105,16 +109,16 @@ export function exportDualEligibleExposureCsv(
   const headers = [
     "county",
     "fips",
-    "acs_dual_estimate_b27010_2023",
-    "allocated_low",
-    "allocated_high",
+    surveyColumn,
+    "modeled_allocated_low",
+    "modeled_allocated_high",
   ];
   const rows = entries.map((e) => ({
     county: e.county,
     fips: e.fips,
-    acs_dual_estimate_b27010_2023: e.acsDualEstimate,
-    allocated_low: e.allocatedLow,
-    allocated_high: e.allocatedHigh,
+    [surveyColumn]: e.acsDualEstimate,
+    modeled_allocated_low: e.allocatedLow,
+    modeled_allocated_high: e.allocatedHigh,
   }));
   triggerDownload(
     buildCsv(headers, rows, meta),

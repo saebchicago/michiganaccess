@@ -8,6 +8,13 @@ import { usePageMeta } from "@/hooks/usePageMeta";
 // to prevent React duplicate-key warnings when multiple entries share a date.
 const CHANGE_LOG = [
   {
+    id: "2027-01-02-labels",
+    date: "2027-01-02",
+    description:
+      "Labels only, no figure changed. The county ACS column is now named as survey-reported Medicare and Medicaid " +
+      "coverage for ages 35 and older, the county allocations are marked modeled, and the age and institution exclusions are stated.",
+  },
+  {
     id: "2026-04-09-initial",
     date: "2026-04-09",
     description:
@@ -31,7 +38,7 @@ export default function DualEligibleExposureMethodology() {
         "How county-level Medicare + Medicaid dual-eligible population distribution is computed using ACS B27010 county shares and MACPAC/KFF statewide figures. Includes §71119 exemption explanation and MSP §71101 provision context.",
       "url": "https://accessmi.org/methodology/dual-eligible-exposure",
       "datePublished": "2026-04-09",
-      "dateModified": "2026-04-09",
+      "dateModified": "2027-01-02",
       "author": { "@type": "Organization", "name": "accessmi.org", "url": "https://accessmi.org" },
       "about": "Dual-eligible (Medicare + Medicaid) population distribution in Michigan under P.L. 119-21 context",
     },
@@ -342,6 +349,14 @@ export default function DualEligibleExposureMethodology() {
         <section className="space-y-3">
           <h2 className="text-xl font-semibold">What this does not do</h2>
           <ul className="list-disc list-inside space-y-2 text-sm text-muted-foreground leading-relaxed">
+            <li>
+              Does not report county enrollment. The county survey figure is an
+              ACS estimate of people ages 35 and older in the civilian
+              noninstitutionalized population who report both Medicare and
+              Medicaid or other means-tested coverage. People under 35 and
+              people living in institutions such as nursing homes are not in it.
+              The allocated low and high figures are modeled.
+            </li>
             <li>
               Does not model §71101 (MSP streamlining rule delay) county-level impact.
               No Michigan-specific published source quantifies this by county; the ~34,000

@@ -1,0 +1,80 @@
+import React from "react";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+import { MemoryRouter } from "react-router-dom";
+import { DualAllocationBadge } from "@/components/shared/DualAllocationBadge";
+import { DUAL_ELIGIBLE_ACS_VINTAGE } from "@/data/dualEligibleExposureFallback";
+import { DUAL_ELIGIBLE_EXPOSURE_FALLBACK } from "@/data/dualEligibleExposureFallback";
+import DualEligibleExposurePage from "../DualEligibleExposurePage";
+
+vi.mock("@/components/layout/Layout", () => ({
+  default: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+}));
+vi.mock("@/hooks/usePageMeta", () => ({ usePageMeta: () => {} }));
+vi.mock("@/hooks/useDualEligibleExposure", () => ({
+  useDualEligibleExposure: () => ({ data: DUAL_ELIGIBLE_EXPOSURE_FALLBACK, isLoading: false }),
+}));
+
+const chip = () => screen.getByRole("button", { name: /provenance: modeled/i });
+const note = () => screen.queryByRole("dialog", { name: "MODELED explanation" });
+const renderChip = () =>
+  render(
+    <MemoryRouter>
+      <DualAllocationBadge />
+      <button type="button">after</button>
+    </MemoryRouter>,
+  );
+
+describe("dual-eligible labels", () => {
+  it("names the survey column and marks the allocations modeled", () => {
+    render(
+      <MemoryRouter>
+        <DualEligibleExposurePage />
+      </MemoryRouter>,
+    );
+    expect(
+      screen.getByRole("button", {
+        name: `ACS survey: Medicare and Medicaid coverage, ages 35+ (${DUAL_ELIGIBLE_ACS_VINTAGE})`,
+      }),
+    ).toBeInTheDocument();
+    // one per allocated column and one under the table
+    expect(screen.getAllByRole("button", { name: /provenance: modeled/i })).toHaveLength(3);
+    expect(document.body.textContent).not.toMatch(/dual-eligible (count|population \(ACS\))/i);
+  });
+
+  it("opens on keyboard focus, and Enter moves into the note and its method link", async () => {
+    const user = userEvent.setup();
+    renderChip();
+    await user.tab();
+    expect(chip()).toHaveFocus();
+    expect(note()).toHaveTextContent(/Why modeled: these county figures are not enrollment records/);
+    expect(note()).toHaveTextContent(/334,716/);
+    expect(note()).toHaveTextContent(/MACPAC Data Book, calendar year 2022/);
+    await user.keyboard("{Enter}");
+    const method = screen.getByRole("link", { name: /how this is calculated/i });
+    await vi.waitFor(() => expect(method).toHaveFocus());
+    expect(method).toHaveAttribute("href", "/methodology/dual-eligible-exposure");
+    await user.keyboard("{Escape}");
+    expect(note()).not.toBeInTheDocument();
+    expect(chip()).toHaveFocus();
+  });
+
+  it("opens on hover and closes when the pointer leaves", async () => {
+    const user = userEvent.setup();
+    renderChip();
+    await user.hover(chip());
+    expect(note()).toBeInTheDocument();
+    await user.unhover(chip());
+    await vi.waitFor(() => expect(note()).not.toBeInTheDocument());
+  });
+
+  it("opens on tap and closes on a second tap", async () => {
+    const user = userEvent.setup();
+    renderChip();
+    await user.pointer({ keys: "[TouchA]", target: chip() });
+    expect(note()).toBeInTheDocument();
+    await user.pointer({ keys: "[TouchA]", target: chip() });
+    expect(note()).not.toBeInTheDocument();
+  });
+});

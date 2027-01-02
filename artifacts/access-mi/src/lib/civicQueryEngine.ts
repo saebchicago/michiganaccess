@@ -116,14 +116,39 @@ export interface CivicAnswer {
 
 const ALL_COUNTIES = Object.keys(COUNTY_PROFILES);
 
+/**
+ * County names that are also everyday words or parts of other place names
+ * ("Great Lakes", "Green Bay", "Bay City"). These need "County" after them, or
+ * to close a phrase such as "poverty in Lake".
+ */
+const AMBIGUOUS_COUNTIES = new Set(["Bay", "Iron", "Lake"]);
+
+function countyPattern(county: string): RegExp {
+  const name = county.replace(/^St\. /, "(?:st\\.?|saint) ");
+  const whole = `\\b${name}\\b`;
+  return new RegExp(
+    AMBIGUOUS_COUNTIES.has(county)
+      ? `${whole}(?= county\\b)|(?<=\\b(?:in|for) )${whole}(?=\\s*(?:[?.!,]|$))`
+      : whole,
+    "i",
+  );
+}
+
+// Longest names first, so a longer county name wins over a shorter one.
+const COUNTY_PATTERNS = [...ALL_COUNTIES]
+  .sort((a, b) => b.length - a.length)
+  .map((county) => [county, countyPattern(county)] as const);
+
 export function detectCounty(text: string): string | null {
-  const lower = text.toLowerCase();
-  // Exact match first (longest county names win to prevent "Van" matching "Van Buren")
-  const sorted = [...ALL_COUNTIES].sort((a, b) => b.length - a.length);
-  for (const c of sorted) {
-    if (lower.includes(c.toLowerCase())) return c;
-  }
-  return null;
+  return COUNTY_PATTERNS.find(([, pattern]) => pattern.test(text))?.[0] ?? null;
+}
+
+/** Another state named, with no mention of Michigan: "Wayne County, Ohio". */
+const OTHER_STATE =
+  /\b(?:Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New (?:Hampshire|Jersey|Mexico|York)|North (?:Carolina|Dakota)|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode Island|South (?:Carolina|Dakota)|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West Virginia|Wisconsin|Wyoming)\b/i;
+
+function isOutsideMichigan(text: string): boolean {
+  return OTHER_STATE.test(text) && !/\bmichigan\b/i.test(text);
 }
 
 // ── Topic Detection ───────────────────────────────────────────────────────
@@ -369,15 +394,8 @@ function resolveFoodInsecurity(county: string): CivicDataPoint[] {
   }
 
   const cd = getCountyCrossDomain(county);
-  if (cd.povertyRate !== null) {
-    points.push({
-      label: "Poverty rate",
-      value: `${cd.povertyRate}%`,
-      valueLabel: "VERIFIED",
-      source: "ACS 5-year 2018-2022 (NCES/MI DOE 2023)",
-      vintage: "2022",
-    });
-  }
+  const povertyRate = povertyPoint(county, cd.povertyRate);
+  if (povertyRate) points.push({ ...povertyRate, note: undefined });
   if (cd.medianIncome !== null) {
     points.push({
       label: "Median household income",
@@ -1003,7 +1021,11 @@ function buildNarrative(
       parts.push(`a poverty rate of ${poverty.value} [${poverty.valueLabel}]`);
     if (alice)
       parts.push(
-        `${alice.value} of households below the ALICE economic survival threshold [${alice.valueLabel}]`,
+        `${alice.value} of households below the ALICE economic survival threshold${
+          alice.label.includes("statewide")
+            ? ` (statewide, not a ${countyLabel} figure)`
+            : ""
+        } [${alice.valueLabel}]`,
       );
     narrative =
       `${countyLabel}: ` +
@@ -1020,6 +1042,11 @@ function buildNarrative(
     narrative = `${countyLabel} data from AccessMI on-site sources. Each figure below carries its provenance label (VERIFIED = primary source data; MODELED = statistical estimate).`;
   }
 
+  const povertyRate = points.find((p) => p.label === "Poverty rate");
+  if (povertyRate) {
+    narrative += ` Poverty rate source: ${povertyRate.value} for ${countyLabel}, Michigan, ${povertyRate.source}.`;
+  }
+
   return {
     headline,
     narrative,
@@ -1030,7 +1057,8 @@ function buildNarrative(
 // ── Main Query Function ───────────────────────────────────────────────────
 
 export function queryCivicData(question: string): CivicAnswer {
-  const county = detectCounty(question);
+  const outsideMichigan = isOutsideMichigan(question);
+  const county = outsideMichigan ? null : detectCounty(question);
   const topic = detectTopic(question);
 
   const disclaimer =
@@ -1041,9 +1069,12 @@ export function queryCivicData(question: string): CivicAnswer {
       question,
       county: null,
       topic,
-      headline: "Specify a Michigan county to get data",
-      narrative:
-        "Please name a Michigan county in your question (e.g., 'Wayne County', 'Alcona County') to retrieve specific data. AccessMI covers all 83 Michigan counties.",
+      headline: outsideMichigan
+        ? "AccessMI covers Michigan only"
+        : "Specify a Michigan county to get data",
+      narrative: outsideMichigan
+        ? "AccessMI has no data for places in other states. Name a Michigan county to get its figures."
+        : "Please name a Michigan county in your question (e.g., 'Wayne County', 'Alcona County') to retrieve specific data. AccessMI covers all 83 Michigan counties.",
       dataPoints: [],
       confidence: "none",
       suggestions: [
