@@ -3,22 +3,19 @@ import {
   DISPLAY_RANGE_HIGH,
   DISPLAY_RANGE_LOW,
   DUAL_ELIGIBLE_ACS_VINTAGE,
-  KFF_MICHIGAN_DUAL_TOTAL_2025,
 } from "@/data/dualEligibleExposureFallback";
 
 const n = (v: number) => v.toLocaleString("en-US");
 
 export const DUAL_ALLOCATION_METHOD =
-  "Why modeled: these county figures are not enrollment records. AccessMI " +
-  "splits a statewide enrollment range by each county's share of a Census " +
-  "survey estimate (ACS B27010: people 35 and older reporting both Medicare " +
-  `and Medicaid or other means-tested coverage, ${DUAL_ELIGIBLE_ACS_VINTAGE}). ` +
-  `Low is the share times ${n(DISPLAY_RANGE_LOW)} (KFF January 2025 figure, ` +
-  `${n(KFF_MICHIGAN_DUAL_TOTAL_2025)}, rounded). High is the share times ` +
-  `${n(DISPLAY_RANGE_HIGH)} (MACPAC Data Book, calendar year 2022).`;
+  "Why modeled: not an enrollment record. A statewide range " +
+  `(${n(DISPLAY_RANGE_LOW)} to ${n(DISPLAY_RANGE_HIGH)}, as recorded from KFF 2025 and MACPAC 2022) ` +
+  "is split by each county's share of Census survey responses " +
+  `(ages 35+, ACS ${DUAL_ELIGIBLE_ACS_VINTAGE}). ` +
+  "Some county figures differ from 2025 CMS enrollment counts by tens of percent.";
 
 /** MODELED chip for the county allocation, with the reason and the method. */
-export function DualAllocationBadge() {
+export function DualAllocationBadge({ inline = false }: { inline?: boolean }) {
   return (
     <IntegrityBadge
       label="MODELED"
@@ -27,6 +24,7 @@ export function DualAllocationBadge() {
       method={DUAL_ALLOCATION_METHOD}
       methodHref="/methodology/dual-eligible-exposure"
       hoverOpen
+      inline={inline}
     />
   );
 }

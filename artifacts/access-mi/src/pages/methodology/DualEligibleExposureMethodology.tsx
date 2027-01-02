@@ -11,8 +11,9 @@ const CHANGE_LOG = [
     id: "2027-01-02-labels",
     date: "2027-01-02",
     description:
-      "Labels only, no figure changed. The county ACS column is now named as survey-reported Medicare and Medicaid " +
-      "coverage for ages 35 and older, the county allocations are marked modeled, and the age and institution exclusions are stated.",
+      "Labels only, no figure changed. The county ACS column is now named as survey-reported Medicare plus Medicaid or other means-tested " +
+      "coverage for ages 35 and older, the county allocations are marked modeled, the age and institution exclusions are stated, " +
+      "and a comparison with 2025 CMS county enrollment is added.",
   },
   {
     id: "2026-04-09-initial",
@@ -352,10 +353,28 @@ export default function DualEligibleExposureMethodology() {
             <li>
               Does not report county enrollment. The county survey figure is an
               ACS estimate of people ages 35 and older in the civilian
-              noninstitutionalized population who report both Medicare and
-              Medicaid or other means-tested coverage. People under 35 and
-              people living in institutions such as nursing homes are not in it.
-              The allocated low and high figures are modeled.
+              noninstitutionalized population who report Medicare plus Medicaid
+              or other means-tested coverage. The page does not include people
+              under 35: Census table B27010 (5-year 2019-2023, cells 013 and 029)
+              reports 18,783 statewide under 35, against 216,635 for 35 and older.
+              People living in institutions such as nursing homes are not
+              surveyed in this table. The allocated low and high figures are
+              modeled.
+            </li>
+            <li>
+              County figures can differ from enrollment records. Compared with
+              the 2025 annual county figures in CMS{" "}
+              <a
+                href="https://data.cms.gov/summary-statistics-on-beneficiary-enrollment/medicare-and-medicaid-reports/medicare-monthly-enrollment"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline hover:text-primary"
+              >
+                Medicare Monthly Enrollment
+              </a>
+              , the modeled low-to-high range contains the CMS dual-eligible
+              count in 34 of 83 counties. In 10 counties the nearer end of the
+              range differs from the CMS count by 20% or more (at most 39%).
             </li>
             <li>
               Does not model §71101 (MSP streamlining rule delay) county-level impact.

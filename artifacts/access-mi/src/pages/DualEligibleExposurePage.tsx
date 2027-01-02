@@ -276,7 +276,7 @@ export default function DualEligibleExposurePage() {
               testId="dual-stat-counties"
               icon={<MapPin className="h-5 w-5" />}
               value={isLoading ? "…" : String(COUNTIES_COVERED)}
-              label={`Michigan counties with survey data on Medicare and Medicaid coverage (ACS B27010 5-year ${DUAL_ELIGIBLE_ACS_VINTAGE})`}
+              label={`Michigan counties with survey data on Medicare plus Medicaid or other means-tested coverage (ACS B27010 5-year ${DUAL_ELIGIBLE_ACS_VINTAGE})`}
               scope="Complete statewide coverage"
               provenance={
                 <DataProvenance
@@ -293,7 +293,7 @@ export default function DualEligibleExposurePage() {
               testId="dual-stat-median"
               icon={<Activity className="h-5 w-5" />}
               value={isLoading ? "…" : `~${fmtN(medianAcsDualEstimate)}`}
-              label={`Median county: people 35 and older reporting both Medicare and Medicaid coverage (ACS survey, ${DUAL_ELIGIBLE_ACS_VINTAGE})`}
+              label={`Median county: people 35 and older reporting Medicare plus Medicaid or other means-tested coverage (ACS survey, ${DUAL_ELIGIBLE_ACS_VINTAGE})`}
               scope="Half of Michigan counties have more, half have fewer"
               provenance={
                 <DataProvenance
@@ -346,7 +346,7 @@ export default function DualEligibleExposurePage() {
                   <th className="text-right px-4 py-3" aria-sort={sortKey === "acsDualEstimate" ? (sortDir === "asc" ? "ascending" : "descending") : undefined}>
                     <SortButton
                       col="acsDualEstimate"
-                      label={`ACS survey: Medicare and Medicaid coverage, ages 35+ (${DUAL_ELIGIBLE_ACS_VINTAGE})`}
+                      label={`ACS survey: Medicare plus Medicaid or other means-tested coverage, ages 35+ (${DUAL_ELIGIBLE_ACS_VINTAGE})`}
                       sortKey={sortKey}
                       sortDir={sortDir}
                       onSort={handleSort}
@@ -438,7 +438,7 @@ export default function DualEligibleExposurePage() {
                       <DualAllocationBadge />
                     </div>
                     <p className="text-[10px] text-muted-foreground mt-1">
-                      ACS survey column: people reporting both Medicare and
+                      ACS survey column: people reporting Medicare plus
                       Medicaid or other means-tested coverage, B27010_046E
                       (ages 35–64) + B27010_062E (ages 65+) per county. It is a
                       survey estimate that leaves out people under 35, not an

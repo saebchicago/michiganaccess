@@ -96,3 +96,91 @@ describe("civicQueryEngine - one sourced poverty rate", () => {
     expect(narrative).toMatch(/statewide, not a Wayne County figure/);
   });
 });
+
+describe("civicQueryEngine - state names inside Michigan place names", () => {
+  it.each([
+    ["poverty in Washington Township, Macomb County", "Macomb"],
+    ["poverty in Texas Township, Kalamazoo County", "Kalamazoo"],
+    ["poverty in Oregon Township, Lapeer County", "Lapeer"],
+    ["poverty on Washington Avenue in Bay County", "Bay"],
+    ["poverty in Virginia Park, Wayne County", "Wayne"],
+    ["poverty in Wayne County, MI", "Wayne"],
+    ["how does Wayne County compare to Ohio", "Wayne"],
+  ])("%s resolves to %s", (q, county) => {
+    expect(queryCivicData(q).county).toBe(county);
+  });
+
+  it.each([
+    "poverty in Wayne County, Ohio",
+    "poverty in Wayne County OH",
+    "poverty in Lake County, IL",
+    "poverty in Cook County, Illinois",
+    "poverty in Ottawa, Ontario",
+    "poverty in Ohio",
+  ])("%s returns the out-of-state gap", (q) => {
+    const a = queryCivicData(q);
+    expect(a.headline).toMatch(/Michigan only/);
+    expect(a.county).toBeNull();
+    expect(a.dataPoints).toEqual([]);
+  });
+});
+
+describe("civicQueryEngine - places that share a county's name", () => {
+  it.each([
+    "poverty in Fort Wayne",
+    "poverty in Cass City",
+    "poverty in Port Huron",
+    "poverty in Houghton Lake",
+    "poverty in St. Clair Shores",
+    "poverty in Clinton Township",
+    "poverty in Clinton Charter Township",
+    "poverty in Mason",
+    "poverty in Van Buren Township",
+    "poverty on Saginaw Bay",
+    "poverty on Grand Traverse Bay",
+    "poverty near Lake Huron",
+    "poverty on Lake St. Clair",
+    "poverty on Jackson Street",
+    "poverty in Livingston Parish",
+    "poverty in St. Joseph",
+    "poverty in Oscoda",
+    "poverty in Otsego",
+  ])("%s asks for a county", (q) => {
+    const a = queryCivicData(q);
+    expect(a.county).toBeNull();
+    expect(a.dataPoints).toEqual([]);
+  });
+
+  it.each([
+    ["poverty in Mason County", "Mason"],
+    ["poverty in Oscoda County", "Oscoda"],
+    ["poverty in Houghton Lake, Roscommon County", "Roscommon"],
+    ["poverty in Clinton Township, Macomb County", "Macomb"],
+    ["poverty in Saginaw County", "Saginaw"],
+    ["poverty in Huron", "Huron"],
+  ])("%s resolves to %s", (q, county) => {
+    expect(detectCounty(q)).toBe(county);
+  });
+});
+
+describe("civicQueryEngine - ALICE share label and year", () => {
+  const share = (question: string) =>
+    queryCivicData(question).dataPoints.find((p) => /ALICE/.test(p.label))!;
+  const record = alice.getALICEByCounty("Wayne")!;
+
+  it.each([
+    "food insecurity in Wayne County",
+    "Economic hardship in Wayne County",
+  ])("%s reads label and year from the data record", (q) => {
+    expect(share(q).valueLabel).toBe(record.valueLabel);
+    expect(share(q).vintage).toBe(String(record.year));
+  });
+
+  it("does the same for the statewide fallback", () => {
+    const spy = vi.spyOn(alice, "getALICEByCounty").mockReturnValue(undefined);
+    const point = share("food insecurity in Wayne County");
+    spy.mockRestore();
+    expect(point.valueLabel).toBe(alice.MICHIGAN_ALICE_STATEWIDE.valueLabel);
+    expect(point.vintage).toBe(String(alice.MICHIGAN_ALICE_STATEWIDE.year));
+  });
+});

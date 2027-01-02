@@ -123,12 +123,23 @@ const ALL_COUNTIES = Object.keys(COUNTY_PROFILES);
  */
 const AMBIGUOUS_COUNTIES = new Set(["Bay", "Iron", "Lake"]);
 
+/** Also a city or village outside that county, so only "<name> County" counts. */
+const COUNTY_WORD_REQUIRED = new Set(["Mason", "Oscoda", "Otsego", "St. Joseph"]);
+
+const STREET_OR_TOWNSHIP =
+  "township|charter township|twp|street|avenue|ave|road|rd|boulevard|blvd|drive|park";
+/** Words after or before a county name that make it a different place. */
+const OTHER_PLACE_AFTER = `(?! (?:${STREET_OR_TOWNSHIP}|city|lake|shores|heights|bay|river|parish)\\b)`;
+const OTHER_PLACE_BEFORE = "(?<!\\b(?:fort|port|lake) )";
+
 function countyPattern(county: string): RegExp {
   const name = county.replace(/^St\. /, "(?:st\\.?|saint) ");
-  const whole = `\\b${name}\\b`;
+  const whole = `${OTHER_PLACE_BEFORE}\\b${name}\\b${OTHER_PLACE_AFTER}`;
+  const withCounty = `${whole}(?= county\\b)`;
+  if (COUNTY_WORD_REQUIRED.has(county)) return new RegExp(withCounty, "i");
   return new RegExp(
     AMBIGUOUS_COUNTIES.has(county)
-      ? `${whole}(?= county\\b)|(?<=\\b(?:in|for) )${whole}(?=\\s*(?:[?.!,]|$))`
+      ? `${withCounty}|(?<=\\b(?:in|for) )${whole}(?=\\s*(?:[?.!,]|$))`
       : whole,
     "i",
   );
@@ -143,12 +154,26 @@ export function detectCounty(text: string): string | null {
   return COUNTY_PATTERNS.find(([, pattern]) => pattern.test(text))?.[0] ?? null;
 }
 
-/** Another state named, with no mention of Michigan: "Wayne County, Ohio". */
-const OTHER_STATE =
-  /\b(?:Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New (?:Hampshire|Jersey|Mexico|York)|North (?:Carolina|Dakota)|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode Island|South (?:Carolina|Dakota)|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West Virginia|Wisconsin|Wyoming)\b/i;
+const OTHER_REGIONS =
+  "Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New (?:Hampshire|Jersey|Mexico|York)|North (?:Carolina|Dakota)|Ohio|Oklahoma|Ontario|Oregon|Pennsylvania|Rhode Island|South (?:Carolina|Dakota)|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West Virginia|Wisconsin|Wyoming";
+const OTHER_REGION = `\\b(?:${OTHER_REGIONS})\\b(?! (?:${STREET_OR_TOWNSHIP}|county)\\b)`;
+
+/** "Wayne County, Ohio": the state qualifies the county. */
+const COUNTY_THEN_STATE = new RegExp(
+  `\\bcounty\\b(?:\\s*,)?\\s+(?:(?:in|of)\\s+)?${OTHER_REGION}`,
+  "i",
+);
+// Postal codes are matched in capitals only. Without a comma, the codes that
+// read as words (HI, ID, IN, ME, OK, OR) are left out.
+const COUNTY_THEN_CODE =
+  /\b(?:County|county|COUNTY)(?:\s*,\s*(?:HI|ID|IN|ME|OK|OR)|(?:\s*,)?\s+(?:AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|IL|IA|KS|KY|LA|MD|MA|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY))\b/;
+const ANY_OTHER_REGION = new RegExp(OTHER_REGION, "i");
 
 function isOutsideMichigan(text: string): boolean {
-  return OTHER_STATE.test(text) && !/\bmichigan\b/i.test(text);
+  if (COUNTY_THEN_STATE.test(text) || COUNTY_THEN_CODE.test(text)) return true;
+  // A named Michigan county wins over a state name elsewhere in the question.
+  if (/\bcounty\b/i.test(text) && detectCounty(text) !== null) return false;
+  return ANY_OTHER_REGION.test(text) && !/\bmichigan\b/i.test(text);
 }
 
 // ── Topic Detection ───────────────────────────────────────────────────────
@@ -411,19 +436,19 @@ function resolveFoodInsecurity(county: string): CivicDataPoint[] {
     points.push({
       label: "Households below ALICE threshold",
       value: `${alice.combinedHardshipPct}%`,
-      valueLabel: "VERIFIED",
+      valueLabel: alice.valueLabel,
       source: alice.source,
-      vintage: "2023",
+      vintage: String(alice.year),
     });
   } else {
     points.push({
       label: "Households below ALICE threshold (statewide)",
       value: `${MICHIGAN_ALICE_STATEWIDE.combinedHardshipPct}%`,
-      valueLabel: "VERIFIED",
+      valueLabel: MICHIGAN_ALICE_STATEWIDE.valueLabel,
       source:
         MICHIGAN_ALICE_STATEWIDE.source +
         " (county-level not available; statewide shown)",
-      vintage: "2023",
+      vintage: String(MICHIGAN_ALICE_STATEWIDE.year),
     });
   }
 

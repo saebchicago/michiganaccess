@@ -35,7 +35,7 @@ describe("dual-eligible labels", () => {
     );
     expect(
       screen.getByRole("button", {
-        name: `ACS survey: Medicare and Medicaid coverage, ages 35+ (${DUAL_ELIGIBLE_ACS_VINTAGE})`,
+        name: `ACS survey: Medicare plus Medicaid or other means-tested coverage, ages 35+ (${DUAL_ELIGIBLE_ACS_VINTAGE})`,
       }),
     ).toBeInTheDocument();
     // one per allocated column and one under the table
@@ -48,9 +48,9 @@ describe("dual-eligible labels", () => {
     renderChip();
     await user.tab();
     expect(chip()).toHaveFocus();
-    expect(note()).toHaveTextContent(/Why modeled: these county figures are not enrollment records/);
-    expect(note()).toHaveTextContent(/334,716/);
-    expect(note()).toHaveTextContent(/MACPAC Data Book, calendar year 2022/);
+    expect(note()).toHaveTextContent(/Why modeled: not an enrollment record/);
+    expect(note()).toHaveTextContent(/335,000 to 405,000, as recorded from KFF 2025 and MACPAC 2022/);
+    expect(note()).toHaveTextContent(/differ from 2025 CMS enrollment counts by tens of percent/);
     await user.keyboard("{Enter}");
     const method = screen.getByRole("link", { name: /how this is calculated/i });
     await vi.waitFor(() => expect(method).toHaveFocus());
@@ -76,5 +76,29 @@ describe("dual-eligible labels", () => {
     expect(note()).toBeInTheDocument();
     await user.pointer({ keys: "[TouchA]", target: chip() });
     expect(note()).not.toBeInTheDocument();
+  });
+
+  it("can sit in the page flow below the chip, for the county card", async () => {
+    const user = userEvent.setup();
+    const { container } = render(
+      <MemoryRouter>
+        <DualAllocationBadge inline />
+        <button type="button">after</button>
+      </MemoryRouter>,
+    );
+    await user.tab();
+    const panel = screen.getByRole("group", { name: "MODELED explanation" });
+    expect(container).toContainElement(panel); // in the card, not a floating portal
+    expect(chip()).toHaveAttribute("aria-expanded", "true");
+    await user.keyboard("{Enter}");
+    const method = screen.getByRole("link", { name: /how this is calculated/i });
+    await vi.waitFor(() => expect(method).toHaveFocus());
+    await user.keyboard("{Escape}");
+    expect(panel).not.toBeInTheDocument();
+    expect(chip()).toHaveFocus();
+    await user.click(screen.getByRole("button", { name: "after" }));
+    await user.click(chip());
+    await user.click(screen.getByRole("button", { name: "after" }));
+    expect(screen.queryByRole("group", { name: "MODELED explanation" })).not.toBeInTheDocument();
   });
 });

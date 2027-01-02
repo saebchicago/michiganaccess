@@ -93,7 +93,7 @@ export function exportDualEligibleExposureCsv(
   }>,
 ): void {
   const date = new Date().toISOString().slice(0, 10);
-  const surveyColumn = `acs_survey_medicare_and_medicaid_ages_35_plus_${DUAL_ELIGIBLE_ACS_VINTAGE.replace("-", "_")}`;
+  const surveyColumn = `acs_survey_medicare_plus_medicaid_or_other_means_tested_ages_35_plus_${DUAL_ELIGIBLE_ACS_VINTAGE.replace("-", "_")}`;
   const meta = [
     `accessmi.org - Michigan Dual-Eligible Exposure Map`,
     `Generated: ${date}`,
@@ -101,7 +101,7 @@ export function exportDualEligibleExposureCsv(
     `Dual-eligible residents are exempt from P.L. 119-21 work requirements (§71119 applies to expansion enrollees only)`,
     `State range: ~335,000–405,000 Michigan dual-eligible residents (MACPAC CY2022 / KFF 2024–2025)`,
     `County allocation (MODELED, not enrollment records): ACS B27010 5-year ${DUAL_ELIGIBLE_ACS_VINTAGE} county shares × statewide range endpoints (335,000 KFF 2025; 405,000 MACPAC CY2022)`,
-    `ACS survey column: people ages 35+ reporting both Medicare and Medicaid or other means-tested coverage. A survey estimate, not an enrollment count`,
+    `ACS survey column: people ages 35+ reporting Medicare plus Medicaid or other means-tested coverage. A survey estimate, not an enrollment count`,
     `ACS denominator: 216,635 (sum of B27010_046E + B27010_062E for all 83 Michigan counties)`,
     `Methodology: https://accessmi.org/methodology/dual-eligible-exposure`,
     `IMPORTANT: ACS values are survey estimates with margins of error. Small-county figures have high relative MoE.`,

@@ -981,7 +981,7 @@ export default function CountyPage() {
                       Modeled county share of the statewide Medicare + Medicaid
                       enrollment range (exempt from work requirements)
                     </p>
-                    {dualEntry && <DualAllocationBadge />}
+                    {dualEntry && <DualAllocationBadge inline />}
                     <Link
                       to="/data/dual-eligible-exposure"
                       className="text-xs font-medium text-primary hover:underline block"

@@ -1,4 +1,5 @@
-import { useRef, useState } from "react";
+import * as React from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import {
   CheckCircle2,
   Calculator,
@@ -38,6 +39,11 @@ interface ProvenanceTagProps {
    * Enter or Space then moves focus into the note so its links are reachable.
    */
   hoverOpen?: boolean;
+  /**
+   * With hoverOpen: show the note in the page flow below the chip instead of
+   * floating over it, so it covers no figure and is never cut off.
+   */
+  inline?: boolean;
 }
 
 const STYLES: Record<
@@ -90,6 +96,7 @@ export function ProvenanceTag({
   className,
   legend = false,
   hoverOpen = false,
+  inline = false,
 }: ProvenanceTagProps) {
   const { classes, Icon, description } = STYLES[label];
   const provenance = [source, vintage].filter(Boolean).join(" - ");
@@ -106,6 +113,23 @@ export function ProvenanceTag({
   const closeTimer = useRef<number | undefined>(undefined);
   const press = useRef({ type: "", wasOpen: false });
   const restoringFocus = useRef(false);
+  const noteId = useId();
+
+  // The inline note has no popover layer to dismiss it, and it may open below
+  // the fold: close on an outside press, and bring it into view.
+  useEffect(() => {
+    if (!inline || !open) return;
+    if (!contentRef.current?.matches(":hover") && !triggerRef.current?.matches(":hover")) {
+      contentRef.current?.scrollIntoView?.({ block: "nearest" });
+    }
+    const dismiss = (e: PointerEvent) => {
+      const target = e.target as Node;
+      if (triggerRef.current?.contains(target) || contentRef.current?.contains(target)) return;
+      setOpen(false);
+    };
+    document.addEventListener("pointerdown", dismiss);
+    return () => document.removeEventListener("pointerdown", dismiss);
+  }, [inline, open]);
 
   const show = () => {
     window.clearTimeout(closeTimer.current);
@@ -167,25 +191,96 @@ export function ProvenanceTag({
       }
     : {};
 
+  const chip = (
+    <button
+      type="button"
+      ref={triggerRef}
+      {...hoverTriggerProps}
+      className={cn(
+        "inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
+        classes,
+        className,
+      )}
+      title={hoverOpen ? undefined : title}
+      aria-label={`Provenance: ${label}${source ? `. Source: ${source}` : ""}. ${method ? "Click for how this is calculated." : "Click for source ledger."}`}
+    >
+      <Icon className="h-2.5 w-2.5" aria-hidden="true" />
+      {label}
+    </button>
+  );
+
+  const note = (
+    <>
+      <p className="font-semibold text-foreground text-[11px] uppercase tracking-wider mb-1.5">
+        {label}
+      </p>
+      <p className="text-muted-foreground leading-relaxed">{explainer}</p>
+      {method && (
+        <p className="mt-2 font-normal text-foreground leading-relaxed">{method}</p>
+      )}
+      {provenance && (
+        <p className="mt-2 text-foreground/80 leading-relaxed">
+          <span className="font-semibold">Source:</span> {provenance}
+        </p>
+      )}
+      {methodHref && (
+        <Link
+          to={methodHref}
+          className="mt-3 flex items-center gap-1 text-primary hover:underline text-[11px] font-medium"
+        >
+          How this is calculated
+          <ArrowRight className="h-3 w-3" aria-hidden="true" />
+        </Link>
+      )}
+      <Link
+        to="/data-sources"
+        className="mt-3 inline-flex items-center gap-1 text-primary hover:underline text-[11px] font-medium"
+      >
+        View source ledger
+        <ArrowRight className="h-3 w-3" aria-hidden="true" />
+      </Link>
+    </>
+  );
+
+  if (inline) {
+    const leaving = (e: React.FocusEvent) => {
+      const next = e.relatedTarget as Node | null;
+      if (next && !triggerRef.current?.contains(next) && !contentRef.current?.contains(next)) {
+        setOpen(false);
+      }
+    };
+    return (
+      <div
+        onBlur={leaving}
+        onKeyDown={(e) => {
+          if (e.key !== "Escape" || !open) return;
+          restoringFocus.current = true;
+          triggerRef.current?.focus();
+          restoringFocus.current = false;
+          setOpen(false);
+        }}
+      >
+        {React.cloneElement(chip, { "aria-expanded": open, "aria-controls": noteId })}
+        {open && (
+          <div
+            id={noteId}
+            ref={contentRef}
+            role="group"
+            aria-label={`${label} explanation`}
+            onPointerEnter={showOnHover}
+            onPointerLeave={hideSoon}
+            className="mt-2 scroll-mb-40 scroll-mt-36 rounded-md border bg-popover p-3 text-left text-xs normal-case tracking-normal text-popover-foreground shadow-md"
+          >
+            {note}
+          </div>
+        )}
+      </div>
+    );
+  }
+
   return (
     <Popover {...(hoverOpen ? { open, onOpenChange: setOpen } : {})}>
-      <PopoverTrigger asChild>
-        <button
-          type="button"
-          ref={triggerRef}
-          {...hoverTriggerProps}
-          className={cn(
-            "inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
-            classes,
-            className,
-          )}
-          title={hoverOpen ? undefined : title}
-          aria-label={`Provenance: ${label}${source ? `. Source: ${source}` : ""}. ${method ? "Click for how this is calculated." : "Click for source ledger."}`}
-        >
-          <Icon className="h-2.5 w-2.5" aria-hidden="true" />
-          {label}
-        </button>
-      </PopoverTrigger>
+      <PopoverTrigger asChild>{chip}</PopoverTrigger>
       <PopoverContent
         ref={contentRef}
         {...hoverContentProps}
@@ -195,34 +290,7 @@ export function ProvenanceTag({
         collisionPadding={{ top: 130, bottom: 140, left: 8, right: 8 }}
         aria-label={`${label} explanation`}
       >
-        <p className="font-semibold text-foreground text-[11px] uppercase tracking-wider mb-1.5">
-          {label}
-        </p>
-        <p className="text-muted-foreground leading-relaxed">{explainer}</p>
-        {method && (
-          <p className="mt-2 font-normal text-foreground leading-relaxed">{method}</p>
-        )}
-        {provenance && (
-          <p className="mt-2 text-foreground/80 leading-relaxed">
-            <span className="font-semibold">Source:</span> {provenance}
-          </p>
-        )}
-        {methodHref && (
-          <Link
-            to={methodHref}
-            className="mt-3 flex items-center gap-1 text-primary hover:underline text-[11px] font-medium"
-          >
-            How this is calculated
-            <ArrowRight className="h-3 w-3" aria-hidden="true" />
-          </Link>
-        )}
-        <Link
-          to="/data-sources"
-          className="mt-3 inline-flex items-center gap-1 text-primary hover:underline text-[11px] font-medium"
-        >
-          View source ledger
-          <ArrowRight className="h-3 w-3" aria-hidden="true" />
-        </Link>
+        {note}
       </PopoverContent>
     </Popover>
   );

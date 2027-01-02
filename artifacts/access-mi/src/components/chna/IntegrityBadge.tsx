@@ -16,6 +16,8 @@ interface IntegrityBadgeProps {
   legend?: boolean;
   /** Also open on hover and keyboard focus. See ProvenanceTag. */
   hoverOpen?: boolean;
+  /** With hoverOpen: show the note in the page below the chip. */
+  inline?: boolean;
 }
 
 /**
@@ -34,6 +36,7 @@ export function IntegrityBadge({
   className,
   legend,
   hoverOpen,
+  inline,
 }: IntegrityBadgeProps) {
   return (
     <ProvenanceTag
@@ -45,6 +48,7 @@ export function IntegrityBadge({
       className={className}
       legend={legend}
       hoverOpen={hoverOpen}
+      inline={inline}
     />
   );
 }
