@@ -51,6 +51,8 @@ export const KFF_MICHIGAN_DUAL_TOTAL_2024 = 353_820;
 export const KFF_MICHIGAN_DUAL_TOTAL_2025 = 334_716;
 export const DISPLAY_RANGE_LOW = 335_000;
 export const DISPLAY_RANGE_HIGH = 405_000;
+/** ACS 5-year window of the county survey estimates below. */
+export const DUAL_ELIGIBLE_ACS_VINTAGE = "2019-2023";
 
 // ── Raw ACS county data ────────────────────────────────────────────────────────
 // Source: ACS 5-year 2019-2023, B27010_046E + B27010_062E per county. All 83 counties

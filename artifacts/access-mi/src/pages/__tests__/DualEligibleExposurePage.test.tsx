@@ -74,7 +74,7 @@ describe("DualEligibleExposurePage", () => {
     renderPage();
     expect(screen.getByRole("button", { name: /county/i })).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: /acs dual-eligible count/i })
+      screen.getByRole("button", { name: /ACS survey: Medicare plus Medicaid or other means-tested coverage, ages 35\+ \(2019-2023\)/i })
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /allocated low/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /allocated high/i })).toBeInTheDocument();

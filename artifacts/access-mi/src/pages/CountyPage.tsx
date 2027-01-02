@@ -69,6 +69,7 @@ import { EchoMichiganNote } from "@/components/shared/EchoMichiganNote";
 import { MEDICAID_COVERAGE_AT_RISK_FALLBACK } from "@/data/medicaidCoverageAtRiskFallback";
 import { SNAP_COVERAGE_AT_RISK_FALLBACK } from "@/data/snapCoverageAtRiskFallback";
 import { DUAL_ELIGIBLE_EXPOSURE_FALLBACK } from "@/data/dualEligibleExposureFallback";
+import { DualAllocationBadge } from "@/components/shared/DualAllocationBadge";
 
 // State benchmarks come from the shared module so BriefPage, HeroSection and
 // this page cannot quote different "state averages" for the same measure.
@@ -977,15 +978,17 @@ export default function CountyPage() {
                       </p>
                     )}
                     <p className="text-[10px] text-muted-foreground">
-                      Medicare + Medicaid enrollment (exempt from work
-                      requirements)
+                      Modeled county share of the statewide Medicare + Medicaid
+                      enrollment range (exempt from work requirements)
                     </p>
+                    {/* Above the note: opening or closing it never moves this link. */}
                     <Link
                       to="/data/dual-eligible-exposure"
                       className="text-xs font-medium text-primary hover:underline block"
                     >
                       View county distribution →
                     </Link>
+                    {dualEntry && <DualAllocationBadge inline />}
                   </CardContent>
                 </Card>
               </div>
