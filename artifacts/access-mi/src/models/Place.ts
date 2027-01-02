@@ -402,6 +402,17 @@ export function buildFullIndicators(place: Place): PlaceIndicator[] {
   return indicators;
 }
 
+/** A difference from the state figure, written in the unit's own terms. */
+export function formatDelta(diff: number, unit: string): string {
+  const sign = diff > 0 ? "+" : "-";
+  const size = Math.abs(diff);
+  if (unit === "$") return `${sign}$${Math.round(size).toLocaleString("en-US")}`;
+  if (unit === ":1") {
+    return `${Math.round(size).toLocaleString("en-US")} ${diff > 0 ? "more" : "fewer"} residents per provider`;
+  }
+  return `${sign}${size.toFixed(1)}${unit === "min" ? " min" : unit}`;
+}
+
 // ── "What Stands Out" Generator ──
 export function buildStandouts(indicators: PlaceIndicator[]): { label: string; delta: string; direction: "better" | "worse" | "neutral" }[] {
   const standouts: { label: string; delta: string; direction: "better" | "worse" | "neutral"; absDelta: number }[] = [];
@@ -418,9 +429,7 @@ export function buildStandouts(indicators: PlaceIndicator[]): { label: string; d
 
     standouts.push({
       label: ind.label,
-      delta: ind.direction === "lower-is-better"
-        ? `${diff > 0 ? "+" : ""}${diff.toFixed(1)}${ind.unit} vs state avg`
-        : `${diff > 0 ? "+" : ""}${diff.toFixed(1)}${ind.unit} vs state avg`,
+      delta: `${formatDelta(diff, ind.unit)} vs state avg`,
       direction: isBetter ? "better" : "worse",
       absDelta: pct,
     });

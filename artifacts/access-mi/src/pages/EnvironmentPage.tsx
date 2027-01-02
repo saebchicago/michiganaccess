@@ -63,7 +63,6 @@ import EnergyAssistanceFinder from "@/components/energy/EnergyAssistanceFinder";
 import AirQualityChecker from "@/components/environment/AirQualityChecker";
 import EnergyPriceTracker from "@/components/environment/EnergyPriceTracker";
 import WaterMonitorWidget from "@/components/environment/WaterMonitorWidget";
-import EnergyHealthScatter from "@/components/environment/EnergyHealthScatter";
 import WeatherAlerts from "@/components/environment/WeatherAlerts";
 import FDARecallFeed from "@/components/alerts/FDARecallFeed";
 import GreatLakesLevels from "@/components/environment/GreatLakesLevels";
@@ -1014,7 +1013,11 @@ const EnvironmentPage = () => {
                 </motion.div>
 
                 <motion.div variants={fadeUp}>
-                  <EnergyHealthScatter />
+                  <Card>
+                    <CardContent className="py-4 text-sm text-muted-foreground">
+                      Energy burden and health comparison: Not available. County energy burden has no confirmed source.
+                    </CardContent>
+                  </Card>
                 </motion.div>
               </motion.div>
             </TabsContent>

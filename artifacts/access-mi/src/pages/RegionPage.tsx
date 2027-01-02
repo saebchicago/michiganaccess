@@ -169,7 +169,7 @@ export default function RegionPage() {
                         <span className="text-[10px] text-muted-foreground">US: {gap.usAvg}</span>
                       </div>
                     </div>
-                    {gap.worse && (
+                    {gap.worse && !gap.regionAvg.includes(":") && (
                       <p className="text-[10px] text-michigan-coral-deep font-medium">
                         ⚠ Access gap: {Math.abs(gap.diff).toFixed(1)} pts above state average
                       </p>

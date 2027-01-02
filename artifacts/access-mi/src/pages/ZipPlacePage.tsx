@@ -45,7 +45,9 @@ import { ZipDataGrainBanner } from "@/components/shared/ZipDataGrainBanner";
 /* DeltaChip is now imported from @/components/shared/DeltaChip */
 
 /** Mirror card: shows a metric with county and state baselines */
-function MirrorMetricCard({ label, zipValue, countyValue, stateValue, format, higherIsBetter, soWhat, estimate, moe, source }: {
+function MirrorMetricCard({ label, zipValue, countyValue, stateValue, format, higherIsBetter, soWhat, estimate, moe, source, failed }: {
+  /** The Census request failed, so a blank says nothing about what is published. */
+  failed?: boolean;
   label: string;
   zipValue: number | null;
   countyValue: number | null;
@@ -65,9 +67,11 @@ function MirrorMetricCard({ label, zipValue, countyValue, stateValue, format, hi
         <CardContent className="flex flex-col items-center gap-2 py-8 text-center">
           <span className="text-2xl" role="img" aria-hidden>📊</span>
           <h3 className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">{label}</h3>
-          <p className="text-sm font-semibold text-foreground">Data Pending</p>
+          <p className="text-sm font-semibold text-foreground">{failed ? "Not available right now" : "Data Pending"}</p>
           <p className="text-[11px] text-muted-foreground/70 italic max-w-xs mx-auto leading-relaxed">
-            Census ZCTA-level data for this metric is not yet published. County and state averages may still be available on the county profile page.
+            {failed
+              ? "Census data could not be loaded. Try again later."
+              : "Census ZCTA-level data for this metric is not yet published. County and state averages may still be available on the county profile page."}
           </p>
         </CardContent>
       </Card>
@@ -252,6 +256,7 @@ export default function ZipPlacePage() {
               format={(v) => v !== null ? `$${v.toLocaleString()}` : "-"}
               higherIsBetter={true}
               soWhat="Higher income generally means more local spending power and tax base."
+              failed={zipACS?.source === "unavailable"}
               estimate={zipIncome}
               moe={zipIncomeMoE}
               source={`U.S. Census Bureau ${ACS5_LABEL}; Michigan: ACS 5-year ${ACS_KEY_VINTAGE}`}
@@ -264,6 +269,7 @@ export default function ZipPlacePage() {
               format={(v) => v !== null ? `${v}%` : "-"}
               higherIsBetter={false}
               soWhat="Lower poverty rates indicate broader economic stability in this area."
+              failed={zipACS?.source === "unavailable"}
               estimate={zipPovNum}
               moe={zipPovMoE}
               source={`U.S. Census Bureau ${ACS5_LABEL}; Michigan: ACS 5-year ${ACS_KEY_VINTAGE}`}
@@ -276,6 +282,7 @@ export default function ZipPlacePage() {
               format={(v) => v !== null ? `${v}%` : "-"}
               higherIsBetter={true}
               soWhat="Education attainment correlates with health outcomes and earning potential."
+              failed={zipACS?.source === "unavailable"}
               estimate={zipBachNum}
               moe={zipBachMoE}
               source={`U.S. Census Bureau ${ACS5_LABEL}; Michigan: ACS 5-year ${ACS_KEY_VINTAGE}`}

@@ -94,10 +94,10 @@ export default function EnergyDeepDivePage() {
                 <h3 className="text-sm font-bold text-foreground mb-1">Solar Potential</h3>
                 <p className="text-xs text-muted-foreground leading-relaxed">
                   Despite its northern latitude, Michigan has significant solar potential - especially in southern counties.
-                  Counties like Oakland and Washtenaw score 7/10 on NREL's solar resource scale. The MiHER program ($211M)
+                  The MiHER program ($211M)
                   and Michigan Saves ($96.6M financed in 2024) make solar more accessible than ever.
                 </p>
-                <p className="text-[9px] text-muted-foreground/60 mt-1">Source: NREL National Solar Radiation Database · Verified anchors</p>
+                <p className="text-[9px] text-muted-foreground/60 mt-1">Program figures: EGLE (MiHER) and Michigan Saves</p>
               </div>
             </div>
           </CardContent>

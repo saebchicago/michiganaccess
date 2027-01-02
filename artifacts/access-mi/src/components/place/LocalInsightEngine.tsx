@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import type { Place, PlaceIndicator } from "@/models/Place";
-import { buildFullIndicators, buildStandouts } from "@/models/Place";
+import { buildFullIndicators, buildStandouts, formatDelta } from "@/models/Place";
 import { DOMAIN_ACTIONS, DOMAIN_LABELS, type DomainId } from "@/data/domain-actions";
 import SourcesTable from "@/components/shared/SourcesTable";
 
@@ -43,7 +43,7 @@ const fadeUp = {
   visible: (i: number) => ({ opacity: 1, y: 0, transition: { delay: i * 0.04, duration: 0.25 } }),
 };
 
-function DeltaChip({ value, stateAvg, direction }: { value: number; stateAvg: number; direction: string }) {
+function DeltaChip({ value, stateAvg, direction, unit }: { value: number; stateAvg: number; direction: string; unit: string }) {
   const diff = value - stateAvg;
   if (Math.abs(diff) < 0.1 || stateAvg === 0) return <Minus className="h-3 w-3 text-muted-foreground" />;
   const higherIsBetter = direction !== "lower-is-better";
@@ -61,7 +61,7 @@ function DeltaChip({ value, stateAvg, direction }: { value: number; stateAvg: nu
   return (
     <span className={`inline-flex items-center gap-1 text-[11px] font-medium leading-tight px-2 py-0.5 rounded-full whitespace-normal ${pillClasses}`}>
       <Icon className="h-3 w-3 shrink-0" />
-      <span className="tabular-nums">{diff > 0 ? "+" : ""}{diff.toFixed(1)}</span>
+      <span className="tabular-nums">{formatDelta(diff, unit)}</span>
       <span className="opacity-75">vs state</span>
     </span>
   );
@@ -172,7 +172,7 @@ export default function LocalInsightEngine({ place }: { place: Place }) {
                       <CardContent className="py-4 space-y-2">
                         <div className="flex items-center justify-between">
                           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{ind.label}</p>
-                          {!ind.withheld && <DeltaChip value={ind.numericValue} stateAvg={ind.stateAvg} direction={ind.direction} />}
+                          {!ind.withheld && <DeltaChip value={ind.numericValue} stateAvg={ind.stateAvg} direction={ind.direction} unit={ind.unit} />}
                         </div>
                         <p className="text-2xl font-bold text-foreground">{ind.value}</p>
                         <p className="text-xs text-muted-foreground leading-relaxed">{ind.implication}</p>

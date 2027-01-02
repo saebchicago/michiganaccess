@@ -53,7 +53,6 @@ vi.mock("@/hooks/usePageMeta", () => ({ usePageMeta: () => {} }));
 
 import DemographicBreakdown from "@/components/census/DemographicBreakdown";
 import ACSIndicatorCard from "@/components/census/ACSIndicatorCard";
-import EnergyHealthScatter from "@/components/environment/EnergyHealthScatter";
 import MichiganCommunityBrief from "@/components/place/MichiganCommunityBrief";
 import CityRanker from "@/components/tools/CityRanker";
 import SDOHIndexBuilder from "@/components/tools/SDOHIndexBuilder";
@@ -128,15 +127,6 @@ describe("FQHC counts against ZCTA population", () => {
       "Not available",
     );
     expect(text()).not.toContain("6,922");
-  });
-});
-
-describe("county populations labeled Census ACS", () => {
-  it("reads them from the regenerated data in the energy and health scatter", () => {
-    ui(<EnergyHealthScatter />);
-    for (const row of charts()[0]) {
-      expect(row.pop, row.county).toBe(ACS_COUNTY_INDICATORS[row.county].population);
-    }
   });
 });
 

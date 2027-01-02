@@ -38,7 +38,7 @@ export const ATLAS_LAYERS: ReadonlyArray<AtlasLayerEntry> = [
   { key: "broadband", label: "Broadband % Unserved", source: "FCC" },
   { key: "infant_mortality", label: "Infant Mortality Rate", source: "MDHHS" },
   { key: "ej_index", label: "EJ Index (max)", source: "EPA EJScreen" },
-  { key: "energy_burden", label: "Energy Burden %", source: "ACEEE/DOE" },
+  { key: "energy_burden", label: "Energy Burden %", source: "Not available: no confirmed county-level source" },
   { key: "uninsured", label: "Uninsured Rate", source: "ACS" },
   { key: "poverty", label: "Poverty Rate", source: "ACS" },
   {

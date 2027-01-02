@@ -70,6 +70,7 @@ export function useCensusACS(options: UseCensusACSOptions) {
       try {
         const res = await fetch(
           `/.netlify/functions/census-acs-proxy?${params}`,
+          { signal: AbortSignal.timeout(10_000) },
         );
 
         // Read the body once so we can inspect both shape and content type

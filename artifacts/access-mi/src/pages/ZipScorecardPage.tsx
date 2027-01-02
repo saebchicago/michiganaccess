@@ -92,7 +92,6 @@ import { MICHIGAN_RACE_DATA } from "@/data/uncontestedRaces";
 import {
   MICHIGAN_FEMA_NRI,
   MICHIGAN_PFAS_BY_COUNTY,
-  MICHIGAN_ENERGY_BURDEN,
 } from "@/data/environmentalData";
 import { getBroadbandByCounty } from "@/hooks/useBroadbandData";
 import { getFoodAccessByCounty } from "@/hooks/useFoodAccess";
@@ -1278,8 +1277,7 @@ export default function ZipScorecardPage() {
           const c = primary.county ?? "";
           const nri = MICHIGAN_FEMA_NRI.find((n) => n.county === c);
           const pfas = MICHIGAN_PFAS_BY_COUNTY[c] ?? 0;
-          const energy = MICHIGAN_ENERGY_BURDEN.find((e) => e.county === c);
-          if (!c || (!nri && !pfas && !energy)) return null;
+          if (!c || (!nri && !pfas)) return null;
 
           const waterStatus = pfas > 5 ? "Amber" : pfas > 0 ? "Watch" : "Clear";
           const disasterStatus = nri
@@ -1289,14 +1287,6 @@ export default function ZipScorecardPage() {
                 ? "Moderate"
                 : "Low"
             : "-";
-          const energyStatus = energy
-            ? energy.lowIncomeBurdenPct > 10
-              ? "High"
-              : energy.lowIncomeBurdenPct > 7
-                ? "Moderate"
-                : "Low"
-            : "-";
-
           return (
             <Card className="border-michigan-teal/10 bg-gradient-to-r from-michigan-teal/[0.03] to-transparent">
               <CardContent className="py-4">
@@ -1339,16 +1329,11 @@ export default function ZipScorecardPage() {
                     </p>
                   </div>
                   <div>
-                    <p
-                      className={`text-lg font-bold tabular-nums ${energyStatus === "High" ? "text-red-600" : energyStatus === "Moderate" ? "text-amber-600" : "text-green-600"}`}
-                    >
-                      {energy ? `${energy.lowIncomeBurdenPct}%` : "-"}
-                    </p>
                     <p className="text-[10px] font-medium text-foreground">
                       Energy Burden (Low-Income)
                     </p>
                     <p className="text-[9px] text-muted-foreground">
-                      ACEEE LEAD 2023
+                      Not available: no confirmed county-level source
                     </p>
                   </div>
                   <div className="flex items-center">

@@ -7,7 +7,7 @@ import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pi
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useCensusACS, getCensusValue, formatDollars, formatCount, formatPercent } from "@/hooks/useCensusACS";
+import { useCensusACS, getCensusValue, formatDollars, formatCount, formatPercent, isCensusAvailable } from "@/hooks/useCensusACS";
 import { getCountyFips } from "@/data/census-geographies";
 import type { Place } from "@/models/Place";
 import { ACS5_LABEL, ACS5_PERIOD } from "@/config/acsVintage";
@@ -74,7 +74,7 @@ export default function DemographicBreakdown({ place }: { place: Place }) {
   const stateMedianIncome = getCensusValue(stateData, "B19013", "B19013_001E");
   const totalPop = getCensusValue(data, "B01001", "B01001_001E");
 
-  if (error) {
+  if (error || (data && !isCensusAvailable(data))) {
     return (
       <Card className="border-destructive/20">
         <CardContent className="py-6 text-center text-sm text-muted-foreground">
