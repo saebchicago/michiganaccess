@@ -51,11 +51,16 @@ function parseMetricValue(county: string, metric: Metric): number | null {
   }
 }
 
-function getColorIndex(value: number, min: number, max: number): number {
-  if (max === min) return 2;
-  const ratio = (value - min) / (max - min);
-  return Math.min(4, Math.floor(ratio * 5));
+// Colors are fifths of the counties shown, so one extreme value (Lake County's
+// primary care ratio) cannot leave every other county the same color. Equal
+// values always share a color.
+function colorCuts(values: number[]): number[] {
+  const sorted = [...values].sort((a, b) => a - b);
+  return [1, 2, 3, 4].map((i) => sorted[Math.ceil((i * sorted.length) / 5) - 1]);
 }
+
+const getColorIndex = (value: number, cuts: number[]) =>
+  cuts.filter((cut) => value > cut).length;
 
 function formatValue(value: number, metric: Metric): string {
   if (metric === "pcpRatio") return `${value.toLocaleString()}:1`;
@@ -89,12 +94,10 @@ export default function CountyChoropleth({ compact = false, highlightCounty }: {
     return entries.filter(e => e.value !== null && (typeFilter === "all" || e.profile.countyType === typeFilter));
   }, [metric, typeFilter]);
 
-  const { min, max, sortedData } = useMemo(() => {
-    const values = countyData.filter(d => d.value !== null).map(d => d.value!);
-    const min = Math.min(...values);
-    const max = Math.max(...values);
+  const { cuts, sortedData } = useMemo(() => {
+    const cuts = colorCuts(countyData.map(d => d.value!));
     const sortedData = [...countyData].sort((a, b) => (b.value ?? 0) - (a.value ?? 0));
-    return { min, max, sortedData };
+    return { cuts, sortedData };
   }, [countyData]);
 
   const hoveredData = hoveredCounty ? countyData.find(c => c.name === hoveredCounty) : null;
@@ -113,20 +116,17 @@ export default function CountyChoropleth({ compact = false, highlightCounty }: {
     URL.revokeObjectURL(url);
   }, [sortedData, metric, metricConfig]);
 
-  const legendLabels = useMemo(() => {
-    if (countyData.length === 0) return [];
-    const step = (max - min) / 5;
-    return HEATMAP_COLORS.map((color, i) => {
-      const low = min + step * i;
-      const high = min + step * (i + 1);
-      return {
-        color,
-        label: metric === "pcpRatio"
-          ? `${Math.round(low).toLocaleString()}–${Math.round(high).toLocaleString()}`
-          : `${low.toFixed(1)}–${high.toFixed(1)}%`,
-      };
-    });
-  }, [min, max, metric, countyData]);
+  // Each key shows the lowest and highest value actually in that color.
+  const legend = HEATMAP_COLORS.map((color, i) => {
+    const values = countyData.map(d => d.value!).filter(v => getColorIndex(v, cuts) === i);
+    if (values.length === 0) return null;
+    const low = Math.min(...values);
+    const high = Math.max(...values);
+    const text = low === high
+      ? formatValue(low, metric)
+      : `${formatValue(low, metric)} to ${formatValue(high, metric)}`;
+    return { color, text, count: values.length };
+  }).filter(key => key !== null);
 
   const topCounties = sortedData.slice(0, 5);
   const bottomCounties = [...sortedData].reverse().slice(0, 5);
@@ -189,25 +189,24 @@ export default function CountyChoropleth({ compact = false, highlightCounty }: {
       </CardHeader>
       <CardContent className={compact ? "pt-0" : ""}>
         {/* Color Legend */}
-        <div className="flex items-center gap-1 mb-4">
-          <span className="text-[10px] text-michigan-forest-deep font-medium">Best</span>
-          <div className="flex flex-1 h-3 rounded-full overflow-hidden">
-            {legendLabels.map((l, i) => (
-              <Tooltip key={i}>
-                <TooltipTrigger asChild>
-                  <div className="flex-1 cursor-help" style={{ background: l.color }} />
-                </TooltipTrigger>
-                <TooltipContent className="text-xs">{l.label}</TooltipContent>
-              </Tooltip>
+        <div className="mb-4 space-y-1">
+          <ul aria-label="Color key" className="flex flex-wrap gap-x-4 gap-y-1">
+            {legend.map(key => (
+              <li key={key.color} className="flex items-center gap-1.5 text-[11px] text-foreground">
+                <span aria-hidden="true" className="h-3 w-5 rounded-sm" style={{ background: key.color }} />
+                {key.text} ({key.count})
+              </li>
             ))}
-          </div>
-          <span className="text-[10px] text-michigan-coral-deep font-medium">Critical</span>
+          </ul>
+          <p className="text-[10px] text-muted-foreground">
+            Lowest values first. Each color holds about a fifth of the counties shown (county count in parentheses), not an equal step in value.
+          </p>
         </div>
 
         {/* Heatmap Grid */}
         <div className="grid grid-cols-6 sm:grid-cols-8 md:grid-cols-10 lg:grid-cols-12 gap-[3px] mb-5" role="grid" aria-label={`County heatmap showing ${metricConfig.label}`}>
           {sortedData.map((d) => {
-            const colorIdx = getColorIndex(d.value!, min, max);
+            const colorIdx = getColorIndex(d.value!, cuts);
             const isHovered = hoveredCounty === d.name;
             // Pattern overlay for colorblind accessibility
             const patternStyle = colorIdx >= 3
@@ -227,7 +226,7 @@ export default function CountyChoropleth({ compact = false, highlightCounty }: {
                     <motion.div
                       className="relative rounded-sm cursor-pointer transition-shadow"
                       style={{
-                        background: HEATMAP_COLORS[colorIdx],
+                        backgroundColor: HEATMAP_COLORS[colorIdx],
                         aspectRatio: "1",
                         boxShadow: isHovered
                           ? "0 0 0 2px hsl(var(--primary))"

@@ -5,16 +5,17 @@ export interface TrendPoint {
 
 export const MICHIGAN_TRENDS: Record<string, { data: TrendPoint[]; label: string; unit: string; insight: string; source: string; color: string; improving: "down" | "up" }> = {
   uninsuredRate: {
+    // Census ACS 1-year, table B27010, Michigan (civilian noninstitutionalized
+    // population): share with no coverage, computed from the Summary File on
+    // 2027-01-02. 2020 has no standard 1-year release.
     data: [
-      { year: 2013, value: 11.0 }, { year: 2014, value: 8.5 }, { year: 2015, value: 6.4 },
-      { year: 2016, value: 5.4 }, { year: 2017, value: 5.2 }, { year: 2018, value: 5.6 },
-      { year: 2019, value: 5.4 }, { year: 2020, value: 5.2 }, { year: 2021, value: 5.5 },
-      { year: 2022, value: 5.6 }, { year: 2023, value: 5.8 },
+      { year: 2021, value: 5.0 }, { year: 2022, value: 4.5 },
+      { year: 2023, value: 4.5 }, { year: 2024, value: 5.1 },
     ],
     label: "Uninsured Rate",
     unit: "%",
-    insight: "Michigan's uninsured rate dropped from 11% to 5.8% after the Healthy Michigan Plan - but gains are at risk from federal Medicaid changes.",
-    source: "ACS / MDHHS",
+    insight: "Michigan's uninsured rate was 5.0% in 2021, 4.5% in 2022 and 2023, and 5.1% in 2024.",
+    source: "Census ACS 1-year, table B27010",
     color: "hsl(var(--chart-1))",
     improving: "down",
   },

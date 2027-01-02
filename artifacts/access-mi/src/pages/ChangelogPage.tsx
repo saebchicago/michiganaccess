@@ -348,7 +348,7 @@ const entries: ChangelogEntry[] = [
       "Replication Framework page at /replicate - 11 national APIs that work for any state, documented with setup times",
       "Impact stories showing composited scenarios: Maria in Wayne County finding an FQHC, the Nguyen family tracking PFAS contamination",
       "Childcare hub linking to LARA (7,500 licensed providers), Great Start ratings, MI School Data",
-      "8-year trend charts: uninsured rate dropped from 11% to 5.8% post-ACA. Opioid deaths peaked at 3,074 in 2022, down 7.5% in 2023.",
+      "8-year trend charts: uninsured rate dropped from 11% to 5.8% post-ACA. Opioid deaths peaked at 3,074 in 2022, down 7.5% in 2023. (Uninsured series since replaced with Census ACS 1-year 2021 to 2024.)",
       "Accessibility: aria-live on search results, ARIA labels on charts, skip-to-content verified",
       "All page copy rewritten. Removed 'evidence-based,' 'data-driven,' 'empowering,' and other AI tells.", // check-copy-ok
     ],
