@@ -128,7 +128,7 @@ describe("ZIP scorecard comparison table", () => {
     await screen.findByRole("columnheader", { name: "Michigan (modeled)" });
     expect(cells("Composite Score *")[0]).toBe("Not available");
     expect(
-      screen.getAllByText(/no recorded source for the Michigan median household income/).length,
+      screen.getAllByText(/not recomputed this score against a sourced Michigan median household income/).length,
     ).toBeGreaterThan(0);
   });
 

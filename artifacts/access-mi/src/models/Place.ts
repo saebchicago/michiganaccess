@@ -44,7 +44,10 @@ export interface PlaceIndicator {
   grain: string;
 }
 
-// ── State Averages (curated from CHR 2025, ACS, USDA, BLS, FBI UCR) ──
+import { getCountyCrossDomain, MI_STATE_AVERAGES } from "@/data/cross-domain-indicators";
+import { ACS_KEY_END_YEAR } from "@/data/acs-key-indicators.generated";
+
+// ── State Averages (CHR 2025, Feeding America; ACS values read from data) ──
 // CHR 2025: https://www.countyhealthrankings.org/health-data/michigan
 // Feeding America 2024: https://map.feedingamerica.org/county/2022/overall/michigan
 export const STATE_AVERAGES: Record<string, { value: number; label: string; unit: string }> = {
@@ -52,16 +55,12 @@ export const STATE_AVERAGES: Record<string, { value: number; label: string; unit
   pcRatio: { value: 1240, label: "Primary Care Ratio", unit: ":1" },
   foodInsecurity: { value: 13.3, label: "Food Insecurity", unit: "%" },
   energyBurden: { value: 3.5, label: "Energy Burden", unit: "%" },
-  violentCrime: { value: 450, label: "Violent Crime Rate", unit: "per 100k" },
-  graduationRate: { value: 82, label: "HS Graduation Rate", unit: "%" },
   broadband: { value: 87, label: "Broadband Access", unit: "%" },
-  drinkingWater: { value: 92, label: "Clean Drinking Water", unit: "% compliant" },
-  medianIncome: { value: 63498, label: "Median Household Income", unit: "$" },
-  povertyRate: { value: 13.8, label: "Poverty Rate", unit: "%" },
-  rentBurden: { value: 47.2, label: "Rent Burden", unit: "%" },
-  vehicleAccess: { value: 92.1, label: "Vehicle Access", unit: "%" },
-  commuteTime: { value: 24.8, label: "Avg Commute", unit: "min" },
-  unemploymentRate: { value: 4.2, label: "Unemployment Rate", unit: "%" },
+  medianIncome: { value: MI_STATE_AVERAGES.medianIncome!, label: "Median Household Income", unit: "$" },
+  povertyRate: { value: MI_STATE_AVERAGES.povertyRate!, label: "Poverty Rate", unit: "%" },
+  rentBurden: { value: MI_STATE_AVERAGES.rentBurden!, label: "Rent Burden", unit: "%" },
+  vehicleAccess: { value: MI_STATE_AVERAGES.vehicleAccess!, label: "Vehicle Access", unit: "%" },
+  commuteTime: { value: MI_STATE_AVERAGES.commuteTime!, label: "Avg Commute", unit: "min" },
 };
 
 // ── Parsers ──
@@ -274,8 +273,6 @@ export function buildPlaceIndicators(place: Place): PlaceIndicator[] {
 }
 
 // ── Full Cross-Domain Indicator Builder ──
-import { getCountyCrossDomain, MI_STATE_AVERAGES } from "@/data/cross-domain-indicators";
-
 export function buildFullIndicators(place: Place): PlaceIndicator[] {
   const p = place.countyProfile;
   const hh = p.healthHighlights;
@@ -320,7 +317,7 @@ export function buildFullIndicators(place: Place): PlaceIndicator[] {
       value: `${cd.povertyRate}%`, numericValue: cd.povertyRate, unit: "%",
       stateAvg: MI_STATE_AVERAGES.povertyRate!, direction: "lower-is-better",
       implication: cd.povertyRate > 18 ? "Higher poverty rate; residents may face economic barriers to housing and services." : cd.povertyRate < 10 ? "Lower poverty rate than state average." : "Near state average for poverty.",
-      source: "ACS 5-Year Estimates", sourceUrl: "https://data.census.gov/", updated: "2022", grain: "County",
+      source: "ACS 5-Year Estimates", sourceUrl: "https://data.census.gov/", updated: String(ACS_KEY_END_YEAR), grain: "County",
     });
   }
   if (cd.rentBurden !== null) {
@@ -328,8 +325,8 @@ export function buildFullIndicators(place: Place): PlaceIndicator[] {
       id: "rent-burden", domain: "housing", label: "Rent Burden",
       value: `${cd.rentBurden}%`, numericValue: cd.rentBurden, unit: "%",
       stateAvg: MI_STATE_AVERAGES.rentBurden!, direction: "lower-is-better",
-      implication: cd.rentBurden > 50 ? "Over half of renters pay more than 30% of income on housing." : "Rent burden is near or below state average.",
-      source: "ACS 5-Year Estimates", sourceUrl: "https://data.census.gov/", updated: "2022", grain: "County",
+      implication: cd.rentBurden > 50 ? "Over half of renters pay more than 30% of income on housing." : cd.rentBurden > MI_STATE_AVERAGES.rentBurden! ? "Rent burden is above the state figure." : "Rent burden is at or below the state figure.",
+      source: "ACS 5-Year Estimates", sourceUrl: "https://data.census.gov/", updated: String(ACS_KEY_END_YEAR), grain: "County",
     });
   }
 
@@ -339,8 +336,8 @@ export function buildFullIndicators(place: Place): PlaceIndicator[] {
       id: "median-income", domain: "workforce", label: "Median Household Income",
       value: `$${cd.medianIncome.toLocaleString()}`, numericValue: cd.medianIncome, unit: "$",
       stateAvg: MI_STATE_AVERAGES.medianIncome!, direction: "higher-is-better",
-      implication: cd.medianIncome < 45000 ? "Below state average; residents may qualify for income-based assistance." : cd.medianIncome > 70000 ? "Above state average for household income." : "Near state median household income.",
-      source: "ACS 5-Year Estimates", sourceUrl: "https://data.census.gov/", updated: "2022", grain: "County",
+      implication: cd.medianIncome < MI_STATE_AVERAGES.medianIncome! * 0.9 ? "Below the state median; residents may qualify for income-based assistance." : cd.medianIncome > MI_STATE_AVERAGES.medianIncome! * 1.1 ? "Above the state median household income." : "Near the state median household income.",
+      source: "ACS 5-Year Estimates", sourceUrl: "https://data.census.gov/", updated: String(ACS_KEY_END_YEAR), grain: "County",
     });
   }
   if (cd.unemploymentRate !== null) {
@@ -371,7 +368,7 @@ export function buildFullIndicators(place: Place): PlaceIndicator[] {
       value: `${cd.vehicleAccess}%`, numericValue: cd.vehicleAccess, unit: "%",
       stateAvg: MI_STATE_AVERAGES.vehicleAccess!, direction: "higher-is-better",
       implication: cd.vehicleAccess < 90 ? "Lower vehicle access; transportation may be a barrier to services." : "Most households have vehicle access.",
-      source: "ACS 5-Year Estimates", sourceUrl: "https://data.census.gov/", updated: "2022", grain: "County",
+      source: "ACS 5-Year Estimates", sourceUrl: "https://data.census.gov/", updated: String(ACS_KEY_END_YEAR), grain: "County",
     });
   }
 

@@ -48,7 +48,7 @@ function buildCHNASections(county: string): CHNASection[] {
       title: "Housing & Economic Stability",
       bullets: [
         cd.rentBurden !== null ? `Rent-burdened households: ${cd.rentBurden}%${cd.rentBurden > (MI_STATE_AVERAGES.rentBurden ?? 30) ? " (above state average)" : ""}` : "Rent burden data: pending",
-        cd.povertyRate !== null ? `Poverty rate: ${cd.povertyRate}%${cd.povertyRate > 13.8 ? " (above MI average of 13.8%)" : ""}` : "Poverty rate: pending",
+        cd.povertyRate !== null ? `Poverty rate: ${cd.povertyRate}%${cd.povertyRate > (MI_STATE_AVERAGES.povertyRate ?? Infinity) ? ` (above MI average of ${MI_STATE_AVERAGES.povertyRate}%)` : ""}` : "Poverty rate: not available",
         `Food insecurity: ${food}%${parseFloat(food) > 13.5 ? " - above the state average, compounding health challenges" : ""}`,
       ],
     },
@@ -57,7 +57,7 @@ function buildCHNASections(county: string): CHNASection[] {
       title: "Utilities, Environment, & Infrastructure",
       bullets: [
         "Energy burden and outage reliability data available on the county Value & Performance section.",
-        cd.drinkingWaterCompliance !== null ? `Drinking water compliance: ${cd.drinkingWaterCompliance}%` : "Drinking water compliance: data pending",
+        cd.drinkingWaterCompliance !== null ? `Drinking water compliance: ${cd.drinkingWaterCompliance}%` : "Drinking water compliance: not available",
         "Environmental justice indicators (AQI, PFAS sites) available on the Environment page.",
       ],
     },

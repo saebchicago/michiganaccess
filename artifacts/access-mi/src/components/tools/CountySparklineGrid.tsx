@@ -4,6 +4,7 @@ import { Grid3x3, ChevronDown } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { COUNTY_PROFILES } from "@/data/michigan-county-profiles";
 import { COUNTY_CROSS_DOMAIN, MI_STATE_AVERAGES } from "@/data/cross-domain-indicators";
+import { ACS_KEY_VINTAGE } from "@/data/acs-key-indicators.generated";
 
 type MetricKey =
   | "uninsured"
@@ -72,6 +73,13 @@ const METRICS: Record<MetricKey, MetricDef> = {
   },
 };
 
+/** Measures with no reproducible source figure; no county values are shown. */
+const WITHHELD: Partial<Record<MetricKey, string>> = {
+  graduation: "high school graduation rate",
+  violent_crime: "violent crime rate",
+  unemployment: "unemployment rate",
+};
+
 function getBarColor(value: number, min: number, max: number, higherIsBetter: boolean): string {
   if (max === min) return "bg-yellow-400";
   const ratio = (value - min) / (max - min);
@@ -119,6 +127,7 @@ export default function CountySparklineGrid() {
               {(Object.entries(METRICS) as [MetricKey, MetricDef][]).map(([key, m]) => (
                 <option key={key} value={key}>
                   {m.label}
+                  {WITHHELD[key] ? " (not available)" : ""}
                 </option>
               ))}
             </select>
@@ -127,6 +136,12 @@ export default function CountySparklineGrid() {
         </div>
       </CardHeader>
       <CardContent>
+        {WITHHELD[metric] && (
+          <p role="status" className="mb-3 rounded-md border border-border bg-muted/40 p-3 text-xs text-muted-foreground">
+            Not available: the county {WITHHELD[metric]} figures previously shown here could not be
+            reproduced from their source, so they are withheld.
+          </p>
+        )}
         <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-7 lg:grid-cols-9 gap-1.5 max-h-[520px] overflow-y-auto pr-1">
           {data.map(({ county, value }) => {
             const slug = county.toLowerCase().replace(/\s+/g, "-");
@@ -174,14 +189,10 @@ export default function CountySparklineGrid() {
         </div>
 
         <p className="text-[9px] text-muted-foreground mt-2">
-          Sources: Census ACS 5-year 2018-2022, CDC PLACES, MI DOE, FBI UCR, BLS LAUS. State avg: {
-            metric === "poverty" ? `${MI_STATE_AVERAGES.povertyRate}%` :
-            metric === "graduation" ? `${MI_STATE_AVERAGES.hsGradRate}%` :
-            metric === "violent_crime" ? `${MI_STATE_AVERAGES.violentCrimeRate}/100K` :
-            metric === "rent_burden" ? `${MI_STATE_AVERAGES.rentBurden}%` :
-            metric === "unemployment" ? `${MI_STATE_AVERAGES.unemploymentRate}%` :
-            ""
-          }
+          Sources: Census ACS 5-year {ACS_KEY_VINTAGE} (poverty, rent burden), County Health
+          Rankings 2025 (uninsured, food insecurity).
+          {metric === "poverty" && ` Michigan: ${MI_STATE_AVERAGES.povertyRate}%`}
+          {metric === "rent_burden" && ` Michigan: ${MI_STATE_AVERAGES.rentBurden}%`}
         </p>
       </CardContent>
     </Card>

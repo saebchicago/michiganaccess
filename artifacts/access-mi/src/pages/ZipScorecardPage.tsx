@@ -100,6 +100,7 @@ import AnimatedCounter from "@/components/ui/AnimatedCounter";
 import { countyToSlug } from "@/utils/countyUtils";
 import { useZIPDemographics } from "@/hooks/useCensusDemographics";
 import { ACS5_LABEL, ACS5_YEAR } from "@/config/acsVintage";
+import { ZIP_QUICKSTATS_SOURCE } from "@/data/zip-quickstats";
 import { getReliability } from "@/lib/reliability";
 import MoEBadge from "@/components/shared/MoEBadge";
 import { SuppressedEstimate, MoeUnavailableNote } from "@/components/shared/ReliabilityNote";
@@ -371,18 +372,18 @@ function EconCard({
 
 // ── Michigan figures ─────────────────────────────────────────────────────
 
-// No source for a Michigan median household income that matches the ZIP
-// column's ACS 2018-2022 figure has been read, so it stays null.
+// The Michigan median household income is now sourced (state-benchmarks.ts),
+// but this score has not been re-validated against it, so it stays withheld.
 const MI_MEDIAN_INCOME: number | null = null;
 
 const ECONOMIC_UNAVAILABLE =
-  "AccessMI has no recorded source for the Michigan median household income this score compares against.";
+  "AccessMI has not recomputed this score against a sourced Michigan median household income, so it is withheld.";
 
 // ── Compute Economic Score ───────────────────────────────────────────────
 
 function computeEconomicScore(
   irsData: { avgAGI: number; eitcPct: number } | null,
-  quickStats: { medianIncome: number } | null,
+  quickStats: { medianIncome: number | null } | null,
   miMedianIncome: number | null,
 ): number | null {
   if (miMedianIncome === null) return null;
@@ -394,7 +395,7 @@ function computeEconomicScore(
     const eitcDelta = MI_IRS_STATE.eitcPct - irsData.eitcPct;
     score += Math.max(-15, Math.min(15, eitcDelta * 0.5));
   }
-  if (quickStats) {
+  if (quickStats?.medianIncome != null) {
     const incomeRatio = quickStats.medianIncome / miMedianIncome;
     score += Math.max(-10, Math.min(10, (incomeRatio - 1) * 20));
   }
@@ -1467,39 +1468,33 @@ export default function ZipScorecardPage() {
                 <>
                   <EconCard
                     label="Population"
-                    value={primary.quickStats.population.toLocaleString()}
-                    source="Census ACS 5-year 2018-2022"
+                    value={primary.quickStats.population?.toLocaleString() ?? "Not available"}
+                    source={ZIP_QUICKSTATS_SOURCE}
                   />
                   <EconCard
                     label="Median Household Income"
-                    value={primary.quickStats.medianIncome}
+                    value={primary.quickStats.medianIncome ?? "Not available"}
                     format="$"
-                    source="Census ACS 5-year 2018-2022"
+                    estimate={primary.quickStats.medianIncome}
+                    moe={primary.quickStats.medianIncomeMoe}
+                    source={ZIP_QUICKSTATS_SOURCE}
                   />
                   <EconCard
                     label="Median Rent"
-                    value={primary.quickStats.medianRent}
+                    value={primary.quickStats.medianRent ?? "Not available"}
                     format="$"
-                    source="Census ACS 5-year 2018-2022"
+                    estimate={primary.quickStats.medianRent}
+                    moe={primary.quickStats.medianRentMoe}
+                    source={ZIP_QUICKSTATS_SOURCE}
                   />
-                  <EconCard
-                    label="Property Tax (est.)"
-                    value={primary.quickStats.propTaxEst}
-                    format="$"
-                    source="MI Treasury"
-                  />
-                  {primary.quickStats.cityTax !== "0%" && (
+                  {["Property Tax", "City Income Tax", "Graduation Rate"].map((label) => (
                     <EconCard
-                      label="City Income Tax"
-                      value={primary.quickStats.cityTax}
-                      source="MI Treasury"
+                      key={label}
+                      label={label}
+                      value="Not available"
+                      source="Withheld: no reproducible source for a ZIP figure"
                     />
-                  )}
-                  <EconCard
-                    label="Graduation Rate"
-                    value={`${primary.quickStats.gradRate}%`}
-                    source="MI School Data"
-                  />
+                  ))}
                 </>
               )}
               {primary.irsData && (
@@ -2056,7 +2051,7 @@ export default function ZipScorecardPage() {
 
         {/* ── Source Attributions ── */}
         <DataProvenance
-          source={`${PLACES_ZIP_LABEL} (BRFSS), IRS Statistics of Income 2021, HUD FMR FY2025, Census ACS 5-year 2018-2022, USDA RUCA`}
+          source={`${PLACES_ZIP_LABEL} (BRFSS), IRS Statistics of Income 2021, HUD FMR FY2025, ${ZIP_QUICKSTATS_SOURCE}, USDA RUCA`}
           updated="2025"
           methodologyHref="/methodology"
         />

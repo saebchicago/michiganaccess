@@ -75,6 +75,8 @@ import ViewModeToggle, {
 import PartnerCTABar from "@/components/brief/PartnerCTABar";
 import { DataUnavailable } from "@/components/shared/EmptyState";
 import { ACS5_LABEL } from "@/config/acsVintage";
+import { ACS_KEY_VINTAGE, ACS_STATE_INDICATORS } from "@/data/acs-key-indicators.generated";
+import { bachelorsOrHigher } from "@/lib/acsAttainment";
 
 // ── Animation variants ────────────────────────────────────────────────────────
 const fadeUp = {
@@ -218,7 +220,7 @@ const METRICS: CompareMetric[] = [
     label: "Bachelor's Degree or Higher",
     key: "bachelors",
     getValue: (d) => {
-      const b = getCensusValue(d, "B15003", "B15003_022E");
+      const b = bachelorsOrHigher(d);
       const t = getCensusValue(d, "B15003", "B15003_001E");
       return b && t && t > 0 ? +((b / t) * 100).toFixed(1) : null;
     },
@@ -239,14 +241,14 @@ const METRICS: CompareMetric[] = [
   },
 ];
 
-// Michigan state-average reference values (ACS 5-year 2018-2022 estimates)
-const MI_BENCHMARKS: Record<string, number> = {
-  income: 63_202,
-  poverty: 13.0,
-  unemployment: 5.1,
-  rent: 943,
-  homeowner: 71.4,
-  bachelors: 29.6,
+// Michigan reference values: the ACS state row, same definitions as the metrics.
+const MI_BENCHMARKS: Record<string, number | null> = {
+  income: ACS_STATE_INDICATORS.medianIncome,
+  poverty: ACS_STATE_INDICATORS.povertyRate,
+  unemployment: ACS_STATE_INDICATORS.unemploymentRate,
+  rent: ACS_STATE_INDICATORS.medianRent,
+  homeowner: ACS_STATE_INDICATORS.homeownershipRate,
+  bachelors: ACS_STATE_INDICATORS.bachelorRate,
 };
 
 // ── Selection model (supports county or ZIP) ──────────────────────────────────
@@ -923,7 +925,7 @@ export default function ComparePlacesPage() {
                         tick={{ fontSize: 11 }}
                       />
                       <ReferenceLine
-                        y={MI_BENCHMARKS.income}
+                        y={MI_BENCHMARKS.income ?? undefined}
                         stroke="hsl(var(--muted-foreground))"
                         strokeDasharray="6 3"
                         label={{
@@ -1136,7 +1138,7 @@ export default function ComparePlacesPage() {
         {/* Attribution */}
         {selected.length >= 2 && (
           <p className="comparison-print-keep text-[10px] text-muted-foreground text-center">
-            Census data: U.S. Census Bureau, {ACS5_LABEL} (state averages: ACS 5-year 2018-2022). ★ =
+            Census data: U.S. Census Bureau, {ACS5_LABEL} (Michigan figures: ACS 5-year {ACS_KEY_VINTAGE}). ★ =
             best; ⚠ = needs attention (Equity Lens). ZIP data from ZCTA-level
             ACS tables.
           </p>

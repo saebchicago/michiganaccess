@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import DataProvenance from "@/components/shared/DataProvenance";
-import { ZIP_QUICKSTATS } from "@/data/zip-quickstats";
+import { ZIP_QUICKSTATS, ZIP_QUICKSTATS_SOURCE, reliableMedianIncome } from "@/data/zip-quickstats";
 import { IRS_ZIP_DATA, IRS_SOI_VINTAGE } from "@/data/irs-zip-income";
 import { IrsLabel } from "@/components/zip/IrsNotes";
 import { SERVICE_AREA_EITC_METHOD } from "@/config/modeledMethods";
@@ -111,7 +111,7 @@ export default function ServiceAreaPage() {
     zips.forEach((z) => {
       const qs = ZIP_QUICKSTATS[z];
       if (qs) {
-        totalPop += qs.population;
+        totalPop += qs.population ?? 0;
         totalPopCount++;
       }
       const irs = IRS_ZIP_DATA[z];
@@ -158,7 +158,7 @@ export default function ServiceAreaPage() {
         lookup?.city ?? "",
         lookup?.county ?? "",
         qs?.population ?? "",
-        qs?.medianIncome ?? "",
+        reliableMedianIncome(z) ?? "",
         irs?.eitcPct ?? "",
         gc && !gc.is_suppressed ? Math.round(gc.hcp_penetration_rate * 100) : "",
       ].join(",");
@@ -362,7 +362,7 @@ export default function ServiceAreaPage() {
                           <td className="py-1.5 px-2 text-xs">{lookup?.city ?? ""}</td>
                           <td className="py-1.5 px-2 text-xs">{lookup?.county ?? ""}</td>
                           <td className="py-1.5 px-2 text-right font-mono text-xs">{qs?.population?.toLocaleString() ?? "-"}</td>
-                          <td className="py-1.5 px-2 text-right font-mono text-xs">{qs?.medianIncome ? `$${qs.medianIncome.toLocaleString()}` : "-"}</td>
+                          <td className="py-1.5 px-2 text-right font-mono text-xs">{reliableMedianIncome(z) !== null ? `$${reliableMedianIncome(z)!.toLocaleString()}` : "-"}</td>
                           <td className="py-1.5 px-2 text-right font-mono text-xs">{irs?.eitcPct ? `${irs.eitcPct}%` : "-"}</td>
                         </tr>
                       );
@@ -377,7 +377,7 @@ export default function ServiceAreaPage() {
         <Separator />
 
         <DataProvenance
-          source="Census ACS 5-year 2018-2022, IRS SOI 2021, HRSA GeoCare 2023"
+          source={`${ZIP_QUICKSTATS_SOURCE}, IRS SOI 2021, HRSA GeoCare 2023`}
           updated="2025"
           methodologyHref="/methodology"
         />

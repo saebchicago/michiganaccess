@@ -1,7 +1,21 @@
+import { ACS_KEY_VINTAGE, ACS_ZCTA_INDICATORS } from "./acs-key-indicators.generated";
+import { PLACES_ZIP_LABEL as PLACES_SOURCE } from "@/config/placesRelease";
+
+/** CDC PLACES crude diabetes prevalence. Copied rather than imported so the
+ * statewide ZCTA file stays out of this bundle; acs-key-indicators.test.ts
+ * fails if either value drifts from cdc-places-zcta.generated.json. */
+const DIABETES: Record<string, number> = { "48204": 22.1, "48236": 9.4 };
+
+const diabetes = (zcta: string) => `${DIABETES[zcta].toFixed(1)}%`;
+
+const income = (zcta: string) => `$${ACS_ZCTA_INDICATORS[zcta].medianIncome!.toLocaleString("en-US")}`;
+
 export interface ImpactStoryStat {
   label: string;
   value: string;
   source: string;
+  /** True for model-based estimates, which carry a MODELED label. */
+  modeled?: boolean;
 }
 
 export interface ImpactStory {
@@ -19,12 +33,15 @@ export const IMPACT_STORIES: ImpactStory[] = [
     id: "seven-mile-divide",
     title: "The 7-Mile Divide",
     subtitle: "48204 vs 48236 - two ZIPs, 7 miles apart, worlds apart in health outcomes",
-    narrative:
-      "ZIP 48204 (west Detroit) and 48236 (Grosse Pointe) sit just 7 miles apart, but life expectancy differs by over 15 years. Diabetes prevalence in 48204 is 18.2% vs 7.1% in 48236. Average adjusted gross income in 48236 is 5.8x higher. The gap isn't geography - it's infrastructure.",
+    narrative: `ZIP 48204 (west Detroit) and 48236 (Grosse Pointe) sit just 7 miles apart. CDC estimates diabetes prevalence at ${diabetes("48204")} in 48204 and ${diabetes("48236")} in 48236. Median household income is ${income("48204")} in 48204 and ${income("48236")} in 48236. The gap isn't geography - it's infrastructure.`,
     stats: [
-      { label: "Diabetes (48204)", value: "18.2%", source: "CDC PLACES 2024" },
-      { label: "Diabetes (48236)", value: "7.1%", source: "CDC PLACES 2024" },
-      { label: "AGI gap", value: "5.8x", source: "IRS SOI 2021" },
+      { label: "Diabetes (48204)", value: diabetes("48204"), source: PLACES_SOURCE, modeled: true },
+      { label: "Diabetes (48236)", value: diabetes("48236"), source: PLACES_SOURCE, modeled: true },
+      {
+        label: "Median household income, 48204 vs 48236",
+        value: `${income("48204")} vs ${income("48236")}`,
+        source: `Census ACS 5-year ${ACS_KEY_VINTAGE}`,
+      },
     ],
     takeaway:
       "Health outcomes in Michigan are shaped more by ZIP code than genetic code. Targeted investment in high-need ZIPs can close measurable gaps.",

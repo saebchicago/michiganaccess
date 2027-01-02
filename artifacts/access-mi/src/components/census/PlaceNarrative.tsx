@@ -12,6 +12,8 @@ import { useCensusACS, getCensusValue, formatDollars, formatCount, formatPercent
 import { getCountyFips } from "@/data/census-geographies";
 import type { Place } from "@/models/Place";
 import { ACS5_LABEL, ACS5_PERIOD } from "@/config/acsVintage";
+import { bachelorsOrHigher } from "@/lib/acsAttainment";
+import { MI_STATE_AVERAGES } from "@/data/cross-domain-indicators";
 
 // Cache narratives per place slug to avoid repeat AI calls
 const narrativeCache = new Map<string, string>();
@@ -24,7 +26,7 @@ function buildStaticNarrative(place: Place, data: any): string {
   const rent = getCensusValue(data, "B25003", "B25003_003E");
   const totalHousing = (own || 0) + (rent || 0);
   const ownerPct = totalHousing > 0 ? ((own || 0) / totalHousing * 100).toFixed(0) : "N/A";
-  const bachPlus = getCensusValue(data, "B15003", "B15003_022E");
+  const bachPlus = bachelorsOrHigher(data);
   const totalEd = getCensusValue(data, "B15003", "B15003_001E");
   const bachPct = totalEd && bachPlus ? ((bachPlus / totalEd) * 100).toFixed(1) : "N/A";
 
@@ -35,8 +37,8 @@ function buildStaticNarrative(place: Place, data: any): string {
     `making it ${pop && pop > 500000 ? "one of Michigan's most populous counties" : pop && pop < 30000 ? "one of Michigan's smaller counties" : "a mid-sized Michigan county"}.`
   );
 
-  if (income) {
-    const stateMedian = 63498;
+  const stateMedian = MI_STATE_AVERAGES.medianIncome;
+  if (income && stateMedian) {
     const diff = income - stateMedian;
     const pctDiff = Math.abs(diff / stateMedian * 100).toFixed(0);
     lines.push(

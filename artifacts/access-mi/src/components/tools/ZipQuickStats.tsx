@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { MapPin } from "lucide-react";
-import { ZIP_QUICKSTATS } from "@/data/zip-quickstats";
+import { ZIP_QUICKSTATS, ZIP_QUICKSTATS_SOURCE, reliableMedianIncome } from "@/data/zip-quickstats";
 import { ZIP_RUCA, RURALITY_ICONS } from "@/data/rurality";
 
 interface Props { zip: string; }
@@ -8,6 +8,7 @@ interface Props { zip: string; }
 export default function ZipQuickStats({ zip }: Props) {
   const data = ZIP_QUICKSTATS[zip];
   if (!data) return null;
+  const income = reliableMedianIncome(zip);
 
   const ruca = ZIP_RUCA[zip];
 
@@ -21,17 +22,19 @@ export default function ZipQuickStats({ zip }: Props) {
             {RURALITY_ICONS[ruca.class]} {ruca.class}
           </span>
         )}
-        <span className="text-muted-foreground">Pop: ~{data.population.toLocaleString()}</span>
+        <span className="text-muted-foreground">
+          Pop: {data.population !== null ? `~${data.population.toLocaleString()}` : "not available"}
+        </span>
         <span className="h-3 w-px bg-border" />
-        <span className="text-muted-foreground">Income: ${data.medianIncome.toLocaleString()}</span>
+        <span className="text-muted-foreground">
+          Income: {income !== null ? `$${income.toLocaleString()}` : "not available"}
+        </span>
         <span className="h-3 w-px bg-border" />
-        <span className="text-muted-foreground">Rent: ${data.medianRent}</span>
-        {data.cityTax !== "0%" && (
-          <>
-            <span className="h-3 w-px bg-border" />
-            <span className="text-michigan-coral-deep font-medium">City Tax: {data.cityTax}</span>
-          </>
-        )}
+        <span className="text-muted-foreground">
+          Rent: {data.medianRent !== null ? `$${data.medianRent.toLocaleString()}` : "not available"}
+        </span>
+        <span className="h-3 w-px bg-border" />
+        <span className="text-muted-foreground">{ZIP_QUICKSTATS_SOURCE}</span>
       </div>
     </motion.div>
   );

@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "generated": "2026-12-20T17:57:35.408Z",
+    "generated": "2027-01-02T02:18:58.909Z",
     "source": "src/data/sourcesRegistry.ts",
     "entryCount": 52,
     "schema": "v1",
@@ -26,15 +26,15 @@
         "id": "mixed-acs-periods",
         "audience": "everyone",
         "title": "Some pages mix two Census survey periods",
-        "text": "ZIP pages and Compare Places show live American Community Survey 5-year estimates for 2020-2024 next to stored state benchmarks from 2018-2022. Compare figures only when their stated periods match.",
-        "reviewed": "2026-11-20"
+        "text": "Most stored and live American Community Survey figures use the 2020-2024 5-year release. Dual-eligible exposure (table B27010) still uses 2019-2023, and the SNAP Michigan page derives shares from 2018-2022 county populations. Compare figures only when their stated periods match.",
+        "reviewed": "2027-01-02"
       },
       {
-        "id": "stored-acs-refresh",
+        "id": "withheld-county-zip-columns",
         "audience": "everyone",
-        "title": "Stored Census tables await the 2020-2024 release",
-        "text": "County broadband (table B28002) and dual-eligible exposure (table B27010) use the 2019-2023 5-year release. Cross-domain indicators and ZIP quick stats use 2018-2022. Each figure is labeled with its own period until it is refreshed.",
-        "reviewed": "2026-11-20"
+        "title": "Some county and ZIP measures are not available",
+        "text": "County high school graduation, unemployment (in the cross-domain indicators), violent crime and drinking water compliance, and ZIP property tax, city income tax and graduation rate are withheld. The figures previously shown could not be reproduced from their named sources.",
+        "reviewed": "2027-01-02"
       },
       {
         "id": "license-review",

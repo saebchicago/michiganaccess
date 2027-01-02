@@ -7,6 +7,9 @@ import { Badge } from "@/components/ui/badge";
 import { Slider } from "@/components/ui/slider";
 import { COUNTY_PROFILES } from "@/data/michigan-county-profiles";
 import { COUNTY_CROSS_DOMAIN, MI_STATE_AVERAGES } from "@/data/cross-domain-indicators";
+import { ACS_KEY_VINTAGE } from "@/data/acs-key-indicators.generated";
+import { IntegrityBadge } from "@/components/chna/IntegrityBadge";
+import { METHODOLOGY_SCORES_HREF } from "@/config/modeledMethods";
 
 interface SDOHDimension {
   key: string;
@@ -34,11 +37,11 @@ const DIMENSIONS: SDOHDimension[] = [
   {
     key: "economic",
     label: "Economic Stress",
-    description: "Poverty rate + unemployment",
+    description: "Poverty rate",
     extract: (c) => {
       const cd = COUNTY_CROSS_DOMAIN[c];
       if (!cd) return 50;
-      return Math.min(100, (cd.povertyRate ?? 14) / 30 * 60 + (cd.unemploymentRate ?? 4) / 10 * 40);
+      return Math.min(100, (cd.povertyRate! / 30) * 100);
     },
   },
   {
@@ -48,9 +51,9 @@ const DIMENSIONS: SDOHDimension[] = [
     extract: (c) => {
       const cd = COUNTY_CROSS_DOMAIN[c];
       if (!cd) return 50;
-      const rentBurden = cd.rentBurden ?? 47;
-      const income = cd.medianIncome ?? 55000;
-      const rent = cd.medianRent ?? 800;
+      const rentBurden = cd.rentBurden!;
+      const income = cd.medianIncome!;
+      const rent = cd.medianRent!;
       const ratio = (rent * 12) / income;
       return Math.min(100, (rentBurden / 60) * 50 + (ratio / 0.5) * 50);
     },
@@ -64,7 +67,7 @@ const DIMENSIONS: SDOHDimension[] = [
       const cd = COUNTY_CROSS_DOMAIN[c];
       if (!p || !cd) return 50;
       const food = parseFloat(p.healthHighlights[2]?.value || "13");
-      const vehicle = cd.vehicleAccess ?? 92;
+      const vehicle = cd.vehicleAccess!;
       return Math.min(100, (food / 22) * 60 + ((100 - vehicle) / 20) * 40);
     },
   },
@@ -75,27 +78,14 @@ const DIMENSIONS: SDOHDimension[] = [
     extract: (c) => {
       const cd = COUNTY_CROSS_DOMAIN[c];
       if (!cd) return 50;
-      const commute = cd.commuteTime ?? 25;
-      const vehicle = cd.vehicleAccess ?? 92;
+      const commute = cd.commuteTime!;
+      const vehicle = cd.vehicleAccess!;
       return Math.min(100, (commute / 40) * 50 + ((100 - vehicle) / 20) * 50);
-    },
-  },
-  {
-    key: "isolation",
-    label: "Social Isolation",
-    description: "HS grad rate (inverted) + rural indicator",
-    extract: (c) => {
-      const p = COUNTY_PROFILES[c];
-      const cd = COUNTY_CROSS_DOMAIN[c];
-      if (!p || !cd) return 50;
-      const hsGap = 100 - (cd.hsGradRate ?? 82);
-      const rural = p.countyType === "rural" ? 20 : p.countyType === "suburban" ? 10 : 0;
-      return Math.min(100, (hsGap / 30) * 60 + rural * 2);
     },
   },
 ];
 
-const DEFAULT_WEIGHTS = [17, 17, 17, 17, 16, 16]; // sums to 100
+const DEFAULT_WEIGHTS = [20, 20, 20, 20, 20]; // sums to 100
 const QUINTILE_COLORS = [
   "bg-green-600",
   "bg-green-400",
@@ -169,6 +159,13 @@ export default function SDOHIndexBuilder() {
             <CardTitle className="text-lg flex items-center gap-2">
               SDOH Vulnerability Index Builder
               <Badge variant="outline" className="text-[10px]">Interactive</Badge>
+              <IntegrityBadge
+                label="MODELED"
+                source="AccessMI composite of Census ACS and County Health Rankings county figures"
+                vintage={ACS_KEY_VINTAGE}
+                method="An AccessMI index, not a measurement: each dimension rescales county figures to 0-100 against fixed caps AccessMI chose, then your slider weights combine them."
+                methodHref={METHODOLOGY_SCORES_HREF}
+              />
             </CardTitle>
             <p className="text-xs text-muted-foreground mt-1">
               Adjust dimension weights to build a custom vulnerability index for all 83 counties.
@@ -290,8 +287,10 @@ export default function SDOHIndexBuilder() {
         <div className="flex items-start gap-2 p-3 rounded-lg bg-muted/30 border border-border/50">
           <Info className="h-4 w-4 text-muted-foreground shrink-0 mt-0.5" />
           <p className="text-[10px] text-muted-foreground leading-relaxed">
-            <strong>Illustrative composite</strong> - 2022-2024 public data estimates. Dimension scores derived from ACS, BLS, USDA, and County Health Rankings data.
-            Weights auto-normalize to 100%. This tool is for exploratory analysis; it does not represent an official index.
+            <strong>Illustrative composite</strong> - Census ACS 5-year {ACS_KEY_VINTAGE} and County Health
+            Rankings 2025. Social isolation (high school graduation) and unemployment are not available
+            and are left out. Weights auto-normalize to 100%. This tool is for exploratory analysis; it
+            does not represent an official index.
           </p>
         </div>
       </CardContent>

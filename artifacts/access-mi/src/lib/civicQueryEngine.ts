@@ -26,6 +26,7 @@ import {
   getCountyCrossDomain,
   MI_STATE_AVERAGES,
 } from "@/data/cross-domain-indicators";
+import { ACS_KEY_VINTAGE } from "@/data/acs-key-indicators.generated";
 import { getALICEByCounty, MICHIGAN_ALICE_STATEWIDE } from "@/data/aliceData";
 import { getBlsLausForCountyName } from "@/data/bls-laus-county";
 import { getPlacesForCountyName } from "@/data/cdc-places-county";
@@ -48,7 +49,7 @@ const ACS_SDOH_SOURCE = `U.S. Census ACS 5-Year ${ACS_SDOH_COUNTY_PROVENANCE.vin
 
 /**
  * Poverty point: the ACS bundle (2020-2024, B17001) when populated,
- * otherwise the static cross-domain "ACS 5-year 2018-2022" column. Shared by
+ * otherwise the static cross-domain ACS column. Shared by
  * resolveEconomicHardship and resolveGeneral so the two never disagree.
  */
 function povertyPoint(county: string, cdPovertyRate: number | null): CivicDataPoint | null {
@@ -71,8 +72,8 @@ function povertyPoint(county: string, cdPovertyRate: number | null): CivicDataPo
     label: "Poverty rate",
     value: `${cdPovertyRate}%`,
     valueLabel: "VERIFIED",
-    source: "ACS 5-year 2018-2022",
-    vintage: "2022",
+    source: `ACS 5-year ${ACS_KEY_VINTAGE}`,
+    vintage: ACS_KEY_VINTAGE,
     note:
       cdPovertyRate > MI_STATE_AVERAGES.povertyRate!
         ? "Above state average"
@@ -369,22 +370,15 @@ function resolveFoodInsecurity(county: string): CivicDataPoint[] {
   }
 
   const cd = getCountyCrossDomain(county);
-  if (cd.povertyRate !== null) {
-    points.push({
-      label: "Poverty rate",
-      value: `${cd.povertyRate}%`,
-      valueLabel: "VERIFIED",
-      source: "ACS 5-year 2018-2022 (NCES/MI DOE 2023)",
-      vintage: "2022",
-    });
-  }
+  const poverty = povertyPoint(county, cd.povertyRate);
+  if (poverty) points.push(poverty);
   if (cd.medianIncome !== null) {
     points.push({
       label: "Median household income",
       value: `$${cd.medianIncome.toLocaleString()}`,
       valueLabel: "VERIFIED",
-      source: "ACS 5-year 2018-2022",
-      vintage: "2022",
+      source: `ACS 5-year ${ACS_KEY_VINTAGE}`,
+      vintage: ACS_KEY_VINTAGE,
     });
   }
 
@@ -445,8 +439,8 @@ function resolveEconomicHardship(county: string): CivicDataPoint[] {
       label: "Median household income",
       value: `$${cd.medianIncome.toLocaleString()}`,
       valueLabel: "VERIFIED",
-      source: "ACS 5-year 2018-2022",
-      vintage: "2022",
+      source: `ACS 5-year ${ACS_KEY_VINTAGE}`,
+      vintage: ACS_KEY_VINTAGE,
     });
   }
 
@@ -521,12 +515,12 @@ function resolveHousing(county: string): CivicDataPoint[] {
       label: "Rent-burdened households (>30% of income on rent)",
       value: `${cd.rentBurden}%`,
       valueLabel: "VERIFIED",
-      source: "ACS 5-year 2018-2022",
-      vintage: "2022",
+      source: `ACS 5-year ${ACS_KEY_VINTAGE}`,
+      vintage: ACS_KEY_VINTAGE,
       note:
         cd.rentBurden > MI_STATE_AVERAGES.rentBurden!
-          ? "Above state average (47.2%)"
-          : "Below state average (47.2%)",
+          ? `Above state average (${MI_STATE_AVERAGES.rentBurden}%)`
+          : `Below state average (${MI_STATE_AVERAGES.rentBurden}%)`,
       isFallback: chasPopulated,
     });
   }
@@ -535,8 +529,8 @@ function resolveHousing(county: string): CivicDataPoint[] {
       label: "Median gross rent",
       value: `$${cd.medianRent.toLocaleString()}/mo`,
       valueLabel: "VERIFIED",
-      source: "ACS 5-year 2018-2022",
-      vintage: "2022",
+      source: `ACS 5-year ${ACS_KEY_VINTAGE}`,
+      vintage: ACS_KEY_VINTAGE,
     });
   }
   if (cd.medianIncome !== null) {
@@ -544,8 +538,8 @@ function resolveHousing(county: string): CivicDataPoint[] {
       label: "Median household income",
       value: `$${cd.medianIncome.toLocaleString()}`,
       valueLabel: "VERIFIED",
-      source: "ACS 5-year 2018-2022",
-      vintage: "2022",
+      source: `ACS 5-year ${ACS_KEY_VINTAGE}`,
+      vintage: ACS_KEY_VINTAGE,
     });
   }
 
@@ -554,7 +548,6 @@ function resolveHousing(county: string): CivicDataPoint[] {
 
 function resolveUnemployment(county: string): CivicDataPoint[] {
   const blsData = getBlsLausForCountyName(county);
-  const cd = getCountyCrossDomain(county);
   const points: CivicDataPoint[] = [];
 
   if (blsData?.unemploymentRate !== null && blsData?.status === "populated") {
@@ -568,26 +561,6 @@ function resolveUnemployment(county: string): CivicDataPoint[] {
         ? "Preliminary - subject to BLS revision"
         : undefined,
     });
-    const stateRate = 4.2;
-    if (blsData.unemploymentRate !== null) {
-      points.push({
-        label: "Michigan state unemployment rate (reference)",
-        value: `${stateRate}%`,
-        valueLabel: "VERIFIED",
-        source: "BLS LAUS Michigan state-level series",
-        vintage: "2022",
-      });
-    }
-  } else {
-    if (cd.unemploymentRate !== null) {
-      points.push({
-        label: "Unemployment rate (ACS-derived)",
-        value: `${cd.unemploymentRate}%`,
-        valueLabel: "VERIFIED",
-        source: "ACS 5-year 2018-2022 / BLS LAUS",
-        vintage: "2022",
-      });
-    }
   }
 
   return points;
@@ -648,8 +621,8 @@ function resolveBroadband(county: string): CivicDataPoint[] {
       label: "Households with vehicle access",
       value: `${cd.vehicleAccess}%`,
       valueLabel: "VERIFIED",
-      source: "ACS 5-year 2018-2022",
-      vintage: "2022",
+      source: `ACS 5-year ${ACS_KEY_VINTAGE}`,
+      vintage: ACS_KEY_VINTAGE,
       note: "Related access measure, not a broadband figure.",
       isFallback: true,
     });

@@ -1,3 +1,4 @@
+import { ACS_KEY_VINTAGE } from "./acs-key-indicators.generated";
 import type { LucideIcon } from "lucide-react";
 import { HeartPulse, Home, Soup } from "lucide-react";
 import type { CountyCrossDomain } from "@/data/cross-domain-indicators";
@@ -51,7 +52,7 @@ export const INTELLIGENCE_DOMAINS = [
     icon: Home,
     slug: "housing",
     updateFrequency: "Annual",
-    dataSource: "ACS 5-year 2018-2022",
+    dataSource: `ACS 5-year ${ACS_KEY_VINTAGE}`,
     metrics: ["renter_burden_rate"],
     contextMetrics: ["medianRent", "rentBurden", "medianIncome", "vehicleAccess"],
   },

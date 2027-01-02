@@ -22,7 +22,14 @@ const toFileColumn = (apiName) => {
 
 /** Parse one table file. Returns Map<county fips, Map<API variable, number | null>>. */
 export function parseCountyRows(text, vars, stateFips) {
-  const prefix = `0500000US${stateFips}`;
+  return parseGeoRows(text, vars, `0500000US${stateFips}`, "0500000US");
+}
+
+/**
+ * Rows whose GEO_ID starts with `prefix`, keyed by the GEO_ID with `strip`
+ * removed (county 0500000US, state 0400000US, ZCTA 860Z200US).
+ */
+export function parseGeoRows(text, vars, prefix, strip) {
   const headerEnd = text.indexOf("\n");
   const header = text.slice(0, headerEnd).trim().split("|");
   if (header[0] !== "GEO_ID") {
@@ -46,7 +53,7 @@ export function parseCountyRows(text, vars, stateFips) {
       // Census encodes suppressed or unavailable cells as negative sentinels.
       values.set(name, Number.isFinite(n) && n >= 0 ? n : null);
     }
-    out.set(cells[0].slice("0500000US".length), values);
+    out.set(cells[0].slice(strip.length), values);
     at = end < 0 ? -1 : text.indexOf(`\n${prefix}`, end);
   }
   return out;

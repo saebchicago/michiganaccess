@@ -79,8 +79,8 @@ describe("DomainDashboard", () => {
     renderDashboard(["/housing"]);
 
     expect(screen.getByRole("heading", { name: /alcona county in context/i })).toBeInTheDocument();
-    // Median gross rent for Alcona, straight from COUNTY_CROSS_DOMAIN.
-    expect(screen.getByText("$580")).toBeInTheDocument();
+    // Median gross rent for Alcona: ACS 2020-2024 B25064_001E, 0500000US26001.
+    expect(screen.getByText("$867")).toBeInTheDocument();
     // Every context tile carries its named source.
     expect(screen.getAllByText(/census acs 5-year/i).length).toBeGreaterThan(0);
     // The provenance chip labels the section as verified primary data.
