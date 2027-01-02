@@ -69,7 +69,7 @@ export const POPULAR_MEASURES = [
  */
 export async function fetchZCTAData(zcta: string): Promise<PlacesMeasure[]> {
   const url = `${PLACES_BASE}?locationid=${encodeURIComponent(zcta)}&$limit=1000`;
-  const res = await fetch(url, { mode: "cors" });
+  const res = await fetch(url, { mode: "cors", signal: AbortSignal.timeout(10_000) });
   if (!res.ok) throw new Error(`CDC PLACES request failed: ${res.status}`);
   const data = await res.json();
   // A row without a numeric value is missing data, not 0%.

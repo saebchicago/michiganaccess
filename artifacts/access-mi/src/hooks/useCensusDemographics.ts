@@ -139,13 +139,18 @@ export function buildZIPDemographics(
   };
 }
 
+export const CENSUS_TIMEOUT_MS = 10_000;
+
 export async function fetchZIPDemographics(zip: string): Promise<ZIPDemographics | null> {
   if (!/^\d{5}$/.test(zip)) return null;
   const geo = "zip code tabulation area";
   const read = async (dataset: string, variables: string[]) => {
     const params = new URLSearchParams({ get: variables.join(","), for: `${geo}:${zip}` });
     try {
-      const res = await fetch(`https://api.census.gov/data/${ACS5_YEAR}/acs/${dataset}?${params}`);
+      // Bounded: a request that never answers must end in the "unavailable" state.
+      const res = await fetch(`https://api.census.gov/data/${ACS5_YEAR}/acs/${dataset}?${params}`, {
+        signal: AbortSignal.timeout(CENSUS_TIMEOUT_MS),
+      });
       if (!res.ok || !res.headers.get("content-type")?.includes("application/json")) return null;
       const [headers, row] = await res.json();
       if (!Array.isArray(headers) || !Array.isArray(row) || row[headers.indexOf(geo)] !== zip) return null;

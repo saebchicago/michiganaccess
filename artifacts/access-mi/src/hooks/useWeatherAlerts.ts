@@ -39,6 +39,7 @@ export function useWeatherAlerts() {
         const res = await fetch(
           "https://api.weather.gov/alerts/active?area=MI",
           {
+            signal: AbortSignal.timeout(10_000),
             headers: {
               Accept: "application/geo+json",
               "User-Agent": "(accessmi.org, civic-platform)",
