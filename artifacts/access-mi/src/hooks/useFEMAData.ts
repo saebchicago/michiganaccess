@@ -17,6 +17,8 @@ export interface FEMADisasterDeclaration {
   source: string;
 }
 
+export const FEMA_LIMIT = 50;
+
 export async function fetchFEMADeclarations(
   county: string
 ): Promise<FEMADisasterDeclaration[]> {
@@ -28,7 +30,7 @@ export async function fetchFEMADeclarations(
     `DisasterDeclarationsSummaries` +
     `?$filter=state eq 'MI' and ` +
     `designatedArea eq '${countyParam}'` +
-    `&$orderby=declarationDate desc&$top=50`;
+    `&$orderby=declarationDate desc&$top=${FEMA_LIMIT}`;
   const res = await fetch(url, { signal: AbortSignal.timeout(10_000) });
   if (!res.ok) throw new Error(`FEMA request failed: ${res.status}`);
   const data = await res.json();
@@ -45,8 +47,10 @@ export async function fetchFEMADeclarations(
       state: "MI",
       county,
       programsActivated: [
-        ...(d.ihProgramDeclared ? ["Individual Assistance"] : []),
-        ...(d.iaProgramDeclared ? ["IA"] : []),
+        // OpenFEMA's ih and ia flags are both Individual Assistance.
+        ...(d.ihProgramDeclared || d.iaProgramDeclared
+          ? ["Individual Assistance"]
+          : []),
         ...(d.paProgramDeclared ? ["Public Assistance"] : []),
         ...(d.hmProgramDeclared ? ["Hazard Mitigation"] : []),
       ],
