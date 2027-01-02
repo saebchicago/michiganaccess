@@ -56,7 +56,7 @@ function buildCHNASections(county: string): CHNASection[] {
       icon: Zap,
       title: "Utilities, Environment, & Infrastructure",
       bullets: [
-        "Energy burden and outage reliability data available on the county Value & Performance section.",
+        "Energy burden and outage reliability: not available.",
         cd.drinkingWaterCompliance !== null ? `Drinking water compliance: ${cd.drinkingWaterCompliance}%` : "Drinking water compliance: not available",
         "Environmental justice indicators (AQI, PFAS sites) available on the Environment page.",
       ],

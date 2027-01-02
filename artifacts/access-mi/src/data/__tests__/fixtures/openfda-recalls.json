@@ -1,0 +1,122 @@
+{
+ "saved": "openFDA responses of 2027-01-02, records trimmed",
+ "list": {
+  "meta": {
+   "results": {
+    "total": 204
+   }
+  },
+  "results": [
+   {
+    "recall_number": "H-0237-2027",
+    "status": "Ongoing",
+    "classification": "Class II",
+    "product_description": "Ethel's Baking Company Pecan Dandy Dessert Bars, 6oz., UPC 850054166005, 6 retail units per case, case labeled as Turtle Dandy",
+    "reason_for_recall": "Undeclared soy lecithin",
+    "recalling_firm": "Ethel's Bakery, LLC",
+    "city": "Shelby Township",
+    "state": "MI",
+    "distribution_pattern": "AR AZ CA CO CT FL GA HI IL IN KY MI MN MO NC NE NH NJ NV NY OH OK PA TX UT WI WY",
+    "recall_initiation_date": "20261113",
+    "report_date": "20261202"
+   },
+   {
+    "recall_number": "H-0194-2027",
+    "status": "Ongoing",
+    "classification": "Class I",
+    "product_description": "DTF SEXUAL CHOCOLATES, UPC CODE: 757817783069, Supplier Part Number: DTF-BAR-20CT, Manufactured by or for Megladon, LLC. 2 bars per package, 22 packages per box; Serving size: 1/2 bar. Each package is a small mylar package sealed at the top. The front of the package features what appears as a chocolate bar with the letters, \"DTF\" that appear on the package and on the bar. The package is gold and purple. The text, \"DTF\" on the front of the package is pink/orange. The text on the back of the package is black and white.",
+    "reason_for_recall": "Product contains undeclared sildenafil and tadalafil.",
+    "recalling_firm": "NALPAC LTD.",
+    "city": "Ferndale",
+    "state": "MI",
+    "distribution_pattern": "Nalpac sold to approximately 16 customers, some of whom have multiple stores.",
+    "recall_initiation_date": "20260406",
+    "report_date": "20261111"
+   },
+   {
+    "recall_number": "F-1828-2018",
+    "status": "Ongoing",
+    "classification": "Class I",
+    "product_description": "naturipe Blueberries, INDIVIDUAL QUICK FROZEN, NET WT 30-LBS cardboard boxes, DISTRIBUTED BY NATURIPE 04726 COUNTY ROAD 215, GRAND JUNCTION, MN 43058",
+    "reason_for_recall": "The product tested positive for Salmonella.",
+    "recalling_firm": "MBG Marketing",
+    "city": "Grand Junction",
+    "state": "MI",
+    "distribution_pattern": "All product was shipped to New York.",
+    "recall_initiation_date": "20180712",
+    "report_date": "20180822"
+   },
+   {
+    "recall_number": "H-0663-2026",
+    "status": "Ongoing",
+    "classification": "Class II",
+    "product_description": "Vital Nutrients Aller-C (vitamin C, citrus bioflavonoids, isoquercitrin, and bromelain)100 count bottles and 200 count bottles",
+    "reason_for_recall": "Contains undeclared egg, soy, and hazelnut",
+    "recalling_firm": "Blueroot Health, Inc.",
+    "city": "Middletown",
+    "state": "CT",
+    "distribution_pattern": "Alaska, Arizona, California, Colorado, Connecticut, Florida, Georgia, Hawaii, Iowa, Idaho, Illinois, Indiana, Kansas, Kentucky, Massachusetts, Maryland, Maine, Michigan, Minnesota, Mississippi, Montana, North Carolina, New Hampshire, New Jersey, New Mexico, Nevada, New York, Ohio, Oregon, Pennsylvania, South Carolina, Tennessee, Texas, Utah, Virginia, Vermont, Washington, Wisconsin, West Virginia, & Wyoming",
+    "recall_initiation_date": "20260327",
+    "report_date": "20260415"
+   },
+   {
+    "recall_number": "H-0250-2027",
+    "status": "Ongoing",
+    "classification": "Class I",
+    "product_description": "Once Upon A Farm Tractor Wheels Strawberry, Pumpkin & Beet (5 bars; 10 bars)  UPC 5 bars/carton: 810003512611 UPC 10 bars/carton: 810003512932",
+    "reason_for_recall": "Potential choking hazard due to product formulation.",
+    "recalling_firm": "ONCE UPON A FARM PBC",
+    "city": "Berkeley",
+    "state": "CA",
+    "distribution_pattern": "Domestic: AL, AR, AZ, CA, CO, CT, DE, FL, GA, HI, IA, ID, IL, IN, KS, KY, LA, MA, MD, ME, MI, MN, MO, MS, MT, NC, NE, NH, NJ, NV, NY, OH, OK, OR, PA, RI, SC, SD, TN, TX, UT, VA, VT, WA, WI, and Puerto Rico. Foreign: Not applicable.",
+    "recall_initiation_date": "20261030",
+    "report_date": "20261202"
+   }
+  ]
+ },
+ "nationwideTotal": 164,
+ "namedCounts": [
+  {
+   "term": "Terminated",
+   "count": 6215
+  },
+  {
+   "term": "Ongoing",
+   "count": 202
+  },
+  {
+   "term": "Completed",
+   "count": 48
+  }
+ ],
+ "firmCounts": [
+  {
+   "term": "Terminated",
+   "count": 1382
+  },
+  {
+   "term": "Ongoing",
+   "count": 4
+  }
+ ],
+ "drugCounts": [
+  {
+   "term": "Terminated",
+   "count": 1470
+  },
+  {
+   "term": "Ongoing",
+   "count": 241
+  },
+  {
+   "term": "Completed",
+   "count": 55
+  }
+ ],
+ "notFound": {
+  "error": {
+   "code": "NOT_FOUND",
+   "message": "No matches found!"
+  }
+ }
+}

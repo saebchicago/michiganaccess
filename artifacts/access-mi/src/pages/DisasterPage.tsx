@@ -185,7 +185,7 @@ export default function DisasterPage() {
         <Card>
           <CardHeader>
             <CardTitle className="text-base">County Disaster History (Live)</CardTitle>
-            <p className="text-xs text-muted-foreground">Real-time FEMA API - select a county to see declarations. Source: FEMA OpenFEMA API</p>
+            <p className="text-xs text-muted-foreground">Real-time FEMA API - select a county to see declarations. Only declarations that name the county are listed; statewide declarations are not included. Source: FEMA OpenFEMA API</p>
           </CardHeader>
           <CardContent>
             <Select value={selectedCounty ?? ""} onValueChange={v => setSelectedCounty(v || null)}>

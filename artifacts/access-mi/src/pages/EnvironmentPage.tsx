@@ -1,3 +1,4 @@
+import { MICHIGAN_SAVES_METHOD, BOTTLE_RETURN_METHOD, INVASIVE_SPENDING_METHOD } from "@/config/modeledMethods";
 import { useState, useEffect } from "react";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { useLocation, Link } from "react-router-dom";
@@ -39,8 +40,6 @@ import {
 import {
   BarChart,
   Bar,
-  LineChart,
-  Line,
   XAxis,
   YAxis,
   CartesianGrid,
@@ -49,9 +48,6 @@ import {
   PieChart,
   Pie,
   Cell,
-  AreaChart,
-  Area,
-  Legend,
 } from "recharts";
 import Layout from "@/components/layout/Layout";
 import Breadcrumbs from "@/components/layout/Breadcrumbs";
@@ -80,80 +76,6 @@ const stagger = {
   show: { transition: { staggerChildren: 0.1 } },
 };
 
-// EIA SEDS - Michigan vs National residential electricity price & consumption (1990–2023)
-// Source: EIA State Energy Data System (SEDS), 1990-2023
-const eiaSEDS = [
-  {
-    year: "1990",
-    miPrice: 7.4,
-    natPrice: 7.8,
-    miConsumption: 30.2,
-    natConsumption: 29.5,
-  },
-  {
-    year: "1995",
-    miPrice: 8.1,
-    natPrice: 8.4,
-    miConsumption: 31.8,
-    natConsumption: 31.1,
-  },
-  {
-    year: "2000",
-    miPrice: 8.6,
-    natPrice: 8.2,
-    miConsumption: 32.4,
-    natConsumption: 33.7,
-  },
-  {
-    year: "2005",
-    miPrice: 9.5,
-    natPrice: 9.4,
-    miConsumption: 33.1,
-    natConsumption: 35.6,
-  },
-  {
-    year: "2010",
-    miPrice: 12.1,
-    natPrice: 11.5,
-    miConsumption: 30.8,
-    natConsumption: 34.7,
-  },
-  {
-    year: "2015",
-    miPrice: 14.9,
-    natPrice: 12.6,
-    miConsumption: 28.6,
-    natConsumption: 33.5,
-  },
-  {
-    year: "2018",
-    miPrice: 16.1,
-    natPrice: 12.9,
-    miConsumption: 27.5,
-    natConsumption: 33.0,
-  },
-  {
-    year: "2020",
-    miPrice: 17.4,
-    natPrice: 13.2,
-    miConsumption: 28.9,
-    natConsumption: 34.2,
-  },
-  {
-    year: "2022",
-    miPrice: 19.8,
-    natPrice: 15.1,
-    miConsumption: 27.1,
-    natConsumption: 32.8,
-  },
-  {
-    year: "2023",
-    miPrice: 20.3,
-    natPrice: 16.0,
-    miConsumption: 26.4,
-    natConsumption: 32.1,
-  },
-];
 
 // Source: Michigan EGLE (see card description at point of use)
 const recyclingBreakdown = [
@@ -828,112 +750,11 @@ const EnvironmentPage = () => {
                   <EnergyPriceTracker />
                 </motion.div>
 
-                {/* EIA SEDS - Electricity Price Comparison */}
                 <motion.div variants={fadeUp}>
                   <Card>
-                    <CardHeader>
-                      <CardTitle className="flex items-center gap-2">
-                        <TrendingUp className="h-5 w-5 text-michigan-coral-deep" />
-                        Residential Electricity Prices: Michigan vs. National
-                      </CardTitle>
-                      <CardDescription>
-                        Cents per kWh · Source: U.S. Energy Information
-                        Administration (EIA SEDS) · 1990–2023
-                      </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <ResponsiveContainer width="100%" height={300}>
-                        <LineChart data={eiaSEDS}>
-                          <CartesianGrid
-                            strokeDasharray="3 3"
-                            stroke="hsl(214, 20%, 90%)"
-                          />
-                          <XAxis dataKey="year" tick={{ fontSize: 11 }} />
-                          <YAxis unit="¢" tick={{ fontSize: 11 }} />
-                          <Tooltip formatter={(v: number) => [`${v}¢/kWh`]} />
-                          <Legend />
-                          <Line
-                            type="monotone"
-                            dataKey="miPrice"
-                            stroke="hsl(209, 86%, 31%)"
-                            strokeWidth={2.5}
-                            name="Michigan"
-                            dot={{ r: 3 }}
-                          />
-                          <Line
-                            type="monotone"
-                            dataKey="natPrice"
-                            stroke="hsl(215, 19%, 55%)"
-                            strokeWidth={2}
-                            strokeDasharray="5 5"
-                            name="National Avg"
-                            dot={{ r: 3 }}
-                          />
-                        </LineChart>
-                      </ResponsiveContainer>
-                      <p className="text-xs text-muted-foreground mt-3">
-                        <strong>Insight:</strong> Michigan residential
-                        electricity prices have risen 174% since 1990, outpacing
-                        the national average by 27%. This gap widened after 2010
-                        due to coal-plant retirements and transmission
-                        investments.
-                      </p>
-                    </CardContent>
-                  </Card>
-                </motion.div>
-
-                {/* EIA SEDS - Per-Capita Consumption */}
-                <motion.div variants={fadeUp}>
-                  <Card>
-                    <CardHeader>
-                      <CardTitle className="flex items-center gap-2">
-                        <Zap className="h-5 w-5 text-michigan-teal-deep" />
-                        Per-Capita Energy Consumption: Michigan vs. National
-                      </CardTitle>
-                      <CardDescription>
-                        Million BTU per person · Source: EIA SEDS · 1990–2023
-                      </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <ResponsiveContainer width="100%" height={300}>
-                        <AreaChart data={eiaSEDS}>
-                          <CartesianGrid
-                            strokeDasharray="3 3"
-                            stroke="hsl(214, 20%, 90%)"
-                          />
-                          <XAxis dataKey="year" tick={{ fontSize: 11 }} />
-                          <YAxis unit="M" tick={{ fontSize: 11 }} />
-                          <Tooltip
-                            formatter={(v: number) => [`${v} MBTU/person`]}
-                          />
-                          <Legend />
-                          <Area
-                            type="monotone"
-                            dataKey="miConsumption"
-                            stroke="hsl(209, 86%, 31%)"
-                            fill="hsl(209, 86%, 31%)"
-                            fillOpacity={0.15}
-                            strokeWidth={2}
-                            name="Michigan"
-                          />
-                          <Area
-                            type="monotone"
-                            dataKey="natConsumption"
-                            stroke="hsl(215, 19%, 55%)"
-                            fill="hsl(215, 19%, 55%)"
-                            fillOpacity={0.1}
-                            strokeWidth={2}
-                            strokeDasharray="5 5"
-                            name="National Avg"
-                          />
-                        </AreaChart>
-                      </ResponsiveContainer>
-                      <p className="text-xs text-muted-foreground mt-3">
-                        <strong>Insight:</strong> Michigan's per-capita energy
-                        consumption has declined 13% since 2005, driven by
-                        efficiency programs and deindustrialization - now 18%
-                        below the national average.
-                      </p>
+                    <CardContent className="py-4 text-sm text-muted-foreground">
+                      Electricity price and per-person energy use history, 1990
+                      to 2023: Not available: no confirmed source.
                     </CardContent>
                   </Card>
                 </motion.div>
@@ -1282,6 +1103,7 @@ const EnvironmentPage = () => {
                         <ProvenanceTag
                           label="MODELED"
                           source="Michigan Saves annual report (self-reported)"
+                          method={MICHIGAN_SAVES_METHOD}
                           className="align-middle"
                         />{" "}
                         financed ($108.1M total investment). Average savings:{" "}
@@ -1538,6 +1360,7 @@ const EnvironmentPage = () => {
                             <ProvenanceTag
                               label="MODELED"
                               source="Bridge Michigan reporting of state unclaimed-deposit figures (news secondary source)"
+                              method={BOTTLE_RETURN_METHOD}
                               className="align-middle"
                             />
                           </p>
@@ -1636,6 +1459,7 @@ const EnvironmentPage = () => {
                         <ProvenanceTag
                           label="MODELED"
                           source="Michigan DNR (aggregated across state/federal prevention, monitoring, and GLRI grant programs)"
+                          method={INVASIVE_SPENDING_METHOD}
                           className="align-middle"
                         />{" "}
                         in prevention barriers, monitoring, and rapid-response

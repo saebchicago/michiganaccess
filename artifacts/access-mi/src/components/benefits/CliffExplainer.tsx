@@ -1,3 +1,4 @@
+import { CLIFF_METHOD } from "@/config/modeledMethods";
 import {
   ArrowRight,
   ExternalLink,
@@ -128,6 +129,7 @@ export function CliffExplainer() {
               <ProvenanceTag
                 label="MODELED"
                 source="Federal Reserve Bank of Atlanta - CLIFF Dashboard"
+                method={CLIFF_METHOD}
               />
             </div>
             <div className="flex flex-wrap items-center gap-3">

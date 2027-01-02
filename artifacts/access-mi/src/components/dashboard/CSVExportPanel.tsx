@@ -112,7 +112,7 @@ export default function CSVExportPanel() {
         ))}
         <p className="text-[10px] text-muted-foreground flex items-center gap-1 pt-1">
           <Shield className="h-3 w-3" />
-          All exports contain anonymized, aggregate data with source metadata. Sources: CDC BRFSS, County Health Rankings, MDHHS Health Equity, ACEEE LEAD Tool, EIA SEDS.
+          All exports contain anonymized, aggregate data with source metadata. Sources: CDC BRFSS, County Health Rankings, and MDHHS Health Equity.
         </p>
       </CardContent>
     </Card>

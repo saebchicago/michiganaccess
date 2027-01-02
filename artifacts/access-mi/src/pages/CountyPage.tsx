@@ -167,7 +167,11 @@ export default function CountyPage() {
   );
   const { data: resources, isLoading: loadingResources } =
     useCommunityResources(undefined, county);
-  const { data: events, isLoading: loadingEvents } = useCommunityEvents(
+  const {
+    data: events,
+    isLoading: loadingEvents,
+    isError: eventsError,
+  } = useCommunityEvents(
     undefined,
     county,
   );
@@ -294,8 +298,8 @@ export default function CountyPage() {
               </h1>
               <p className="text-lg text-muted-foreground">
                 {profile.majorCities.length > 0
-                  ? `Home to ${profile.majorCities.join(", ")} · Population ${profile.population.toLocaleString()}`
-                  : `Population ${profile.population.toLocaleString()}`}
+                  ? `Home to ${profile.majorCities.join(", ")} · Population ${profile.population.toLocaleString()} (Census PEP Vintage 2024)`
+                  : `Population ${profile.population.toLocaleString()} (Census PEP Vintage 2024)`}
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -366,12 +370,12 @@ export default function CountyPage() {
               },
               {
                 label: "Upcoming Events",
-                value: safeE.length,
+                value: eventsError ? "Not available" : safeE.length,
                 icon: Calendar,
                 color: "text-michigan-gold-deep",
               },
               {
-                label: "Population",
+                label: "Population, PEP 2024",
                 value: profile.population.toLocaleString(),
                 icon: Users,
                 color: "text-michigan-forest-deep",

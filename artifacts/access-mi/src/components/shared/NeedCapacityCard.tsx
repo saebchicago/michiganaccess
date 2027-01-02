@@ -1,3 +1,4 @@
+import { HPSA_ROLLUP_METHOD } from "@/config/modeledMethods";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ProvenanceTag } from "@/components/shared/ProvenanceTag";
 import {
@@ -84,6 +85,7 @@ export function NeedCapacityCard({ county, className }: NeedCapacityCardProps) {
           <ProvenanceTag
             label="MODELED"
             source="HRSA HPSA facility detail files"
+            method={HPSA_ROLLUP_METHOD}
             vintage="Jun 2026"
           />
         </div>

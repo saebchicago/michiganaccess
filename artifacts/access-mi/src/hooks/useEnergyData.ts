@@ -8,76 +8,50 @@ export interface EIADataPoint {
 export interface EnergyData {
   michigan: EIADataPoint[];
   national: EIADataPoint[];
-  latestMI: number | null;
-  latestUS: number | null;
+  latestMI: number;
+  latestUS: number;
 }
 
-const FALLBACK: EnergyData = {
-  michigan: [
-    { period: "2025-01", price: 20.1 },
-    { period: "2025-02", price: 20.3 },
-    { period: "2025-03", price: 20.0 },
-    { period: "2025-04", price: 19.8 },
-    { period: "2025-05", price: 20.2 },
-    { period: "2025-06", price: 20.8 },
-    { period: "2025-07", price: 21.2 },
-    { period: "2025-08", price: 21.5 },
-    { period: "2025-09", price: 20.9 },
-    { period: "2025-10", price: 20.6 },
-    { period: "2025-11", price: 20.4 },
-    { period: "2025-12", price: 20.2 },
-  ],
-  national: [
-    { period: "2025-01", price: 16.2 },
-    { period: "2025-02", price: 16.4 },
-    { period: "2025-03", price: 16.1 },
-    { period: "2025-04", price: 16.5 },
-    { period: "2025-05", price: 17.0 },
-    { period: "2025-06", price: 17.5 },
-    { period: "2025-07", price: 17.8 },
-    { period: "2025-08", price: 17.6 },
-    { period: "2025-09", price: 17.2 },
-    { period: "2025-10", price: 16.9 },
-    { period: "2025-11", price: 16.7 },
-    { period: "2025-12", price: 16.5 },
-  ],
-  latestMI: 20.2,
-  latestUS: 16.5,
-};
+// Failures and incomplete answers throw: this card shows EIA's numbers or none.
+async function fetchEnergyData(): Promise<EnergyData> {
+  const res = await fetch("/.netlify/functions/eia-retail-prices", {
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!res.ok) throw new Error(`eia-retail-prices ${res.status}`);
+  const { mi: miJson, us: usJson } = await res.json();
+
+  const parse = (raw: any[]): EIADataPoint[] =>
+    (raw || [])
+      .map((d: any) => ({
+        period: d.period as string,
+        price: Number.parseFloat(d.price),
+      }))
+      // A non-numeric price is dropped, never coerced to 0.
+      .filter((d) => Number.isFinite(d.price) && d.price > 0)
+      .reverse();
+
+  // Compare only months that both series report.
+  const byPeriod = new Map(
+    parse(usJson?.response?.data).map((d) => [d.period, d]),
+  );
+  const michigan = parse(miJson?.response?.data).filter((d) =>
+    byPeriod.has(d.period),
+  );
+  if (michigan.length === 0) throw new Error("EIA answer had no prices");
+  const national = michigan.map((d) => byPeriod.get(d.period)!);
+
+  return {
+    michigan,
+    national,
+    latestMI: michigan[michigan.length - 1].price,
+    latestUS: national[national.length - 1].price,
+  };
+}
 
 export function useEnergyData() {
   return useQuery<EnergyData>({
     queryKey: ["eia-energy-prices"],
-    queryFn: async () => {
-      try {
-        const res = await fetch("/.netlify/functions/eia-retail-prices");
-        if (!res.ok) return FALLBACK;
-        const { mi: miJson, us: usJson } = await res.json();
-
-        const parse = (raw: any[]): EIADataPoint[] =>
-          (raw || [])
-            .map((d: any) => ({
-              period: d.period as string,
-              price: Number.parseFloat(d.price),
-            }))
-            // A non-numeric price is dropped, never coerced to 0.
-            .filter((d) => Number.isFinite(d.price) && d.price > 0)
-            .reverse();
-
-        const mi = parse(miJson?.response?.data);
-        const us = parse(usJson?.response?.data);
-
-        return {
-          michigan: mi.length > 0 ? mi : FALLBACK.michigan,
-          national: us.length > 0 ? us : FALLBACK.national,
-          latestMI: mi.length > 0 ? mi[mi.length - 1].price : FALLBACK.latestMI,
-          latestUS: us.length > 0 ? us[us.length - 1].price : FALLBACK.latestUS,
-        };
-      } catch (err) {
-        console.warn("EIA fetch failed:", err);
-        return FALLBACK;
-      }
-    },
+    queryFn: fetchEnergyData,
     staleTime: 6 * 60 * 60 * 1000,
     retry: 1,
   });

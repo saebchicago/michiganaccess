@@ -153,7 +153,7 @@ function buildUrgentSummary(
     );
   }
   lines.push(
-    `Utilities & Environment: Energy burden and outage data are key equity indicators - check the Value & Performance section on the county page for details.`,
+    `Utilities & Environment: Energy burden and outage data are key equity indicators. County energy burden has no confirmed source and is not shown.`,
   );
   return lines;
 }
@@ -845,8 +845,8 @@ export default function BriefPage() {
                       <li className="flex gap-2">
                         •{" "}
                         <span>
-                          Outage data (SAIDI/SAIFI) and energy burden metrics
-                          available on the county Value & Performance page
+                          Outage data (SAIDI/SAIFI) and energy burden metrics are
+                          not available yet
                         </span>
                       </li>
                       <li className="flex gap-2">

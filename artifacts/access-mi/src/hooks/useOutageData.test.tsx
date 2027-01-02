@@ -23,7 +23,9 @@ describe("useOutageData", () => {
 
       await waitFor(() => expect(result.current.isSuccess).toBe(true));
       expect(result.current.data).toEqual(source === "live" ? response : null);
-      expect(fetchMock).toHaveBeenCalledWith("/.netlify/functions/outage-proxy");
+      expect(fetchMock).toHaveBeenCalledWith("/.netlify/functions/outage-proxy", {
+        signal: expect.any(AbortSignal),
+      });
     },
   );
 });

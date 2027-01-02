@@ -9,7 +9,6 @@ import { useCounty } from "@/contexts/CountyContext";
 import { useNavigate } from "react-router-dom";
 import { countyToSlug, COUNTY_CENTERS } from "@/utils/countyUtils";
 import CountyBoundaryLayer from "./CountyBoundaryLayer";
-import EnergyBurdenChoropleth from "./EnergyBurdenChoropleth";
 import UtilityOutageLayer from "./UtilityOutageLayer";
 import VehiclePositionLayer from "./VehiclePositionLayer";
 import SemcogSidewalkLayer from "./SemcogSidewalkLayer";
@@ -182,7 +181,6 @@ export default function HealthMap({
   const showBusPatrol = activeOverlays.includes("buspatrol-safety");
   const showPedestrian = activeOverlays.includes("pedestrian-risk");
   const showSemcogSidewalks = activeOverlays.includes("semcog-sidewalks");
-  const showEnergyBurden = activeOverlays.includes("energy-burden");
   const showUtilityOutages = activeOverlays.includes("utility-outages");
 
   const { data: workzoneData } = useArcGISData("mdot-workzones", showWorkzones);
@@ -707,10 +705,6 @@ export default function HealthMap({
         map={mapInstanceRef.current}
         selectedCounty={county}
         onCountyClick={handleCountyClick}
-      />
-      <EnergyBurdenChoropleth
-        map={mapInstanceRef.current}
-        visible={showEnergyBurden}
       />
       <UtilityOutageLayer
         map={mapInstanceRef.current}

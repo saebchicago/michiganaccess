@@ -82,7 +82,7 @@ const PERSONAS = [
   {
     icon: ClipboardList,
     title: "Grant Writer",
-    desc: "Downloads equity data, energy burden metrics, and regional comparisons for HRSA and SAMHSA applications.",
+    desc: "Downloads equity data and regional comparisons for HRSA and SAMHSA applications.",
     color: "text-[hsl(var(--michigan-gold))]",
   },
 ];
@@ -94,7 +94,6 @@ const SOURCES = [
   "HRSA HPSA",
   "CDC PLACES & BRFSS",
   "MDHHS Health Equity Data",
-  "ACEEE LEAD Tool",
   "U.S. Census ACS",
 ];
 

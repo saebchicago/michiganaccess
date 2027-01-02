@@ -48,7 +48,7 @@ export default function MichiganTrends() {
           Michigan Over Time
         </h2>
         <p className="text-sm text-muted-foreground">
-          8-year trends from published state and federal data
+          Yearly trends from published state and federal data
         </p>
       </div>
 

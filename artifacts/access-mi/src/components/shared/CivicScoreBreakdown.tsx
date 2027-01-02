@@ -10,6 +10,7 @@
  * shows only what the displayed score is actually made of.
  */
 
+import { CIVIC_SCORE_WHY, METHODOLOGY_SCORES_HREF } from "@/config/modeledMethods";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ChevronDown, Info, BookOpen, AlertTriangle } from "lucide-react";
@@ -44,7 +45,7 @@ export default function CivicScoreBreakdown({ countyName, compositeScore }: Civi
           <div className="mt-3 space-y-3 rounded-lg border border-border bg-muted/30 p-4 text-xs">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="font-semibold text-foreground">Civic Insight Score: {explanation.score}/100</p>
-              <IntegrityBadge label="MODELED" source="AccessMI threshold score" vintage="County Health Rankings 2025 inputs" />
+              <IntegrityBadge label="MODELED" source="AccessMI threshold score" vintage="County Health Rankings 2025 inputs" method={CIVIC_SCORE_WHY} methodHref={METHODOLOGY_SCORES_HREF} />
             </div>
             <table className="w-full text-left">
               <caption className="sr-only">Inputs and points behind the Civic Insight Score for {countyName} County</caption>

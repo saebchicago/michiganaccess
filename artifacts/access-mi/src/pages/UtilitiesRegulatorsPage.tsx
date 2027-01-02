@@ -8,7 +8,7 @@ const config: PartnerPageConfig = {
   icon: Zap,
   breadcrumbLabel: "Utilities & Regulators",
   intro: [
-    "Access Michigan aggregates publicly available energy burden, outage reliability, and customer stress data to help utilities and regulators understand how service patterns intersect with community vulnerability.",
+    "Access Michigan aggregates publicly available outage reliability and customer stress data to help utilities and regulators understand how service patterns intersect with community vulnerability.",
     "By pairing MPSC utility performance data with health, housing, and economic indicators at the county level, we help utilities align customer protections with the needs of medically vulnerable and low-income communities.",
   ],
   whatYouGet: [

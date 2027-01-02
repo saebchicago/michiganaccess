@@ -283,10 +283,10 @@ export default function DataValidationPage() {
               </p>
               <p>
                 <strong className="text-foreground">Modeled data.</strong>{" "}
-                Energy burden maps and some health visualizations use modeled
+                Some health visualizations use modeled
                 estimates derived from published research. These are labeled as
                 such and should not be interpreted as individualized risk
-                predictions.
+                predictions. County energy burden is not shown: no confirmed source.
               </p>
               <p>
                 <strong className="text-foreground">

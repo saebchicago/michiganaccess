@@ -68,10 +68,13 @@ export function useCommunityEvents(filters?: {
         );
       }
 
-      const { data, error } = await query.order("event_date", { ascending: true });
+      const { data, error } = await query
+        .order("event_date", { ascending: true })
+        .abortSignal(AbortSignal.timeout(10_000));
       if (error) throw error;
       return data as CommunityEvent[];
     },
+    retry: 1,
     staleTime: 10 * 60 * 1000, // 10 min - events are more dynamic
   });
 }

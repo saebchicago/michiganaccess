@@ -338,7 +338,7 @@ const entries: ChangelogEntry[] = [
       "Detection Gap funnel rebuilt - drag a slider from 100K to 5M screenings and watch the dollar cost of unconnected patients recalculate live",
       "76 of 83 Michigan counties have zero sidewalk data. We mapped that gap using the federal GATIS standard.",
       "Homepage: Michigan at a Glance section with mini county heatmap (toggle between uninsured rate, PCP ratio, food insecurity)",
-      "Energy burden × diabetes prevalence scatter plot. Counties above 8% energy burden show 1.4× higher diabetes rates.",
+      "Energy burden × diabetes prevalence scatter plot. (Since removed: its county energy burden figures have no confirmed source.)",
       "CDC PLACES tract-level explorer - county averages hide massive disparities. Wayne County diabetes ranges from 8% to 22% across tracts.",
       "CMS Physician Compare search - find medical school, hospital affiliations, and Medicare status. Different data than NPI registry.",
       "Data Freshness Dashboard on Methodology page - 15 sources tracked, status visible",
@@ -348,7 +348,7 @@ const entries: ChangelogEntry[] = [
       "Replication Framework page at /replicate - 11 national APIs that work for any state, documented with setup times",
       "Impact stories showing composited scenarios: Maria in Wayne County finding an FQHC, the Nguyen family tracking PFAS contamination",
       "Childcare hub linking to LARA (7,500 licensed providers), Great Start ratings, MI School Data",
-      "8-year trend charts: uninsured rate dropped from 11% to 5.8% post-ACA. Opioid deaths peaked at 3,074 in 2022, down 7.5% in 2023.",
+      "8-year trend charts: uninsured rate dropped from 11% to 5.8% post-ACA. Opioid deaths peaked at 3,074 in 2022, down 7.5% in 2023. (Uninsured series since replaced with Census ACS 1-year 2021 to 2024.)",
       "Accessibility: aria-live on search results, ARIA labels on charts, skip-to-content verified",
       "All page copy rewritten. Removed 'evidence-based,' 'data-driven,' 'empowering,' and other AI tells.", // check-copy-ok
     ],
