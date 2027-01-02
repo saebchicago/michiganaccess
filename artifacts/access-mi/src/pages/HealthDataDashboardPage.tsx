@@ -1,12 +1,14 @@
 import { useState, useMemo, lazy, Suspense } from "react";
 import { Link } from "react-router-dom";
+import { IntegrityBadge } from "@/components/chna/IntegrityBadge";
+import { MI_BASELINE_METHOD, METHODOLOGY_PLACES_HREF } from "@/config/modeledMethods";
+import { baselines } from "@/data/cdc-places-county.generated.json";
 import DataProvenance from "@/components/shared/DataProvenance";
 import ContentSkeleton from "@/components/shared/ContentSkeleton";
 import { motion } from "framer-motion";
 import {
   BarChart3,
   TrendingUp,
-  TrendingDown,
   Activity,
   Heart,
   Brain,
@@ -86,6 +88,8 @@ const fadeUp = {
     transition: { delay: i * 0.08, duration: 0.4 },
   }),
 };
+
+const OBESITY = baselines.measures.Obesity;
 
 const COLORS = [
   "hsl(209, 86%, 31%)",
@@ -290,71 +294,45 @@ export default function HealthDataDashboardPage() {
         {/* Key indicators */}
         <div className="grid gap-4 sm:grid-cols-4">
           {[
+            { label: "Insurance Rate", icon: Shield },
+            { label: "Life Expectancy", icon: Heart },
+            { label: "PCP per 100k", icon: Stethoscope },
             {
-              label: "Insurance Rate",
-              value: "96.0%",
-              change: "+2.8% since 2020",
-              icon: Shield,
-              color: "text-michigan-forest-deep",
-              up: true,
-            },
-            {
-              label: "Life Expectancy",
-              value: "77.4 yrs",
-              change: "-0.3 from 2019",
-              icon: Heart,
-              color: "text-michigan-coral-deep",
-              up: false,
-            },
-            {
-              label: "PCP per 100k",
-              value: "83",
-              change: "+5 since 2020",
-              icon: Stethoscope,
-              color: "text-primary",
-              up: true,
-            },
-            {
-              label: "Obesity Rate",
-              value: "36.2%",
-              change: "+2.1% since 2020",
+              label: "Adult Obesity Rate",
               icon: Activity,
-              color: "text-michigan-gold-deep",
-              up: false,
+              value: `${OBESITY.michigan.toFixed(1)}%`,
             },
-          ].map((stat, i) => (
-            <motion.div
-              key={stat.label}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true }}
-              variants={fadeUp}
-              custom={i}
-            >
-              <Card>
-                <CardContent className="py-4">
-                  <div className="flex items-center gap-2 mb-2">
-                    <stat.icon className={`h-5 w-5 ${stat.color}`} />
-                    <span className="text-xs text-muted-foreground">
-                      {stat.label}
-                    </span>
-                  </div>
-                  <p className="text-2xl font-bold text-foreground">
-                    {stat.value}
+          ].map((stat) => (
+            <Card key={stat.label}>
+              <CardContent className="py-4">
+                <div className="flex items-center gap-2 mb-2">
+                  <stat.icon className="h-5 w-5 text-primary" />
+                  <span className="text-xs text-muted-foreground">
+                    {stat.label}
+                  </span>
+                </div>
+                {stat.value ? (
+                  <>
+                    <p className="text-2xl font-bold text-foreground">
+                      {stat.value}
+                    </p>
+                    <div className="mt-1">
+                      <IntegrityBadge
+                        label="MODELED"
+                        source="AccessMI weighted average of CDC PLACES county estimates"
+                        vintage={`${OBESITY.year} estimates`}
+                        method={MI_BASELINE_METHOD}
+                        methodHref={METHODOLOGY_PLACES_HREF}
+                      />
+                    </div>
+                  </>
+                ) : (
+                  <p className="text-sm text-muted-foreground">
+                    Not available: no confirmed source
                   </p>
-                  <p
-                    className={`text-xs mt-1 flex items-center gap-1 ${stat.up ? "text-michigan-forest-deep" : "text-michigan-coral-deep"}`}
-                  >
-                    {stat.up ? (
-                      <TrendingUp className="h-3 w-3" />
-                    ) : (
-                      <TrendingDown className="h-3 w-3" />
-                    )}
-                    {stat.change}
-                  </p>
-                </CardContent>
-              </Card>
-            </motion.div>
+                )}
+              </CardContent>
+            </Card>
           ))}
         </div>
 
@@ -936,116 +914,18 @@ export default function HealthDataDashboardPage() {
             >
               <EnergyBurdenMap />
             </Suspense>
-            {/* EIA SEDS Time-Series */}
             <Card>
-              <CardHeader>
-                <CardTitle className="text-base flex items-center gap-2">
-                  <Zap className="h-4 w-4 text-michigan-gold-deep" />
-                  Michigan Residential Electricity Price vs. U.S. Average
-                </CardTitle>
-                <p className="text-xs text-muted-foreground">
-                  Cents per kWh, 1990–2023. As of 2023, Source: EIA State Energy
-                  Data System (SEDS), last updated Oct 2024.
-                </p>
-              </CardHeader>
-              <CardContent>
-                <ResponsiveContainer width="100%" height={280}>
-                  <LineChart
-                    data={[
-                      { year: "1990", michigan: 7.5, us: 7.8 },
-                      { year: "1995", michigan: 8.1, us: 8.4 },
-                      { year: "2000", michigan: 8.4, us: 8.2 },
-                      { year: "2005", michigan: 9.3, us: 9.5 },
-                      { year: "2010", michigan: 12.4, us: 11.5 },
-                      { year: "2015", michigan: 14.8, us: 12.7 },
-                      { year: "2018", michigan: 16.1, us: 12.9 },
-                      { year: "2020", michigan: 16.8, us: 13.0 },
-                      { year: "2022", michigan: 18.3, us: 15.1 },
-                      { year: "2023", michigan: 19.1, us: 15.8 },
-                    ]}
-                  >
-                    <CartesianGrid
-                      strokeDasharray="3 3"
-                      stroke="hsl(var(--border))"
-                    />
-                    <XAxis dataKey="year" tick={{ fontSize: 11 }} />
-                    <YAxis
-                      tick={{ fontSize: 11 }}
-                      tickFormatter={(v) => `${v}¢`}
-                    />
-                    <Tooltip formatter={(v: number) => `${v}¢/kWh`} />
-                    <Legend />
-                    <Line
-                      type="monotone"
-                      dataKey="michigan"
-                      name="Michigan"
-                      stroke="hsl(209, 86%, 31%)"
-                      strokeWidth={2}
-                      dot={{ r: 3 }}
-                    />
-                    <Line
-                      type="monotone"
-                      dataKey="us"
-                      name="U.S. Average"
-                      stroke="hsl(var(--muted-foreground))"
-                      strokeWidth={2}
-                      strokeDasharray="5 5"
-                      dot={{ r: 3 }}
-                    />
-                  </LineChart>
-                </ResponsiveContainer>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base">
-                  Per-Capita Residential Energy Consumption
-                </CardTitle>
-                <p className="text-xs text-muted-foreground">
-                  Million BTU per person, 2000–2023. Source: EIA SEDS, last
-                  updated Oct 2024.
-                </p>
-              </CardHeader>
-              <CardContent>
-                <ResponsiveContainer width="100%" height={250}>
-                  <AreaChart
-                    data={[
-                      { year: "2000", michigan: 72, us: 68 },
-                      { year: "2005", michigan: 70, us: 66 },
-                      { year: "2010", michigan: 67, us: 63 },
-                      { year: "2015", michigan: 64, us: 60 },
-                      { year: "2018", michigan: 62, us: 58 },
-                      { year: "2020", michigan: 63, us: 59 },
-                      { year: "2022", michigan: 61, us: 57 },
-                      { year: "2023", michigan: 60, us: 56 },
-                    ]}
-                  >
-                    <CartesianGrid
-                      strokeDasharray="3 3"
-                      stroke="hsl(var(--border))"
-                    />
-                    <XAxis dataKey="year" tick={{ fontSize: 11 }} />
-                    <YAxis tick={{ fontSize: 11 }} />
-                    <Tooltip formatter={(v: number) => `${v} MMBTU/person`} />
-                    <Legend />
-                    <Area
-                      type="monotone"
-                      dataKey="michigan"
-                      name="Michigan"
-                      stroke="hsl(180, 100%, 32%)"
-                      fill="hsl(180, 100%, 32%)"
-                      fillOpacity={0.15}
-                    />
-                    <Area
-                      type="monotone"
-                      dataKey="us"
-                      name="U.S. Average"
-                      stroke="hsl(var(--muted-foreground))"
-                      fill="hsl(var(--muted-foreground))"
-                      fillOpacity={0.08}
-                    />
-                  </AreaChart>
-                </ResponsiveContainer>
+              <CardContent className="py-4 text-sm text-muted-foreground">
+                Electricity price and consumption history: not available. The
+                earlier charts had no confirmed source.{" "}
+                <a
+                  className="text-primary underline"
+                  href="https://www.eia.gov/state/seds/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  EIA State Energy Data System
+                </a>
               </CardContent>
             </Card>
           </TabsContent>
@@ -1367,7 +1247,7 @@ export default function HealthDataDashboardPage() {
         </motion.section>
 
         <DataProvenance
-          source="CDC WONDER, BRFSS, CMS Hospital Compare, MDHHS, HRSA, EIA SEDS, DTE, MODA, MI-SUDDR"
+          source="CDC WONDER, BRFSS, CMS Hospital Compare, MDHHS, HRSA, DTE, MODA, MI-SUDDR"
           updated="2023–2025 reporting periods"
         />
       </div>

@@ -1,3 +1,4 @@
+import { GENERAL_MODELED_METHOD, CIVIC_SCORE_WHY, HPSA_ROLLUP_METHOD, CLIFF_METHOD, ALICE_METHOD, MICHIGAN_SAVES_METHOD, BOTTLE_RETURN_METHOD, INVASIVE_SPENDING_METHOD } from "@/config/modeledMethods";
 import { ACS_KEY_VINTAGE } from "@/data/acs-key-indicators.generated";
 import { useEffect } from "react";
 import { BRFSS_CHECK_TEXT, BRFSS_CHECK_YEAR, IRS_RATIO_METHOD } from "@/config/modeledMethods";
@@ -352,20 +353,20 @@ export default function MethodologyPage() {
               },
               {
                 source: "ACEEE LEAD Tool & DOE",
-                desc: "American Council for an Energy-Efficient Economy Low-income Energy Affordability Data tool. County-level energy burden (% of household income on energy), using DOE thresholds: >6% high burden, >10% severe burden.",
-                frequency: "Biennial refresh",
+                desc: "Low-income energy affordability research. No county energy burden figure is shown on this site: none has been confirmed against this source.",
+                frequency: "Not in use",
                 url: "https://www.aceee.org/",
               },
               {
                 source: "EIA State Energy Data System (SEDS)",
-                desc: "U.S. Energy Information Administration state-level energy price, consumption, and expenditure data. Used for Michigan vs. U.S. residential electricity price and per-capita consumption time-series charts.",
-                frequency: "Annual release (Oct)",
+                desc: "State-level energy price and consumption data. No SEDS series is shown on this site: the earlier charts had no confirmed source.",
+                frequency: "Not in use",
                 url: "https://www.eia.gov/state/seds/",
               },
               {
                 source: "DOE LEAD Tool (Energy Burden)",
-                desc: "County-level energy burden (% of income spent on energy). Complements ACEEE data with direct DOE methodology for identifying high-burden communities.",
-                frequency: "Biennial (2022 latest)",
+                desc: "County energy burden data. Not shown on this site: no county figure has been confirmed against this source.",
+                frequency: "Not in use",
                 url: "https://data.openei.org/submissions/6219",
               },
               {
@@ -645,9 +646,7 @@ export default function MethodologyPage() {
             <p className="text-xs text-muted-foreground mt-2">
               <span className="font-semibold text-foreground">Caveats:</span>{" "}
               Some county-level data may be suppressed for small populations
-              (&lt;20 events) to protect privacy. Energy burden estimates are
-              modeled from census tract-level data and may not reflect
-              individual household circumstances. MDHHS disparity indices use
+              (&lt;20 events) to protect privacy. County energy burden is not shown: no confirmed source. MDHHS disparity indices use
               age-adjusted rates; year-over-year comparisons should account for
               methodology changes. All data has inherent lag (typically 1–2
               years from collection to publication). Known gaps in the public
@@ -1285,6 +1284,26 @@ export default function MethodologyPage() {
             </CardContent>
           </Card>
 
+          <Card className="mt-4">
+            <CardContent
+              id="modeled-figures"
+              className="scroll-mt-32 p-6 space-y-3 text-sm text-muted-foreground leading-relaxed"
+            >
+              <h3 className="text-base font-semibold text-foreground">
+                Why figures are labeled modeled
+              </h3>
+              <p>{GENERAL_MODELED_METHOD}</p>
+              <ul className="list-disc pl-5 space-y-2">
+                <li>Civic Insight Score. {CIVIC_SCORE_WHY}</li>
+                <li>Shortage designations by county. {HPSA_ROLLUP_METHOD}</li>
+                <li>Benefit cliffs. {CLIFF_METHOD}</li>
+                <li>ALICE households. {ALICE_METHOD}</li>
+                <li>Michigan Saves totals. {MICHIGAN_SAVES_METHOD}</li>
+                <li>Bottle return rate. {BOTTLE_RETURN_METHOD}</li>
+                <li>Invasive species spending. {INVASIVE_SPENDING_METHOD}</li>
+              </ul>
+            </CardContent>
+          </Card>
           <Card className="mt-4">
             <CardContent
               id="michigan-places-figures"

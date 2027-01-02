@@ -15,6 +15,10 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import type { ProvenanceLabel } from "@/types/provenance";
+import {
+  GENERAL_MODELED_METHOD,
+  MODELED_FIGURES_HREF,
+} from "@/config/modeledMethods";
 
 export type { ProvenanceLabel };
 
@@ -37,6 +41,8 @@ interface ProvenanceTagProps {
   /**
    * Also open on mouse hover and keyboard focus, not only on click or tap.
    * Enter or Space then moves focus into the note so its links are reachable.
+   * On by default for MODELED, which also gets a general reason and a method
+   * link when the caller gives none.
    */
   hoverOpen?: boolean;
   /**
@@ -96,15 +102,19 @@ export function ProvenanceTag({
   label,
   source,
   vintage,
-  method,
-  methodHref,
+  method: methodProp,
+  methodHref: methodHrefProp,
   className,
   legend = false,
-  hoverOpen = false,
+  hoverOpen: hoverOpenProp,
   inline = false,
   compact = false,
 }: ProvenanceTagProps) {
   const { classes, Icon, description } = STYLES[label];
+  const modeled = label === "MODELED" && !legend;
+  const hoverOpen = hoverOpenProp ?? label === "MODELED";
+  const method = methodProp ?? (modeled ? GENERAL_MODELED_METHOD : undefined);
+  const methodHref = methodHrefProp ?? (modeled ? MODELED_FIGURES_HREF : undefined);
   const provenance = [source, vintage].filter(Boolean).join(" - ");
   const explainer = legend
     ? `Label meaning: ${description.replace(/^This metric/, "The metric")}`

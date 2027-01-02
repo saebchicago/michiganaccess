@@ -338,7 +338,7 @@ const entries: ChangelogEntry[] = [
       "Detection Gap funnel rebuilt - drag a slider from 100K to 5M screenings and watch the dollar cost of unconnected patients recalculate live",
       "76 of 83 Michigan counties have zero sidewalk data. We mapped that gap using the federal GATIS standard.",
       "Homepage: Michigan at a Glance section with mini county heatmap (toggle between uninsured rate, PCP ratio, food insecurity)",
-      "Energy burden × diabetes prevalence scatter plot. Counties above 8% energy burden show 1.4× higher diabetes rates.",
+      "Energy burden × diabetes prevalence scatter plot. (Since removed: its county energy burden figures have no confirmed source.)",
       "CDC PLACES tract-level explorer - county averages hide massive disparities. Wayne County diabetes ranges from 8% to 22% across tracts.",
       "CMS Physician Compare search - find medical school, hospital affiliations, and Medicare status. Different data than NPI registry.",
       "Data Freshness Dashboard on Methodology page - 15 sources tracked, status visible",

@@ -97,7 +97,7 @@ const SCENARIOS: PolicyScenario[] = [
     currentCoverage: 28,
     maxTarget: 75,
     costPerPerson: 650,
-    sourceNote: "MI DHHS LIHEAP reports. Per-household benefit modeled from ACEEE/LIHEAP data.",
+    sourceNote: "Cost per household and current coverage are assumed values with no confirmed source.",
     regionalSplit: [
       { label: "Southeast MI", pct: 32 },
       { label: "West MI", pct: 20 },

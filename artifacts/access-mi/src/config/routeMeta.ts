@@ -273,9 +273,9 @@ export const ROUTE_META: RouteMeta[] = [
     path: "/health-equity-atlas",
     title: "Michigan Health Equity Atlas | Access Michigan",
     description:
-      "10 health-equity layers across Michigan's 83 counties: access deficit, food deserts, broadband, infant mortality, environmental justice, and energy burden.",
+      "Health-equity layers across Michigan's 83 counties: access deficit, food deserts, broadband, infant mortality and environmental justice. County energy burden is not available.",
     h1: "Michigan Health Equity Atlas",
-    summary: "10 equity layers, 83 counties, one map.",
+    summary: "Equity layers for 83 counties on one map.",
   },
   {
     path: "/civic-data-hub",
@@ -730,11 +730,11 @@ export const ROUTE_META: RouteMeta[] = [
   },
   {
     path: "/map/layers",
-    title: "Deep Map - GIS Intelligence - Access Michigan",
+    title: "Legacy Deep Map | Access Michigan",
     description:
-      "Eight map layers in one view. Broadband, food access, PFAS, disaster risk, energy burden - every Michigan county.",
-    h1: "Deep Map - GIS Intelligence",
-    summary: "Broadband, food access, PFAS, disaster risk, and energy burden on one map.",
+      "The early Deep Map prototype is retired from public analysis. Use the Community Opportunity Atlas, Health Map, Environment and Food Access pages instead.",
+    h1: "Deep Map prototype retired from public analysis",
+    summary: "A retired prototype, with links to the current maps.",
   },
   {
     path: "/downloads",

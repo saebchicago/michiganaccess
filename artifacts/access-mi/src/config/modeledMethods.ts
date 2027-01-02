@@ -98,3 +98,37 @@ export const IRS_SMALL_BASE_NOTE =
 export const COMPOSITE_SCORE_METHOD =
   "An AccessMI blend of the Health (45%), Economic (35%) and Environment (20%) " +
   "scores. The weights are AccessMI's choice and there is no verified equivalent.";
+
+export const MODELED_FIGURES_HREF = "/methodology#modeled-figures";
+
+export const GENERAL_MODELED_METHOD =
+  "Why modeled: this figure is estimated or calculated from other data, or " +
+  "reported by a source AccessMI could not independently confirm. It is not a direct count.";
+
+export const CIVIC_SCORE_WHY =
+  "Why modeled: no agency publishes this score. AccessMI adds points for " +
+  "County Health Rankings inputs; the table below lists each rule.";
+
+export const HPSA_ROLLUP_METHOD =
+  "Why modeled: HRSA publishes shortage designations by facility and area, " +
+  "not a county figure. AccessMI rolls HRSA's designation files up to counties.";
+
+export const CLIFF_METHOD =
+  "Why modeled: a benefit cliff is simulated from program rules for a sample " +
+  "household, not measured. The simulation is the Atlanta Fed's CLIFF tool.";
+
+export const ALICE_METHOD =
+  "Why modeled: the ALICE Threshold is a constructed household budget. " +
+  "Households are classified against it; no survey asks whether a household is ALICE.";
+
+export const MICHIGAN_SAVES_METHOD =
+  "Why labeled modeled: Michigan Saves reports this about its own program, and " +
+  "AccessMI has not independently confirmed it.";
+
+export const BOTTLE_RETURN_METHOD =
+  "Why labeled modeled: taken from a news report of state unclaimed-deposit " +
+  "figures, not from the state's own publication.";
+
+export const INVASIVE_SPENDING_METHOD =
+  "Why labeled modeled: an approximate total across several state and federal " +
+  "programs; AccessMI has no single published figure for it.";

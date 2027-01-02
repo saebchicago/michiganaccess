@@ -1,3 +1,4 @@
+import { MICHIGAN_SAVES_METHOD, BOTTLE_RETURN_METHOD, INVASIVE_SPENDING_METHOD } from "@/config/modeledMethods";
 import { useState, useEffect } from "react";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { useLocation, Link } from "react-router-dom";
@@ -1282,6 +1283,7 @@ const EnvironmentPage = () => {
                         <ProvenanceTag
                           label="MODELED"
                           source="Michigan Saves annual report (self-reported)"
+                          method={MICHIGAN_SAVES_METHOD}
                           className="align-middle"
                         />{" "}
                         financed ($108.1M total investment). Average savings:{" "}
@@ -1538,6 +1540,7 @@ const EnvironmentPage = () => {
                             <ProvenanceTag
                               label="MODELED"
                               source="Bridge Michigan reporting of state unclaimed-deposit figures (news secondary source)"
+                              method={BOTTLE_RETURN_METHOD}
                               className="align-middle"
                             />
                           </p>
@@ -1636,6 +1639,7 @@ const EnvironmentPage = () => {
                         <ProvenanceTag
                           label="MODELED"
                           source="Michigan DNR (aggregated across state/federal prevention, monitoring, and GLRI grant programs)"
+                          method={INVASIVE_SPENDING_METHOD}
                           className="align-middle"
                         />{" "}
                         in prevention barriers, monitoring, and rapid-response

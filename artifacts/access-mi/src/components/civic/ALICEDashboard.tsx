@@ -1,3 +1,4 @@
+import { ALICE_METHOD } from "@/config/modeledMethods";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { Users, ArrowRight, DollarSign } from "lucide-react";
@@ -129,6 +130,7 @@ export default function ALICEDashboard() {
               <ProvenanceTag
                 label="MODELED"
                 source={SOURCE_LABEL}
+                method={ALICE_METHOD}
                 vintage={`${ALICE_COUNTY_PROVENANCE.data_year} data`}
               />
               <span className="text-[10px]">Classification against the ALICE Threshold</span>

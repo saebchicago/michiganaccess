@@ -8,13 +8,13 @@ export default function EnvironmentalMethodology() {
   usePageMeta({
     title: "Environmental Data Methodology | accessmi.org",
     description:
-      "How accessmi.org sources, validates, and surfaces environmental data for Michigan counties. Covers EJScreen, PFAS, TRI, ECHO, FEMA NRI, and energy burden datasets.",
+      "How accessmi.org sources, validates, and surfaces environmental data for Michigan counties. Covers EJScreen, PFAS, TRI, ECHO, and FEMA NRI datasets.",
     path: "/methodology/environmental",
     jsonLd: {
       "@type": "TechArticle",
       "headline": "Environmental Data Methodology",
       "description":
-        "How accessmi.org sources, validates, and surfaces environmental data for Michigan counties. Covers EJScreen, PFAS, TRI, ECHO, FEMA NRI, and energy burden datasets.",
+        "How accessmi.org sources, validates, and surfaces environmental data for Michigan counties. Covers EJScreen, PFAS, TRI, ECHO, and FEMA NRI datasets.",
       "url": "https://accessmi.org/methodology/environmental",
       "datePublished": "2026-04-09",
       "dateModified": "2026-04-09",
@@ -145,15 +145,10 @@ export default function EnvironmentalMethodology() {
               </p>
             </li>
             <li className="border-l-2 border-amber-400/60 pl-4">
-              <p className="font-medium">Energy burden by county (ACEEE LEAD Tool 2023)</p>
+              <p className="font-medium">Energy burden by county</p>
               <p className="text-muted-foreground">
-                Source file: <code className="bg-muted px-1 rounded text-xs">src/data/environmentalData.ts</code> (MICHIGAN_ENERGY_BURDEN).
-                7 Michigan counties with average energy burden percent, low-income burden percent, median annual energy spend,
-                and LIHEAP-eligible household count. Display on county pages not yet wired.
-                Primary source:{" "}
-                <a href="https://www.energy.gov/scep/slsc/state-and-local-solution-center" target="_blank" rel="noopener noreferrer" className="underline hover:text-primary">
-                  DOE State and Local Solution Center / ACEEE LEAD Tool
-                </a>.
+                Not available: no confirmed source. The codebase holds typed county figures that have
+                not been confirmed against the ACEEE or DOE LEAD tools, so they are not presented as data.
               </p>
             </li>
             <li className="border-l-2 border-amber-400/60 pl-4">
@@ -243,12 +238,6 @@ export default function EnvironmentalMethodology() {
                 FEMA National Risk Index
               </a>{" "}
               -- County-level natural hazard risk scores, 2023.
-            </li>
-            <li>
-              <a href="https://www.energy.gov/scep/slsc/state-and-local-solution-center" target="_blank" rel="noopener noreferrer" className="underline hover:text-primary">
-                DOE State and Local Solution Center / ACEEE LEAD Tool 2023
-              </a>{" "}
-              -- County energy burden data.
             </li>
             <li>
               <a href="https://www.fema.gov/openfema-data-page/disaster-declarations-summaries-v2" target="_blank" rel="noopener noreferrer" className="underline hover:text-primary">

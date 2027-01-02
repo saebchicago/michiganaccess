@@ -6,7 +6,6 @@ import { Separator } from "@/components/ui/separator";
 
 const HEALTH_OVERLAYS = [
   { id: "county-boundaries", label: "County Boundaries", icon: Construction, defaultOn: true, color: "text-primary" },
-  { id: "energy-burden", label: "Energy Burden Choropleth", icon: Zap, defaultOn: false, color: "text-michigan-gold-deep", badge: "ACEEE" },
   { id: "aqi-stations", label: "EPA AQI Index", icon: CloudSun, defaultOn: false, color: "text-michigan-forest-deep", badge: "Real-time" },
   { id: "egle-air", label: "EGLE Air Monitors", icon: Wind, defaultOn: false, color: "text-michigan-sky" },
 ];
@@ -112,6 +111,10 @@ export default function SectorOverlayControls({ activeOverlays, onToggleOverlay 
           activeOverlays={activeOverlays}
           onToggleOverlay={onToggleOverlay}
         />
+        <p className="px-2 text-[11px] text-muted-foreground">
+          Energy burden overlay: not available. County energy burden has no
+          confirmed source.
+        </p>
 
         <OverlayGroup
           title="Transportation"
