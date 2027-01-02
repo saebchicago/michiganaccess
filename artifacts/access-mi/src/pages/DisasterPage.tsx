@@ -17,7 +17,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { usePageMeta } from "@/hooks/usePageMeta";
-import { useFEMADeclarations } from "@/hooks/useFEMAData";
+import { FEMA_LIMIT, useFEMADeclarations } from "@/hooks/useFEMAData";
 import { MICHIGAN_FEMA_NRI, MICHIGAN_DISASTER_HISTORY } from "@/data/environmentalData";
 
 const fadeUp = {
@@ -207,7 +207,11 @@ export default function DisasterPage() {
             )}
             {!isError && declarations && declarations.length > 0 && (
               <div className="overflow-x-auto">
-                <p className="text-xs font-semibold text-foreground mb-2">{declarations.length} declaration(s) for {selectedCounty} County</p>
+                <p className="text-xs font-semibold text-foreground mb-2">
+                  {declarations.length < FEMA_LIMIT
+                    ? `${declarations.length} declaration(s) for ${selectedCounty} County`
+                    : `${FEMA_LIMIT} most recent declarations for ${selectedCounty} County (there may be more)`}
+                </p>
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-border text-left">
@@ -218,7 +222,7 @@ export default function DisasterPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {declarations.slice(0, 15).map(d => (
+                    {declarations.map(d => (
                       <tr key={`${d.disasterNumber}-${d.county}`} className="border-b border-border/40">
                         <td className="py-2 pr-4 tabular-nums">{d.declarationDate?.slice(0, 4)}</td>
                         <td className="py-2 pr-4"><Badge variant="outline" className="text-[10px]">{d.incidentType}</Badge></td>

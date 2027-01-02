@@ -1,65 +1,22 @@
 import { useQuery } from "@tanstack/react-query";
+import { AlertTriangle, ExternalLink, Info, Loader2 } from "lucide-react";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import {
-  AlertTriangle,
-  ExternalLink,
-  Loader2,
-  CheckCircle2,
-} from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+  RecallRow,
+  countLine,
+  fetchRecalls,
+} from "@/components/alerts/recalls";
 
-interface FDARecall {
-  recallNumber: string;
-  productDescription: string;
-  reason: string;
-  classification: string;
-  recallingFirm: string;
-  city: string;
-  state: string;
-  reportDate: string;
-}
+// `state` in openFDA is the recalling firm's address, not where the product went.
+const FEED_URL =
+  'https://api.fda.gov/food/enforcement.json?search=state:"MI"+AND+status:"Ongoing"&limit=8&sort=report_date:desc';
 
-const CLASS_COLORS: Record<string, string> = {
-  "Class I": "bg-red-600 text-white",
-  "Class II": "bg-amber-500 text-black",
-  "Class III": "bg-gray-400 text-black",
-};
-
-async function fetchMichiganFoodRecalls(): Promise<FDARecall[]> {
-  // Failures throw: an empty list must only ever mean openFDA answered with none.
-  const res = await fetch(
-    'https://api.fda.gov/food/enforcement.json?search=state:"MI"&limit=8&sort=report_date:desc',
-    { signal: AbortSignal.timeout(10_000) },
-  );
-  if (!res.ok) throw new Error(`openFDA request failed: ${res.status}`);
-  const data = await res.json();
-  if (!Array.isArray(data?.results))
-    throw new Error("openFDA response had no recall list");
-  return data.results.map((r: any) => ({
-    recallNumber: r.recall_number || "",
-    productDescription: (r.product_description || "").substring(0, 150),
-    reason: r.reason_for_recall || "",
-    classification: r.classification || "",
-    recallingFirm: r.recalling_firm || "",
-    city: r.city || "",
-    state: r.state || "",
-    reportDate: r.report_date || "",
-  }));
-}
-
-function formatDate(raw: string) {
-  if (!raw || raw.length < 8) return raw;
-  return `${raw.substring(4, 6)}/${raw.substring(6, 8)}/${raw.substring(0, 4)}`;
-}
+const TITLE = "Ongoing FDA Food Recalls by Michigan-Based Firms";
 
 export default function FDARecallFeed() {
-  const {
-    data: recalls,
-    isLoading,
-    isError,
-  } = useQuery({
+  const { data, isLoading, isError } = useQuery({
     queryKey: ["fda-food-recalls-mi"],
-    queryFn: fetchMichiganFoodRecalls,
+    queryFn: () => fetchRecalls(FEED_URL),
     staleTime: 6 * 60 * 60 * 1000,
   });
 
@@ -76,13 +33,11 @@ export default function FDARecallFeed() {
     );
   }
 
-  if (isError || !recalls) {
+  if (isError || !data) {
     return (
       <Card>
         <CardContent className="py-6 sm:pt-6 space-y-2">
-          <h2 className="text-base font-semibold">
-            Michigan Food Safety Recalls
-          </h2>
+          <h2 className="text-base font-semibold">{TITLE}</h2>
           <p role="status" className="text-sm text-muted-foreground">
             Recalls not available right now.{" "}
             <a
@@ -99,70 +54,58 @@ export default function FDARecallFeed() {
     );
   }
 
-  const hasRecalls = recalls.length > 0;
+  const { recalls, total } = data;
+  const hasOngoing = recalls.some((r) => r.status === "Ongoing");
 
   return (
     <Card
       className={
-        hasRecalls ? "border-amber-500/20" : "border-michigan-forest/20"
+        hasOngoing ? "border-amber-500/20" : "border-michigan-forest/20"
       }
     >
       <CardHeader className="pb-2">
         <h2 className="text-base font-semibold leading-none tracking-tight flex items-center gap-2">
-          {hasRecalls ? (
-            <AlertTriangle className="h-5 w-5 text-amber-500" />
+          {hasOngoing ? (
+            <AlertTriangle className="h-5 w-5 shrink-0 text-amber-500" />
           ) : (
-            <CheckCircle2 className="h-5 w-5 text-michigan-forest-deep" />
+            <Info className="h-5 w-5 shrink-0 text-muted-foreground" />
           )}
-          Michigan Food Safety Recalls
+          {TITLE}
         </h2>
       </CardHeader>
       <CardContent className="space-y-2">
-        {hasRecalls ? (
-          recalls!.map((r) => (
-            <div
-              key={r.recallNumber}
-              className="rounded-lg border border-border p-3 space-y-1"
-            >
-              <div className="flex items-start justify-between gap-2">
-                <p className="text-xs text-foreground line-clamp-2">
-                  {r.productDescription}
-                </p>
-                <Badge
-                  className={`text-[8px] shrink-0 ${CLASS_COLORS[r.classification] || "bg-gray-400 text-black"}`}
-                >
-                  {r.classification}
-                </Badge>
-              </div>
-              <p className="text-[10px] text-muted-foreground">{r.reason}</p>
-              <div className="flex justify-between text-[10px] text-muted-foreground">
-                <span>
-                  {r.recallingFirm}
-                  {r.city ? `, ${r.city}` : ""}
-                </span>
-                <span>{formatDate(r.reportDate)}</span>
-              </div>
-            </div>
-          ))
+        {recalls.length > 0 ? (
+          <>
+            <p className="text-xs text-muted-foreground">
+              {countLine(recalls.length, total)}
+            </p>
+            <ul className="space-y-2">
+              {recalls.map((r) => (
+                <RecallRow key={r.recallNumber} recall={r} type="food" />
+              ))}
+            </ul>
+          </>
         ) : (
           <p className="text-xs text-muted-foreground text-center py-4">
-            No recent Michigan food recalls.
+            openFDA lists no ongoing food recalls by Michigan-based firms.
           </p>
         )}
-        <div className="flex items-center justify-between">
-          <p className="text-[10px] text-muted-foreground">
-            Source: FDA openFDA - food enforcement reports from firms based in
-            Michigan
-          </p>
-          <a
-            href="https://www.fda.gov/safety/recalls-market-withdrawals-safety-alerts"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-[10px] text-primary hover:underline flex items-center gap-0.5"
-          >
-            All Recalls <ExternalLink className="h-2.5 w-2.5" />
-          </a>
-        </div>
+        <p className="text-[11px] text-muted-foreground">
+          Source: FDA openFDA food enforcement reports. Filter: status "Ongoing"
+          and recalling firm address in Michigan (state "MI"). This is not a
+          list of everything sold in Michigan: recalls by firms based elsewhere
+          are left out even if the product was sold here, and a listed product
+          may not have been sold in Michigan. Status is as openFDA lists it and
+          may not reflect later changes. Newest FDA report date first.
+        </p>
+        <a
+          href="https://www.fda.gov/safety/recalls-market-withdrawals-safety-alerts"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-[11px] text-primary underline inline-flex items-center gap-0.5"
+        >
+          All FDA Recalls <ExternalLink className="h-2.5 w-2.5" />
+        </a>
       </CardContent>
     </Card>
   );
