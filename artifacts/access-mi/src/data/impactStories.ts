@@ -64,16 +64,15 @@ export const IMPACT_STORIES: ImpactStory[] = [
   {
     id: "screening-gap",
     title: "The Screening Gap",
-    subtitle: "Trinity Health's funnel reveals the scale of unconnected patients",
+    subtitle: "A screen that finds a need is not yet a connection to help",
     narrative:
-      "Trinity Health Michigan screens over 1 million outpatients annually. Of those, 27.4% screen positive for at least one social determinant of health need. But only 11% of positive screens result in a confirmed referral to a community resource, and follow-through to actual service connection drops below 4%. The gap between identification and resolution represents tens of thousands of unmet needs per year.",
+      "Trinity Health reports that 27.4% of its screened patients in Michigan have at least one unmet social need. A positive screen does not show that the person was referred or reached a service. AccessMI has no confirmed figures for either step, so none is shown.",
     stats: [
-      { label: "Annual screens", value: "1M+", source: "Trinity Health published data" },
-      { label: "Positive rate", value: "27.4%", source: "Trinity Health published data" },
-      { label: "Service connection", value: "<4%", source: "Trinity Health published data" },
+      { label: "Positive screen rate", value: "27.4%", source: "Trinity Health FY2025" },
+      { label: "Referral and service connection", value: "Not available", source: "No confirmed source" },
     ],
     takeaway:
-      "Screening without a closed-loop referral network is identification without resolution. Platforms that connect screening to community resources can dramatically improve that 4% connection rate.",
+      "Screening matters most when it leads to a referral that can be followed up.",
     href: "/detection-gap",
   },
 ];

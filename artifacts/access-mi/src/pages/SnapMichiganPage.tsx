@@ -18,6 +18,10 @@ import { Button } from "@/components/ui/button";
 import { ProvenanceDisclaimer } from "@/components/shared/ProvenanceDisclaimer";
 import { DataProvenance } from "@/components/shared/DataProvenance";
 import { useSnapMichigan } from "@/hooks/useSnapMichigan";
+import {
+  ACS_COUNTY_INDICATORS,
+  ACS_KEY_VINTAGE,
+} from "@/data/acs-key-indicators.generated";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import type { SnapCountyData } from "@/data/snapMichiganFallback";
 
@@ -26,93 +30,9 @@ import type { SnapCountyData } from "@/data/snapMichiganFallback";
 type SortKey = "county" | "enrollmentTotal" | "enrollmentPct" | "retailerCount";
 type SortDir = "asc" | "desc";
 
-// Michigan county populations (ACS 5-year 2018-2022 estimates, approximate)
-// Used only to compute enrollment % of population - does not affect source-cited figures.
-const COUNTY_POP: Record<string, number> = {
-  Alcona: 10_600,
-  Alger: 9_100,
-  Allegan: 120_800,
-  Alpena: 28_200,
-  Antrim: 23_800,
-  Arenac: 14_800,
-  Baraga: 8_300,
-  Barry: 62_300,
-  Bay: 103_200,
-  Benzie: 17_900,
-  Berrien: 150_700,
-  Branch: 43_600,
-  Calhoun: 133_000,
-  Cass: 51_400,
-  Charlevoix: 26_900,
-  Cheboygan: 25_500,
-  Chippewa: 37_500,
-  Clare: 31_000,
-  Clinton: 79_900,
-  Crawford: 13_900,
-  Delta: 36_000,
-  Dickinson: 25_100,
-  Eaton: 110_300,
-  Emmet: 33_400,
-  Genesee: 404_900,
-  Gladwin: 25_300,
-  Gogebic: 14_800,
-  "Grand Traverse": 96_200,
-  Gratiot: 39_400,
-  Hillsdale: 45_800,
-  Houghton: 36_000,
-  Huron: 31_700,
-  Ingham: 292_400,
-  Ionia: 64_900,
-  Iosco: 25_200,
-  Iron: 11_200,
-  Isabella: 70_200,
-  Jackson: 158_100,
-  Kalamazoo: 265_900,
-  Kalkaska: 17_900,
-  Kent: 665_400,
-  Keweenaw: 2_100,
-  Lake: 12_000,
-  Lapeer: 88_300,
-  Leelanau: 21_900,
-  Lenawee: 97_800,
-  Livingston: 199_600,
-  Luce: 6_400,
-  Mackinac: 10_700,
-  Macomb: 882_900,
-  Manistee: 24_300,
-  Marquette: 66_300,
-  Mason: 29_300,
-  Mecosta: 43_100,
-  Menominee: 22_700,
-  Midland: 82_700,
-  Missaukee: 14_800,
-  Monroe: 150_600,
-  Montcalm: 63_900,
-  Montmorency: 9_500,
-  Muskegon: 175_100,
-  Newaygo: 48_300,
-  Oakland: 1_263_000,
-  Oceana: 26_200,
-  Ogemaw: 21_400,
-  Ontonagon: 5_900,
-  Osceola: 23_200,
-  Oscoda: 8_100,
-  Otsego: 24_600,
-  Ottawa: 298_200,
-  "Presque Isle": 12_600,
-  Roscommon: 24_200,
-  Saginaw: 188_900,
-  Sanilac: 40_700,
-  Schoolcraft: 8_100,
-  Shiawassee: 68_600,
-  "St. Clair": 159_600,
-  "St. Joseph": 60_400,
-  Tuscola: 53_100,
-  "Van Buren": 75_200,
-  Washtenaw: 373_200,
-  Wayne: 1_780_700,
-  Wexford: 33_300,
-};
+// Denominator for the share of residents; no share is shown without it.
+const countyPop = (county: string) =>
+  ACS_COUNTY_INDICATORS[county]?.population ?? null;
 
 // ── Stat card ─────────────────────────────────────────────────────────────────
 
@@ -200,7 +120,7 @@ export default function SnapMichiganPage() {
 
   const countiesAbove20Pct = useMemo(() => {
     return counties.filter((c) => {
-      const pop = COUNTY_POP[c.county];
+      const pop = countyPop(c.county);
       if (!pop || !c.enrollmentTotal) return false;
       return c.enrollmentTotal / pop >= 0.2;
     }).length;
@@ -216,8 +136,8 @@ export default function SnapMichiganPage() {
         return sortDir === "asc" ? cmp : -cmp;
       }
       if (sortKey === "enrollmentPct") {
-        const ap = COUNTY_POP[a.county];
-        const bp = COUNTY_POP[b.county];
+        const ap = countyPop(a.county);
+        const bp = countyPop(b.county);
         av = ap && a.enrollmentTotal ? a.enrollmentTotal / ap : 0;
         bv = bp && b.enrollmentTotal ? b.enrollmentTotal / bp : 0;
       } else if (sortKey === "enrollmentTotal") {
@@ -247,7 +167,7 @@ export default function SnapMichiganPage() {
   }
 
   function fmtPct(county: SnapCountyData): string {
-    const pop = COUNTY_POP[county.county];
+    const pop = countyPop(county.county);
     if (!pop || !county.enrollmentTotal) return "-";
     return ((county.enrollmentTotal / pop) * 100).toFixed(1) + "%";
   }
@@ -364,9 +284,9 @@ export default function SnapMichiganPage() {
               label="Counties where SNAP enrollment exceeds 20% of population (FY2022)"
               provenance={
                 <DataProvenance
-                  sourceName="USDA FNA · ACS 5-year 2018-2022 population estimates"
+                  sourceName={`USDA FNA · ACS 5-year ${ACS_KEY_VINTAGE} population`}
                   sourceUrl="https://www.fna.usda.gov/pd/supplemental-nutrition-assistance-program-snap"
-                  asOfDate="FY2022 / ACS 5-year 2018-2022"
+                  asOfDate={`FY2022 / ACS 5-year ${ACS_KEY_VINTAGE}`}
                   cadence="Annual"
                   dataKind="measured"
                   compact
@@ -485,7 +405,7 @@ export default function SnapMichiganPage() {
           </div>
 
           <p className="text-[11px] text-muted-foreground mt-2">
-            % of population derived from ACS 5-year 2018-2022 estimates. Retailer
+            % of population derived from ACS 5-year {ACS_KEY_VINTAGE} estimates. Retailer
             counts pending USDA SNAP Retailer Locator CSV parse - county-level
             data not yet extracted.{" "}
             <a
@@ -556,7 +476,7 @@ export default function SnapMichiganPage() {
                 <strong className="text-foreground">
                   Enrollment % of population.
                 </strong>{" "}
-                Derived by dividing SNAP enrollment by ACS 5-year 2018-2022 county
+                Derived by dividing SNAP enrollment by ACS 5-year {ACS_KEY_VINTAGE} county
                 population estimates. This is a rough indicator of relative
                 participation - not an eligibility rate or coverage rate.
               </p>
