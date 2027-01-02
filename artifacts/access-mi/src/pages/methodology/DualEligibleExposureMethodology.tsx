@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import Layout from "@/components/layout/Layout";
 import Breadcrumbs from "@/components/layout/Breadcrumbs";
+import { IntegrityBadge } from "@/components/chna/IntegrityBadge";
 import { usePageMeta } from "@/hooks/usePageMeta";
 
 // Change log - every methodology update must be recorded here
@@ -363,7 +364,7 @@ export default function DualEligibleExposureMethodology() {
             </li>
             <li>
               County figures can differ from enrollment records. Compared with
-              the 2025 annual county figures in CMS{" "}
+              the 2025 county monthly averages in CMS{" "}
               <a
                 href="https://data.cms.gov/summary-statistics-on-beneficiary-enrollment/medicare-and-medicaid-reports/medicare-monthly-enrollment"
                 target="_blank"
@@ -372,9 +373,16 @@ export default function DualEligibleExposureMethodology() {
               >
                 Medicare Monthly Enrollment
               </a>
-              , the modeled low-to-high range contains the CMS dual-eligible
+              {" "}(data.cms.gov, retrieved January 2, 2027), the modeled low-to-high range contains the CMS dual-eligible
               count in 34 of 83 counties. In 10 counties the nearer end of the
-              range differs from the CMS count by 20% or more (at most 39%).
+              range differs from the CMS count by 20% or more (at most 39%).{" "}
+              <IntegrityBadge
+                label="MODELED"
+                source="AccessMI comparison of its county ranges with CMS Medicare Monthly Enrollment"
+                vintage="CMS 2025; ACS 2019-2023"
+                method="Why modeled: AccessMI calculated these counts; CMS does not publish them. For each county, the CMS 2025 monthly average of dual-eligible beneficiaries (DUAL_TOT_BENES) is checked against the modeled low-to-high range, and any gap to the nearer end is divided by the CMS count."
+                hoverOpen
+              />
             </li>
             <li>
               Does not model §71101 (MSP streamlining rule delay) county-level impact.

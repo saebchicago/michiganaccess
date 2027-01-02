@@ -25,6 +25,7 @@ export function DualAllocationBadge({ inline = false }: { inline?: boolean }) {
       methodHref="/methodology/dual-eligible-exposure"
       hoverOpen
       inline={inline}
+      compact
     />
   );
 }

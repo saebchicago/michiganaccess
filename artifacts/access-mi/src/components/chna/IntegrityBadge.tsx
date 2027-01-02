@@ -18,6 +18,8 @@ interface IntegrityBadgeProps {
   hoverOpen?: boolean;
   /** With hoverOpen: show the note in the page below the chip. */
   inline?: boolean;
+  /** Short note without the label explainer and source paragraph. */
+  compact?: boolean;
 }
 
 /**
@@ -37,6 +39,7 @@ export function IntegrityBadge({
   legend,
   hoverOpen,
   inline,
+  compact,
 }: IntegrityBadgeProps) {
   return (
     <ProvenanceTag
@@ -49,6 +52,7 @@ export function IntegrityBadge({
       legend={legend}
       hoverOpen={hoverOpen}
       inline={inline}
+      compact={compact}
     />
   );
 }

@@ -44,6 +44,11 @@ interface ProvenanceTagProps {
    * floating over it, so it covers no figure and is never cut off.
    */
   inline?: boolean;
+  /**
+   * Keep the note short enough to show whole: leaves out the generic label
+   * explainer and the source paragraph. Use only when `method` names the sources.
+   */
+  compact?: boolean;
 }
 
 const STYLES: Record<
@@ -97,6 +102,7 @@ export function ProvenanceTag({
   legend = false,
   hoverOpen = false,
   inline = false,
+  compact = false,
 }: ProvenanceTagProps) {
   const { classes, Icon, description } = STYLES[label];
   const provenance = [source, vintage].filter(Boolean).join(" - ");
@@ -114,21 +120,38 @@ export function ProvenanceTag({
   const press = useRef({ type: "", wasOpen: false });
   const restoringFocus = useRef(false);
   const noteId = useId();
+  const openedByHover = useRef(false);
 
   // The inline note has no popover layer to dismiss it, and it may open below
-  // the fold: close on an outside press, and bring it into view.
+  // the fold. It closes on Escape from anywhere, and after a click elsewhere.
+  // Never on press, blur or pointer leave: closing moves the page below it, and
+  // the press would land on nothing.
   useEffect(() => {
     if (!inline || !open) return;
-    if (!contentRef.current?.matches(":hover") && !triggerRef.current?.matches(":hover")) {
-      contentRef.current?.scrollIntoView?.({ block: "nearest" });
-    }
-    const dismiss = (e: PointerEvent) => {
-      const target = e.target as Node;
-      if (triggerRef.current?.contains(target) || contentRef.current?.contains(target)) return;
+    const holds = (node: Node | null) =>
+      !!node && (triggerRef.current?.contains(node) || contentRef.current?.contains(node));
+    const scroll = window.setTimeout(() => {
+      if (!openedByHover.current) contentRef.current?.scrollIntoView?.({ block: "nearest" });
+    }, 0);
+    const onClick = (e: MouseEvent) => {
+      if (!holds(e.target as Node)) setOpen(false);
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (holds(document.activeElement)) {
+        restoringFocus.current = true;
+        triggerRef.current?.focus();
+        restoringFocus.current = false;
+      }
       setOpen(false);
     };
-    document.addEventListener("pointerdown", dismiss);
-    return () => document.removeEventListener("pointerdown", dismiss);
+    document.addEventListener("click", onClick);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.clearTimeout(scroll);
+      document.removeEventListener("click", onClick);
+      document.removeEventListener("keydown", onKeyDown);
+    };
   }, [inline, open]);
 
   const show = () => {
@@ -146,18 +169,22 @@ export function ProvenanceTag({
     }, 150);
   };
   const showOnHover = (e: React.PointerEvent) => {
-    if (e.pointerType === "mouse") show();
+    if (e.pointerType !== "mouse") return;
+    if (!open) openedByHover.current = true;
+    show();
   };
 
   const hoverTriggerProps = hoverOpen
     ? {
         onPointerEnter: showOnHover,
-        onPointerLeave: hideSoon,
+        onPointerLeave: inline ? undefined : hideSoon,
         onPointerDown: (e: React.PointerEvent) => {
           press.current = { type: e.pointerType, wasOpen: open };
         },
         onFocus: () => {
-          if (!restoringFocus.current) show();
+          if (restoringFocus.current) return;
+          openedByHover.current = false;
+          show();
         },
         onClick: (e: React.MouseEvent) => {
           e.preventDefault(); // replaces the default open/close toggle
@@ -168,6 +195,7 @@ export function ProvenanceTag({
             setOpen(false);
             return;
           }
+          openedByHover.current = false;
           show();
           if (fromKeyboard) {
             window.setTimeout(() => contentRef.current?.querySelector("a")?.focus(), 0);
@@ -214,15 +242,16 @@ export function ProvenanceTag({
       <p className="font-semibold text-foreground text-[11px] uppercase tracking-wider mb-1.5">
         {label}
       </p>
-      <p className="text-muted-foreground leading-relaxed">{explainer}</p>
+      {!compact && <p className="text-muted-foreground leading-relaxed">{explainer}</p>}
       {method && (
         <p className="mt-2 font-normal text-foreground leading-relaxed">{method}</p>
       )}
-      {provenance && (
+      {provenance && !compact && (
         <p className="mt-2 text-foreground/80 leading-relaxed">
           <span className="font-semibold">Source:</span> {provenance}
         </p>
       )}
+      <div className={compact ? "flex flex-wrap gap-x-4" : "contents"}>
       {methodHref && (
         <Link
           to={methodHref}
@@ -239,27 +268,13 @@ export function ProvenanceTag({
         View source ledger
         <ArrowRight className="h-3 w-3" aria-hidden="true" />
       </Link>
+      </div>
     </>
   );
 
   if (inline) {
-    const leaving = (e: React.FocusEvent) => {
-      const next = e.relatedTarget as Node | null;
-      if (next && !triggerRef.current?.contains(next) && !contentRef.current?.contains(next)) {
-        setOpen(false);
-      }
-    };
     return (
-      <div
-        onBlur={leaving}
-        onKeyDown={(e) => {
-          if (e.key !== "Escape" || !open) return;
-          restoringFocus.current = true;
-          triggerRef.current?.focus();
-          restoringFocus.current = false;
-          setOpen(false);
-        }}
-      >
+      <div>
         {React.cloneElement(chip, { "aria-expanded": open, "aria-controls": noteId })}
         {open && (
           <div
@@ -267,8 +282,6 @@ export function ProvenanceTag({
             ref={contentRef}
             role="group"
             aria-label={`${label} explanation`}
-            onPointerEnter={showOnHover}
-            onPointerLeave={hideSoon}
             className="mt-2 scroll-mb-40 scroll-mt-36 rounded-md border bg-popover p-3 text-left text-xs normal-case tracking-normal text-popover-foreground shadow-md"
           >
             {note}
@@ -284,7 +297,10 @@ export function ProvenanceTag({
       <PopoverContent
         ref={contentRef}
         {...hoverContentProps}
-        className="max-h-[var(--radix-popover-content-available-height)] w-72 overflow-y-auto text-left text-xs normal-case tracking-normal"
+        className={cn(
+          "max-h-[var(--radix-popover-content-available-height)] overflow-y-auto text-left text-xs normal-case tracking-normal",
+          compact ? "w-80 p-3" : "w-72",
+        )}
         align="start"
         // Keep clear of the sticky header and the fixed bottom bars on phones.
         collisionPadding={{ top: 130, bottom: 140, left: 8, right: 8 }}

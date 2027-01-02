@@ -101,4 +101,39 @@ describe("dual-eligible labels", () => {
     await user.click(screen.getByRole("button", { name: "after" }));
     expect(screen.queryByRole("group", { name: "MODELED explanation" })).not.toBeInTheDocument();
   });
+
+  it("keeps the inline note open through a press elsewhere, then closes after the click", async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+    render(
+      <MemoryRouter>
+        <DualAllocationBadge inline />
+        <button type="button" onClick={onClick}>below</button>
+      </MemoryRouter>,
+    );
+    const panel = () => screen.queryByRole("group", { name: "MODELED explanation" });
+    await user.click(chip());
+    const below = screen.getByRole("button", { name: "below" });
+    await user.pointer({ keys: "[MouseLeft>]", target: below });
+    expect(panel()).toBeInTheDocument(); // nothing has moved yet
+    await user.pointer({ keys: "[/MouseLeft]", target: below });
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(panel()).not.toBeInTheDocument();
+  });
+
+  it("closes a hover-opened inline note on Escape with focus elsewhere", async () => {
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <button type="button">elsewhere</button>
+        <DualAllocationBadge inline />
+      </MemoryRouter>,
+    );
+    screen.getByRole("button", { name: "elsewhere" }).focus();
+    await user.hover(chip());
+    expect(screen.getByRole("group", { name: "MODELED explanation" })).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("group", { name: "MODELED explanation" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "elsewhere" })).toHaveFocus();
+  });
 });

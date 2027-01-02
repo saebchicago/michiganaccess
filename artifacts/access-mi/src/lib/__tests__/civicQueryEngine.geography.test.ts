@@ -184,3 +184,67 @@ describe("civicQueryEngine - ALICE share label and year", () => {
     expect(point.vintage).toBe(String(alice.MICHIGAN_ALICE_STATEWIDE.year));
   });
 });
+
+describe("civicQueryEngine - Michigan places named like states", () => {
+  it.each([
+    ["Kent County Wyoming poverty", "Kent"],
+    ["poverty in Wyoming, Kent County", "Kent"],
+    ["poverty in Kent County, Michigan near Wyoming", "Kent"],
+  ])("%s resolves to %s", (q, county) => {
+    expect(queryCivicData(q).county).toBe(county);
+  });
+
+  it.each([
+    "poverty in Wyoming",
+    "poverty in Wyoming, MI",
+    "poverty in Wyoming, Michigan",
+    "poverty in Washington, MI",
+    "poverty in Texas",
+    "poverty in Oregon",
+    "poverty in Virginia",
+  ])("%s asks for a county instead of refusing", (q) => {
+    const a = queryCivicData(q);
+    expect(a.county).toBeNull();
+    expect(a.headline).toBe("Specify a Michigan county to get data");
+  });
+
+  it.each(["poverty in Kent County, Wyoming", "poverty in Kent County WY"])(
+    "%s is still out of state",
+    (q) => {
+      expect(queryCivicData(q).headline).toMatch(/Michigan only/);
+    },
+  );
+});
+
+describe("civicQueryEngine - two places in one question", () => {
+  it.each([
+    ["Wayne County, Michigan vs Lucas County, Ohio", "Wayne", /Lucas County, Ohio is outside/],
+    ["How does Michigan's Wayne County compare to Cook County, Illinois?", "Wayne", /Cook County, Illinois is outside/],
+    ["poverty in Wayne County, Ohio and Oakland County", "Oakland", /Wayne County, Ohio is outside/],
+    ["How does Wayne County compare to Ohio", "Wayne", /Ohio is outside/],
+  ])("%s answers %s and names the other as outside coverage", (q, county, note) => {
+    const a = queryCivicData(q);
+    expect(a.county).toBe(county);
+    expect(a.dataPoints.length).toBeGreaterThan(0);
+    expect(a.narrative).toMatch(note);
+  });
+
+  it.each([
+    ["poverty in Kent County or Ottawa County", ["Kent", "Ottawa"]],
+    ["poverty in Kent and Ottawa counties", ["Kent", "Ottawa"]],
+    ["Bay and Midland counties poverty", ["Bay", "Midland"]],
+    ["poverty in Kalamazoo and St. Joseph counties", ["Kalamazoo", "St. Joseph"]],
+    ["poverty in Washtenaw, Livingston and Wayne counties", ["Washtenaw", "Livingston", "Wayne"]],
+  ])("%s says which county was left out", (q, named) => {
+    const a = queryCivicData(q);
+    expect(named).toContain(a.county);
+    expect(a.narrative).toContain(`This answer covers ${a.county} County only`);
+    for (const other of named.filter((c) => c !== a.county)) {
+      expect(a.narrative).toContain(`${other} County`);
+    }
+  });
+
+  it("adds no such sentence for one county", () => {
+    expect(queryCivicData("poverty in Wayne County").narrative).not.toMatch(/covers Wayne County only|outside AccessMI/);
+  });
+});
