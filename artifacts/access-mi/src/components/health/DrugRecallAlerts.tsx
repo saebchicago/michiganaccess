@@ -74,7 +74,7 @@ export default function DrugRecallAlerts() {
           </>
         ) : (
           <p className="text-sm text-muted-foreground">
-            openFDA lists no ongoing Class I drug recalls.
+            No ongoing Class I drug recalls in openFDA right now.
           </p>
         )}
 

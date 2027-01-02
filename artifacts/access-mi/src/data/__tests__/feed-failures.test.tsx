@@ -131,20 +131,27 @@ interface Feed {
   unavailable: RegExp;
   /** Text that must never appear when the request failed. */
   falseClaim: RegExp;
-  empty: () => Response;
+  empty: (url: string) => Response;
   emptyText: RegExp;
   items: () => Response;
   itemText: RegExp;
 }
+
+// openFDA has no 200 empty search answer: none is a 404 NOT_FOUND, and the
+// card checks the fields still answer before saying so.
+const emptyOpenFDA = (url: string) =>
+  url.includes("count=status.exact")
+    ? json({ results: [{ term: "Terminated", count: 1382 }] })
+    : json({ error: { code: "NOT_FOUND" } }, 404);
 
 const feeds: Feed[] = [
   {
     name: "FDA food recalls",
     ui: () => <FDARecallFeed />,
     unavailable: /Recalls not available right now/,
-    falseClaim: /lists no ongoing food recalls/,
-    empty: () => json({ results: [] }),
-    emptyText: /lists no ongoing food recalls/,
+    falseClaim: /No ongoing food recalls/,
+    empty: emptyOpenFDA,
+    emptyText: /No ongoing food recalls naming Michigan/,
     items: () => json({ results: [recall] }),
     itemText: /Test cookies/,
   },
@@ -152,9 +159,9 @@ const feeds: Feed[] = [
     name: "FDA drug recalls",
     ui: () => <DrugRecallAlerts />,
     unavailable: /Drug recalls not available right now/,
-    falseClaim: /lists no ongoing Class I drug recalls/,
-    empty: () => json({ results: [] }),
-    emptyText: /lists no ongoing Class I drug recalls/,
+    falseClaim: /No ongoing Class I drug recalls/,
+    empty: emptyOpenFDA,
+    emptyText: /No ongoing Class I drug recalls in openFDA right now/,
     items: () => json({ results: [recall] }),
     itemText: /Test cookies/,
   },
@@ -253,7 +260,7 @@ describe.each(feeds)("$name", (feed) => {
   it("success with nothing", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn(async () => feed.empty()),
+      vi.fn(async (url: string) => feed.empty(url)),
     );
     const { container } = run();
     await waitFor(() => expect(container.textContent).toMatch(feed.emptyText));
