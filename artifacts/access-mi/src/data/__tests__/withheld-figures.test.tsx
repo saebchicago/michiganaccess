@@ -166,3 +166,11 @@ describe("modeled chips", () => {
     );
   });
 });
+
+describe("Environment energy history", () => {
+  it("draws no typed EIA SEDS series", () => {
+    const code = source("pages/EnvironmentPage.tsx");
+    expect(code).not.toMatch(/eiaSEDS|EIA SEDS|risen 174%/);
+    expect(code).toContain("Not available: no confirmed source");
+  });
+});
