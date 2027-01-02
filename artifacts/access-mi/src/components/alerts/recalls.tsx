@@ -171,7 +171,10 @@ export function RecallRow({
   const ongoing = r.status === "Ongoing";
   const firm = [r.recallingFirm, r.city, r.state].filter(Boolean).join(", ");
   return (
-    <li className="rounded-lg border border-border p-3 space-y-1.5 break-words">
+    <li
+      tabIndex={-1}
+      className="rounded-lg border border-border p-3 space-y-1.5 break-words"
+    >
       <div className="flex flex-wrap items-center gap-2">
         <span className="flex items-center gap-1 text-xs font-semibold text-foreground">
           {ongoing && (

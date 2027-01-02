@@ -14,6 +14,7 @@ import HealthDataDashboardPage from "@/pages/HealthDataDashboardPage";
 import SnapMichiganPage from "@/pages/SnapMichiganPage";
 import { IMPACT_STORIES } from "@/data/impactStories";
 import { MICHIGAN_TRENDS } from "@/data/michigan-trends";
+import { COUNTY_PROFILES } from "@/data/michigan-county-profiles";
 import { ACS_COUNTY_INDICATORS } from "@/data/acs-key-indicators.generated";
 import fs from "node:fs";
 import path from "node:path";
@@ -40,6 +41,20 @@ vi.mock("@/components/layout/Layout", () => ({
 }));
 vi.mock("@/components/layout/Breadcrumbs", () => ({ default: () => null }));
 vi.mock("@/hooks/usePageMeta", () => ({ usePageMeta: () => {} }));
+// The county page shows skeletons until these answer.
+const answered = { data: [], isLoading: false, isError: false };
+vi.mock("@/hooks/useFacilities", async (orig) => ({
+  ...(await orig<typeof import("@/hooks/useFacilities")>()),
+  useFacilities: () => answered,
+}));
+vi.mock("@/hooks/useCommunityResources", async (orig) => ({
+  ...(await orig<typeof import("@/hooks/useCommunityResources")>()),
+  useCommunityResources: () => answered,
+}));
+vi.mock("@/hooks/useCommunityEvents", async (orig) => ({
+  ...(await orig<typeof import("@/hooks/useCommunityEvents")>()),
+  useCommunityEvents: () => answered,
+}));
 
 const ui = (node: React.ReactNode, route = "/", at = "*") =>
   render(
@@ -61,7 +76,7 @@ vi.stubGlobal("fetch", vi.fn(() => Promise.reject(new Error("offline"))));
 afterEach(cleanup);
 
 describe("county population", () => {
-  it("shows the ACS figure with its vintage in the county header", async () => {
+  it("shows one PEP Vintage 2024 figure in the county header and card", async () => {
     ui(
       <CountyProvider>
         <CountyPage />
@@ -69,8 +84,10 @@ describe("county population", () => {
       "/county/wayne",
       "/county/:slug",
     );
-    const wayne = ACS_COUNTY_INDICATORS.Wayne.population!.toLocaleString();
-    expect((await screen.findAllByText(new RegExp(`Population ${wayne} \\(Census ACS`))).length).toBe(1);
+    const wayne = COUNTY_PROFILES.Wayne.population.toLocaleString();
+    expect((await screen.findAllByText(new RegExp(`Population ${wayne} \\(Census PEP Vintage 2024\\)`))).length).toBe(1);
+    expect(screen.getByText("Population, PEP 2024").parentElement!.textContent).toContain(wayne);
+    expect(text()).not.toContain(ACS_COUNTY_INDICATORS.Wayne.population!.toLocaleString());
   });
 
   it("SNAP county shares use the ACS file, not a typed table", () => {

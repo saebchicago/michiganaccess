@@ -52,10 +52,6 @@ import MunicipalToolkit from "@/components/county/MunicipalToolkit";
 import RecentlyViewedBar from "@/components/county/RecentlyViewedBar";
 import UninsuredSparkline from "@/components/county/UninsuredSparkline";
 import PopulationSparkline from "@/components/county/PopulationSparkline";
-import {
-  ACS_COUNTY_INDICATORS,
-  ACS_KEY_VINTAGE,
-} from "@/data/acs-key-indicators.generated";
 import SnapshotCard from "@/components/shared/SnapshotCard";
 import CountyInsightLinks from "@/components/county/CountyInsightLinks";
 import { NeedCapacityCard } from "@/components/shared/NeedCapacityCard";
@@ -179,9 +175,6 @@ export default function CountyPage() {
     undefined,
     county,
   );
-  // The header's population is the ACS figure; no number without one.
-  const acsPopulation = ACS_COUNTY_INDICATORS[county]?.population;
-  const population = acsPopulation?.toLocaleString() ?? "Not available";
   const safeF = facilities ?? [];
   const safeR = resources ?? [];
   const safeE = events ?? [];
@@ -305,8 +298,8 @@ export default function CountyPage() {
               </h1>
               <p className="text-lg text-muted-foreground">
                 {profile.majorCities.length > 0
-                  ? `Home to ${profile.majorCities.join(", ")} · Population ${population} (Census ACS ${ACS_KEY_VINTAGE})`
-                  : `Population ${population} (Census ACS ${ACS_KEY_VINTAGE})`}
+                  ? `Home to ${profile.majorCities.join(", ")} · Population ${profile.population.toLocaleString()} (Census PEP Vintage 2024)`
+                  : `Population ${profile.population.toLocaleString()} (Census PEP Vintage 2024)`}
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -382,8 +375,8 @@ export default function CountyPage() {
                 color: "text-michigan-gold-deep",
               },
               {
-                label: `Population, ACS ${ACS_KEY_VINTAGE}`,
-                value: population,
+                label: "Population, PEP 2024",
+                value: profile.population.toLocaleString(),
                 icon: Users,
                 color: "text-michigan-forest-deep",
               },

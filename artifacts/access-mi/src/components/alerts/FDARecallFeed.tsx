@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { AlertTriangle, ExternalLink, Info, Loader2 } from "lucide-react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -34,16 +34,11 @@ const NATIONWIDE_URL = `${API}status:"Ongoing"+AND+distribution_pattern:(${NATIO
 ).join("+")})+AND+NOT+${MICHIGAN}&limit=1`;
 
 const NAMES_MICHIGAN = /(^|[^a-z0-9])(michigan|mi)($|[^a-z0-9])/i;
-const NATIONWIDE = new RegExp(
-  NATIONWIDE_PHRASES.map((p) => p.replace(/\./g, "\\.")).join("|"),
-  "i",
-);
 
 export function inclusionReasons(r: Recall) {
   return [
     NAMES_MICHIGAN.test(r.distribution) && "Distribution names Michigan",
     r.state === "MI" && "Michigan-based firm",
-    NATIONWIDE.test(r.distribution) && "Nationwide",
   ].filter((reason): reason is string => !!reason);
 }
 
@@ -66,6 +61,14 @@ const ALL_RECALLS =
 
 export default function FDARecallFeed() {
   const [visible, setVisible] = useState(PAGE);
+  // "Show more" can remove its own button, so focus moves to the first new row.
+  const list = useRef<HTMLUListElement>(null);
+  const focusRow = useRef<number | null>(null);
+  useEffect(() => {
+    if (focusRow.current === null) return;
+    (list.current?.children[focusRow.current] as HTMLElement | undefined)?.focus();
+    focusRow.current = null;
+  }, [visible]);
   const { data, isLoading, isError } = useQuery({
     queryKey: ["fda-food-recalls-michigan"],
     queryFn: () => fetchRecalls(LIST_URL, EMPTY_CHECKS),
@@ -137,7 +140,7 @@ export default function FDARecallFeed() {
             <p className="text-xs text-muted-foreground" aria-live="polite">
               {countLine(shown.length, total)}
             </p>
-            <ul className="space-y-2">
+            <ul ref={list} className="space-y-2">
               {shown.map((r) => (
                 <RecallRow
                   key={r.recallNumber}
@@ -150,7 +153,10 @@ export default function FDARecallFeed() {
             {recalls.length > shown.length && (
               <button
                 type="button"
-                onClick={() => setVisible(visible + PAGE)}
+                onClick={() => {
+                  focusRow.current = shown.length;
+                  setVisible(visible + PAGE);
+                }}
                 className="text-xs text-primary underline py-1"
               >
                 Show {Math.min(PAGE, recalls.length - shown.length)} more
@@ -184,7 +190,8 @@ export default function FDARecallFeed() {
           recall is listed if its distribution text names Michigan or MI, or the
           recalling firm's address is in Michigan (that product may not have been
           sold here). Distribution is free text filed by the firm, so a recall
-          that reached Michigan without naming it can be missed. Status is as
+          that reached Michigan can be missed when that text does not name
+          Michigan, for example online sales or "nationwide" wording. Status is as
           openFDA lists it and may not reflect later changes. Newest FDA report
           date first.
         </p>

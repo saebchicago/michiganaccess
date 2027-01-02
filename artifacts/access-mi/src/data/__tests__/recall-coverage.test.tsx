@@ -103,7 +103,7 @@ describe("Michigan food recall coverage", () => {
         typeof inclusionReasons
       >[0]);
     expect(reasons("Miami, FL and Mission, TX")).toEqual([]);
-    expect(reasons("Nationwide")).toEqual(["Nationwide"]);
+    expect(reasons("Nationwide")).toEqual([]);
   });
 
   it("shows a record once, with its reasons and openFDA's total", async () => {
@@ -138,9 +138,15 @@ describe("Michigan food recall coverage", () => {
     await screen.findByText(/openFDA record T-0 /);
     expect(screen.getAllByRole("listitem")).toHaveLength(8);
     fireEvent.click(screen.getByRole("button", { name: "Show 8 more recalls" }));
+    expect(document.activeElement).toBe(screen.getAllByRole("listitem")[8]);
     fireEvent.click(screen.getByRole("button", { name: "Show 4 more recalls" }));
     expect(screen.getAllByRole("listitem")).toHaveLength(20);
+    // The button is gone, and focus is on the first row it revealed.
+    expect(document.activeElement).toBe(screen.getAllByRole("listitem")[16]);
     expect(container.textContent).toContain("Showing all 20.");
+    expect(container.textContent).toContain(
+      'for example online sales or "nationwide" wording',
+    );
   });
 
   it("can show all of a long description or distribution list", async () => {
